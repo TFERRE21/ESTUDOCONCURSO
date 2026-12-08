@@ -1,6 +1,6 @@
 import os
 from datetime import datetime, timezone, timedelta
-from flask import Flask, request, session, redirect, url_for, render_template, abort
+from flask import Flask, request, session, redirect, url_for, render_template, abort, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -62,7 +62,21 @@ class Attempt(db.Model):
     token=db.Column(db.String(64),unique=True,nullable=False)
 
 def user():
-    return db.session.get(User,session.get("uid")) if session.get("uid") else None
+    u=db.session.get(User,session.get("uid")) if session.get("uid") else None
+    if session.get("uid") and not u:session.clear()
+    return u
+@app.errorhandler(401)
+def login_required(error):
+    if request.method=="GET" and request.path.startswith("/") and not request.path.startswith("//"):
+        session["return_to"]=request.full_path.rstrip("?")
+    return redirect(url_for("auth"))
+def signed_in(u):
+    target=session.get("return_to","/")
+    if not isinstance(target,str) or not target.startswith("/") or target.startswith("//") or "\\" in target:target="/"
+    session.clear()
+    session["uid"]=u.id
+    session.permanent=request.form.get("remember")=="1"
+    return redirect(target)
 def require():
     u=user()
     if not u: abort(401)
@@ -81,10 +95,11 @@ def stats(u,t):
 @app.get("/health")
 def health():
     db.session.execute(db.text("SELECT 1"))
-    return {"ok":True}
+    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL") or os.getenv("DATA_DIR")),"ai_configured":bool(os.getenv("OPENAI_API_KEY"))}
 @app.route("/auth",methods=["GET","POST"])
 def auth():
     error=None
+    if request.method=="GET" and user():return redirect("/")
     if request.method=="POST":
         email=request.form.get("email","").strip().lower()
         pw=request.form.get("password","")
@@ -105,15 +120,9 @@ def auth():
                     db.session.rollback()
                     app.logger.exception("Falha ao gravar cadastro")
                     return render_template("page.html",page="auth",error="Não foi possível salvar o cadastro. Verifique a conexão com o banco de dados."),503
-                session.clear()
-                session["uid"]=u.id
-                session.permanent=request.form.get("remember")=="1"
-                return redirect("/")
+                return signed_in(u)
         elif u and check_password_hash(u.password,pw):
-            session.clear()
-            session["uid"]=u.id
-            session.permanent=request.form.get("remember")=="1"
-            return redirect("/")
+            return signed_in(u)
         else: error="Credenciais inválidas."
     return render_template("page.html",page="auth",error=error)
 @app.post("/logout")
@@ -145,29 +154,47 @@ def studied(tid):
 def train(tid):
     import secrets
     u=require();allowed_topic(tid);t=db.get_or_404(Topic,tid);p=progress(u,t)
+    syllabus=db.metadata.tables["syllabus"]
+    item_id=db.session.execute(db.select(syllabus.c.id).where(syllabus.c.topic_id==tid)).scalar()
+    default_level=min(max(p.stage,1),3)
+    difficulty=request.args.get("level",default_level,type=int)
+    if difficulty not in (1,2,3):abort(400)
+    pending=session.get("pending",{})
     if request.method=="POST":
-        pending=session.get("pending",{})
         token=request.form.get("token")
         if pending.get("token")!=token or pending.get("topic")!=tid or not token:abort(400)
         q=db.get_or_404(Question,pending["question"])
+        if q.topic_id!=tid:abort(400)
         choice=request.form.get("answer")
-        if choice not in ("C","E"):abort(400)
+        choices="ABCDE" if "[A-E]" in q.source else "CE"
+        if not choice or len(choice)!=1 or choice not in choices:abort(400)
         if Attempt.query.filter_by(token=token).first():abort(409)
         correct=choice==q.answer
+        recent=Attempt.query.join(Question).filter(Attempt.user_id==u.id,Question.topic_id==tid,Question.difficulty==q.difficulty).order_by(Attempt.id.desc()).limit(max(0,p.streak)).all()
+        advances=q.difficulty==p.stage and p.stage<=3
         db.session.add(Attempt(user_id=u.id,question_id=q.id,chosen=choice,correct=correct,reasoning=request.form.get("reasoning","")[:4000],token=token))
-        p.streak,p.stage=advance(p.streak,p.stage,correct)
+        if advances:
+            if not correct or q.id not in {a.question_id for a in recent}:p.streak,p.stage=advance(p.streak,p.stage,correct)
         p.review=now()+timedelta(days=min(60,3**min(p.stage-1,4)) if correct else 1)
         db.session.commit()
         session.pop("pending",None)
-        return render_template("page.html",page="feedback",u=u,t=t,q=q,p=p,correct=correct)
-    answered=db.session.query(Attempt.question_id).filter_by(user_id=u.id)
-    q=Question.query.filter_by(topic_id=tid).filter(~Question.id.in_(answered)).order_by(Question.id).first()
+        return render_template("page.html",page="feedback",u=u,t=t,q=q,p=p,correct=correct,item_id=item_id,difficulty=q.difficulty,advances=advances)
+    q=None;token=None
+    if pending.get("topic")==tid and pending.get("difficulty")==difficulty and pending.get("token"):
+        candidate=db.session.get(Question,pending.get("question"))
+        if candidate and candidate.topic_id==tid and not Attempt.query.filter_by(token=pending["token"]).first():q=candidate;token=pending["token"]
     if not q:
-        q=Question.query.filter_by(topic_id=tid).order_by(db.func.random()).first()
-    token=secrets.token_hex(24)
-    if q:session["pending"]=dict(token=token,topic=tid,question=q.id)
+        answered=db.session.query(Attempt.question_id).filter_by(user_id=u.id)
+        bank=Question.query.filter_by(topic_id=tid,difficulty=difficulty)
+        q=bank.filter(~Question.id.in_(answered)).order_by(Question.id).first()
+        if not q:
+            recent=Attempt.query.join(Question).filter(Attempt.user_id==u.id,Question.topic_id==tid,Question.difficulty==difficulty).order_by(Attempt.id.desc()).limit(5).all()
+            q=bank.filter(~Question.id.in_([a.question_id for a in recent])).order_by(db.func.random()).first()
+        if q:
+            token=secrets.token_hex(24)
+            session["pending"]=dict(token=token,topic=tid,question=q.id,difficulty=difficulty)
     db.session.commit()
-    return render_template("page.html",page="train",u=u,t=t,q=q,p=p,token=token)
+    return render_template("page.html",page="train",u=u,t=t,q=q,p=p,token=token,item_id=item_id,difficulty=difficulty,advances=difficulty==p.stage and p.stage<=3)
 @app.get("/errors")
 def errors():
     u=require()

@@ -31,3 +31,28 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(self.client.get(prep).status_code,404)
         self.assertEqual(self.client.get("/learn/1").status_code,404)
         self.assertEqual(self.client.get("/train/1").status_code,404)
+
+    def test_hyphen_training_refresh_and_levels(self):
+        import json
+        self.register("student@example.com")
+        detail=self.client.post("/catalog/create",data={"organ":"Teste","board":"Quadrix"}).headers["Location"]
+        prep=self.client.post(detail+"/role",data={"name":"Cargo"}).headers["Location"]
+        self.client.post(prep+"/syllabus",data={"items":json.dumps([{"bloco":"Básicos","disciplina":"Língua Portuguesa","assunto":"Ortografia","subassunto":"Hífen","original":"Hífen"}])})
+        html=self.client.get("/learn/1").get_data(as_text=True)
+        self.assertIn("Como estudar",html)
+        self.assertIn("antirracismo",html)
+        self.assertIn("8 questões disponíveis",html)
+        with app.app_context():
+            from app import Question
+            self.assertEqual(Question.query.count(),24)
+        self.assertEqual(self.client.get("/train/1?level=1").status_code,200)
+        with self.client.session_transaction() as sess:
+            pending=dict(sess["pending"])
+        self.client.get("/train/1?level=1")
+        with self.client.session_transaction() as sess:
+            self.assertEqual(sess["pending"],pending)
+        self.client.post("/logout")
+        self.assertEqual(self.client.get("/learn/1").status_code,302)
+        response=self.client.post("/auth",data={"email":"student@example.com","password":"test-password-123","mode":"login","remember":"1"})
+        self.assertTrue(response.headers["Location"].endswith("/learn/1"))
+        self.assertIn("Como estudar",self.client.get("/learn/1").get_data(as_text=True))

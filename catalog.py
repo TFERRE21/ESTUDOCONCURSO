@@ -5,6 +5,9 @@ from datetime import timedelta
 from io import BytesIO
 from pypdf import PdfReader
 import json
+import os
+from urllib.parse import urlencode
+import learning
 
 def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now):
     bp=Blueprint("catalog",__name__)
@@ -47,6 +50,83 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         practice=db.Column(db.Boolean,default=False)
         reviewed=db.Column(db.Boolean,default=False)
         minutes=db.Column(db.Integer,default=0)
+    class Lesson(db.Model):
+        topic_id=db.Column(db.Integer,db.ForeignKey("topic.id"),primary_key=True)
+        content=db.Column(db.Text,nullable=False)
+        source=db.Column(db.String(100),nullable=False)
+    class AIUsage(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False,index=True)
+        created=db.Column(db.DateTime,default=now,index=True)
+    def reserve_ai(u):
+        if not learning.enabled():raise ValueError("Configure OPENAI_API_KEY na VPS para ativar o professor IA.")
+        since=now().replace(hour=0,minute=0,second=0,microsecond=0)
+        daily=AIUsage.query.filter(AIUsage.created>=since)
+        if daily.filter(AIUsage.user_id==u.id).count()>=int(os.getenv("AI_DAILY_USER_LIMIT","15")) or daily.count()>=int(os.getenv("AI_DAILY_GLOBAL_LIMIT","50")):raise ValueError("Limite diário de solicitações de IA atingido.")
+        if AIUsage.query.filter(AIUsage.user_id==u.id,AIUsage.created>=now()-timedelta(seconds=15)).first():raise ValueError("Aguarde alguns segundos antes de solicitar outra geração.")
+        db.session.add(AIUsage(user_id=u.id));db.session.commit()
+    def context_for(i,t):
+        r=role(i.role_id);c=contest(r.contest_id)
+        return dict(contest=c.organ,role=r.name,board=c.board or "Não definida",subject=i.subject,section=i.section,topic=t.name,reference=i.original[:2500])
+    def seed_local(i,t,ctx):
+        local=learning.local_lesson(i.subject,t.name)
+        if local and learning.format_for(ctx["board"])=="CE" and not Question.query.filter_by(topic_id=t.id).first():
+            for difficulty,questions in learning.HYPHEN_QUESTIONS.items():
+                for statement,answer,explanation in questions:
+                    db.session.add(Question(topic_id=t.id,statement=statement,answer=answer,explanation=explanation,difficulty=difficulty,source="Autoral — treino certo/errado; não é questão oficial"))
+    @bp.post("/learn/<int:iid>/generate")
+    def generate_learning(iid):
+        i=item(iid);u=require();t=db.session.get(Topic,i.topic_id);ctx=context_for(i,t)
+        action=request.form.get("action","lesson")
+        try:
+            if action=="lesson":
+                if db.session.get(Lesson,t.id) or learning.local_lesson(i.subject,t.name):return redirect(url_for("catalog.learn",iid=iid))
+                reserve_ai(u);content=learning.lesson(ctx)
+                if not db.session.get(Lesson,t.id):db.session.add(Lesson(topic_id=t.id,content=json.dumps(content,ensure_ascii=False),source="Aula autoral gerada por IA — confira fontes oficiais"))
+            elif action=="questions":
+                difficulty=request.form.get("difficulty",type=int)
+                if difficulty not in (1,2,3):abort(400)
+                reserve_ai(u)
+                existing=Question.query.filter_by(topic_id=t.id).all()
+                fmt=learning.format_for(ctx["board"])
+                new=learning.questions(ctx,difficulty,[q.statement for q in existing],fmt)
+                known={q.statement.strip().casefold() for q in existing}
+                for statement,answer,explanation in new:
+                    if statement.strip().casefold() not in known:
+                        db.session.add(Question(topic_id=t.id,statement=statement,answer=answer,explanation=explanation,difficulty=difficulty,source=("IA autoral [A-E]" if fmt=="ABCDE" else "IA autoral — certo/errado")+" — não oficial"))
+            else:abort(400)
+            db.session.commit();flash("Material preparado e salvo.")
+        except (ValueError,TypeError,KeyError) as exc:
+            db.session.rollback();flash(str(exc) if isinstance(exc,ValueError) else "A IA não retornou material válido.")
+        except Exception:
+            db.session.rollback();app.logger.exception("Falha ao gerar conteúdo");flash("Não foi possível salvar o material. Tente novamente.")
+        return redirect(url_for("catalog.learn",iid=iid))
+    @bp.post("/ai/test")
+    def ai_test():
+        u=require()
+        try:
+            reserve_ai(u)
+            learning.test_connection()
+            flash("Conexão com OpenAI confirmada: a API respondeu com sucesso.")
+        except ValueError as exc:
+            flash(str(exc))
+        except Exception:
+            app.logger.exception("Falha no teste da API")
+            flash("Não foi possível testar a API.")
+        return redirect(url_for("catalog.contest_search"))
+    @bp.route("/contest-search",methods=["GET","POST"])
+    def contest_search():
+        u=require();result=None;sources=[];query=""
+        if request.method=="POST":
+            query=request.form.get("query","").strip()
+            if not 3<=len(query)<=300:abort(400)
+            try:
+                reserve_ai(u);result,sources=learning.search_contests(query)
+            except (ValueError,TypeError,KeyError) as exc:
+                flash(str(exc) if isinstance(exc,ValueError) else "Pesquisa indisponível.")
+            except Exception:
+                app.logger.exception("Falha na pesquisa de concursos");flash("Pesquisa indisponível.")
+        return render_template("catalog.html",u=u,page="search",result=result,sources=sources,query=query,ai_enabled=learning.enabled())
     statuses=["Inscrições abertas","Previsto","Autorizado","Comissão formada","Banca definida","Edital publicado","Inscrições encerradas","Em andamento","Não verificado"]
     def contest(cid):
         c=db.get_or_404(Contest,cid)
@@ -219,8 +299,15 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
             m.minutes=minutes
             if p.studied and not p.review:p.review=now()+timedelta(days=1)
             db.session.commit();return redirect(url_for("catalog.learn",iid=iid))
+        ctx=context_for(i,t)
+        seed_local(i,t,ctx)
         db.session.commit()
-        return render_template("catalog.html",u=u,page="learn",i=i,t=t,p=p,m=m,s=stats(u,t),question_count=Question.query.filter_by(topic_id=t.id).count())
+        saved=db.session.get(Lesson,t.id)
+        lesson=learning.local_lesson(i.subject,t.name) or (json.loads(saved.content) if saved else None)
+        count={n:Question.query.filter_by(topic_id=t.id,difficulty=n).count() for n in (1,2,3)}
+        search=" ".join((i.subject,t.name,ctx["board"]))
+        materials=dict(web="https://www.google.com/search?"+urlencode({"q":search+" material de estudo concurso"}),video="https://www.youtube.com/results?"+urlencode({"search_query":search}),questions="https://www.google.com/search?"+urlencode({"q":search+" questões concurso"}))
+        return render_template("catalog.html",u=u,page="learn",i=i,t=t,p=p,m=m,s=stats(u,t),question_count=sum(count.values()),counts=count,lesson=lesson,lesson_source=saved.source if saved else "Aula autoral preparada para a plataforma",board=ctx["board"],ai_enabled=learning.enabled(),materials=materials)
     def allowed_topic(tid):
         i=Syllabus.query.filter_by(topic_id=tid).first()
         if i:role(i.role_id)
