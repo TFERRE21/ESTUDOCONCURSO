@@ -12,5 +12,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m compileall app.py engine.py
+      - run: python preflight.py
       - run: python -m unittest discover -v
