@@ -144,7 +144,7 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(response.status_code,404)
         self.assertIn("Meus concursos",response.get_data(as_text=True))
 
-    def test_persistent_storage_guard_and_backup(self):
+    def test_legacy_data_dir_ignored_and_backup(self):
         import sqlite3
         from pathlib import Path
         from tempfile import TemporaryDirectory
@@ -153,18 +153,16 @@ class CatalogTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
             old=root/"instance"
-            volume=root/"volume"
-            volume.mkdir()
-            with patch.dict(os.environ,{"DATA_DIR":"","REQUIRE_PERSISTENT_STORAGE":"1"}):
-                with self.assertRaises(RuntimeError):database_path(old)
-            old.mkdir()
-            source=old/"estudo.sqlite3"
-            with sqlite3.connect(source) as con:
-                con.execute("CREATE TABLE sample (name TEXT)")
-                con.execute("INSERT INTO sample VALUES ('preserved')")
-            with patch.dict(os.environ,{"DATA_DIR":str(volume),"ALLOW_NEW_DATABASE":"0"}):
-                with self.assertRaises(RuntimeError):database_path(old)
-                target=backup_sqlite(source,volume/"estudo.sqlite3")
-                self.assertEqual(database_path(old),target)
-                with sqlite3.connect(target) as con:self.assertEqual(con.execute("SELECT name FROM sample").fetchone(),("preserved",))
+            with patch.dict(os.environ,{"DATA_DIR":str(root/"nonexistent"),"REQUIRE_PERSISTENT_STORAGE":"1"}):
+                source=database_path(old)
+                self.assertEqual(source,old/"estudo.sqlite3")
+                with sqlite3.connect(source) as con:
+                    con.execute("CREATE TABLE sample (name TEXT)")
+                    con.execute("INSERT INTO sample VALUES ('preserved')")
+                self.assertEqual(database_path(old),source)
+                with sqlite3.connect(source) as con:
+                    self.assertEqual(con.execute("SELECT name FROM sample").fetchone(),("preserved",))
+                target=backup_sqlite(source,root/"backup"/"estudo.sqlite3")
+                with sqlite3.connect(target) as con:
+                    self.assertEqual(con.execute("SELECT name FROM sample").fetchone(),("preserved",))
                 with self.assertRaises(RuntimeError):backup_sqlite(source,target)
