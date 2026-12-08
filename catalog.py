@@ -140,9 +140,19 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         for i in items:
             t=db.session.get(Topic,i.topic_id)
             rows.append((i,t,stats(u,t),db.session.get(Progress,(u.id,t.id)),db.session.get(Marker,(u.id,i.id))))
+        # Provisional pedagogical sequence, not official subject weights.
+        order=["Língua Portuguesa","Temas Educacionais e Pedagogicos","Legislação","Noções de Administração","Noções de Direito Administrativo","Lei Complementar nº 840/2011","Noções de Informática","Lei nº 11.340/2006 - Lei Maria da Penha","Conhecimentos Acerca do Distrito Federal","Plano Distrital de Política para Mulheres","Primeiros Socorros","Redação Discursiva","Atualidades (Somente para a Prova Discursiva)","Inteligência Emocional"]
+        is_sedf="SEDF" in contest(r.contest_id).organ.upper() or "SEEDF" in contest(r.contest_id).organ.upper()
+        mode=request.args.get("order","priority")
+        groups={}
+        for row in rows:groups.setdefault(row[0].subject,[]).append(row)
+        def rank(subject):return order.index(subject) if subject in order else len(order)
+        subjects=list(groups)
+        if is_sedf and mode!="original":subjects.sort(key=rank)
+        ordered_groups=[dict(grouper=name,list=groups[name],rank=rank(name)+1 if is_sedf and name in order else None,priority=("Máxima" if rank(name)<3 else "Alta" if rank(name)<8 else "Média" if rank(name)<11 else "Complementar") if is_sedf and name in order else "Não definida") for name in subjects]
         studied=sum(bool(p and p.studied) for i,t,s,p,m in rows)
         mastered=sum(s["level"]=="Domínio comprovado" for i,t,s,p,m in rows)
-        return render_template("catalog.html",u=u,page="prep",r=r,c=contest(r.contest_id),rows=rows,studied=studied,mastered=mastered,enrolled=db.session.get(Enrollment,(u.id,r.id)))
+        return render_template("catalog.html",u=u,page="prep",r=r,c=contest(r.contest_id),rows=rows,ordered_groups=ordered_groups,is_sedf=is_sedf,studied=studied,mastered=mastered,enrolled=db.session.get(Enrollment,(u.id,r.id)))
     @bp.post("/preparation/<int:rid>/enroll")
     def enroll(rid):
         r=role(rid);u=require();e=db.session.get(Enrollment,(u.id,r.id))
