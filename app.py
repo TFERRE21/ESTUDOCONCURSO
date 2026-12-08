@@ -107,12 +107,12 @@ def auth():
                     return render_template("page.html",page="auth",error="Não foi possível salvar o cadastro. Verifique a conexão com o banco de dados."),503
                 session.clear()
                 session["uid"]=u.id
-0session.permanent=request.form.get("remember")=="1"
+                session.permanent=request.form.get("remember")=="1"
                 return redirect("/")
         elif u and check_password_hash(u.password,pw):
             session.clear()
             session["uid"]=u.id
-0session.permanent=request.form.get("remember")=="1"
+            session.permanent=request.form.get("remember")=="1"
             return redirect("/")
         else: error="Credenciais inválidas."
     return render_template("page.html",page="auth",error=error)
