@@ -1,4 +1,6 @@
 import os
+import hashlib
+import hmac
 from datetime import datetime, timezone, timedelta
 from flask import Flask, request, session, redirect, url_for, render_template, abort, flash
 from flask_sqlalchemy import SQLAlchemy
@@ -15,7 +17,7 @@ app=Flask(__name__)
 # Deployment behind the VPS reverse proxy (one trusted hop).
 app.wsgi_app=ProxyFix(app.wsgi_app,x_proto=1)
 app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=URL.create("postgresql+psycopg",username="estudo",password=os.getenv("POSTGRES_PASSWORD"),host=os.getenv("DB_HOST"),database="estudo") if os.getenv("DB_HOST") else (os.getenv("DATABASE_URL") or URL.create("sqlite",database=str(database_path(app.instance_path)))))
-app.config.update(PERMANENT_SESSION_LIFETIME=timedelta(days=30),SESSION_REFRESH_EACH_REQUEST=True)
+app.config.update(PERMANENT_SESSION_LIFETIME=timedelta(days=30),SESSION_REFRESH_EACH_REQUEST=True,SESSION_COOKIE_PATH="/")
 if not os.getenv("DB_HOST") and not os.getenv("DATABASE_URL") and not os.getenv("DATA_DIR"):
     app.logger.warning("SQLite padrão: confirme volume persistente em %s antes do redeploy",app.instance_path)
 db=SQLAlchemy(app)
@@ -62,9 +64,23 @@ class Attempt(db.Model):
     created=db.Column(db.DateTime,default=now)
     token=db.Column(db.String(64),unique=True,nullable=False)
 
+def account_stamp(u):
+    # A signed session must refer to the same account, not just a reused
+    # integer ID after a database replacement or a password change.
+    key=app.config["SECRET_KEY"]
+    if isinstance(key,str):key=key.encode("utf-8")
+    identity=(str(u.id)+"\n"+u.email+"\n"+u.password).encode("utf-8")
+    return hmac.new(key,identity,hashlib.sha256).hexdigest()
+
 def user():
-    u=db.session.get(User,session.get("uid")) if session.get("uid") else None
-    if session.get("uid") and not u:session.clear()
+    uid=session.get("uid")
+    if not uid:return None
+    u=db.session.get(User,uid)
+    stamp=session.get("account_stamp")
+    if u is None or not isinstance(stamp,str) or not hmac.compare_digest(stamp,account_stamp(u)):
+        session.clear()
+        flash("Sua sessão anterior não é mais válida. Entre com a conta original. Se ela não existir, confira o banco de dados antes de criar outra.")
+        return None
     return u
 @app.errorhandler(401)
 def login_required(error):
@@ -76,6 +92,7 @@ def signed_in(u):
     if not isinstance(target,str) or not target.startswith("/") or target.startswith("//") or "\\" in target:target="/"
     session.clear()
     session["uid"]=u.id
+    session["account_stamp"]=account_stamp(u)
     session.permanent=request.form.get("remember")=="1"
     return redirect(target)
 def require():
@@ -96,7 +113,11 @@ def stats(u,t):
 @app.get("/health")
 def health():
     db.session.execute(db.text("SELECT 1"))
-    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL") or os.getenv("DATA_DIR")),"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
+    mode="postgresql" if db.engine.dialect.name=="postgresql" else "sqlite_volume_configured" if os.getenv("DATA_DIR") else "sqlite_external_url" if os.getenv("DATABASE_URL") else "sqlite_release_directory"
+    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL") or os.getenv("DATA_DIR")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
+@app.errorhandler(404)
+def not_found(error):
+    return render_template("page.html",page="missing",u=user()),404
 @app.route("/auth",methods=["GET","POST"])
 def auth():
     error=None
@@ -124,7 +145,7 @@ def auth():
                 return signed_in(u)
         elif u and check_password_hash(u.password,pw):
             return signed_in(u)
-        else: error="Credenciais inválidas."
+        else: error="E-mail ou senha inválidos. Use a conta original. Se o problema começou após um redeploy, verifique se o banco persistente anterior está conectado."
     return render_template("page.html",page="auth",error=error)
 @app.post("/logout")
 def logout():
