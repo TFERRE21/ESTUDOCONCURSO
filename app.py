@@ -201,7 +201,13 @@ def errors():
     u=require()
     rows=db.session.query(Attempt,Question).join(Question).filter(Attempt.user_id==u.id,Attempt.correct==False).order_by(Attempt.id.desc()).all()
     syllabus=db.metadata.tables["syllabus"]
-    error_items=dict(db.session.execute(db.select(syllabus.c.topic_id,syllabus.c.id).where(syllabus.c.topic_id.in_([q.topic_id for a,q in rows]))).all()) if rows else {}
+    error_items={}
+    if rows:
+        topic_ids={q.topic_id for attempt,q in rows}
+        statement=db.select(syllabus.c.topic_id,syllabus.c.id)
+        statement=statement.where(syllabus.c.topic_id.in_(topic_ids))
+        matches=db.session.execute(statement).all()
+        error_items={topic_id:item_id for topic_id,item_id in matches}
     return render_template("page.html",page="errors",u=u,errors=rows,error_items=error_items)
 @app.get("/reviews")
 def reviews():
