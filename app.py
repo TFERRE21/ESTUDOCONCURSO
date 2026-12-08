@@ -18,7 +18,7 @@ app=Flask(__name__)
 app.wsgi_app=ProxyFix(app.wsgi_app,x_proto=1)
 app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=URL.create("postgresql+psycopg",username="estudo",password=os.getenv("POSTGRES_PASSWORD"),host=os.getenv("DB_HOST"),database="estudo") if os.getenv("DB_HOST") else (os.getenv("DATABASE_URL") or URL.create("sqlite",database=str(database_path(app.instance_path)))))
 app.config.update(PERMANENT_SESSION_LIFETIME=timedelta(days=30),SESSION_REFRESH_EACH_REQUEST=True,SESSION_COOKIE_PATH="/")
-if not os.getenv("DB_HOST") and not os.getenv("DATABASE_URL") and not os.getenv("DATA_DIR"):
+if not os.getenv("DB_HOST") and not os.getenv("DATABASE_URL"):
     app.logger.warning("SQLite padrão: confirme volume persistente em %s antes do redeploy",app.instance_path)
 db=SQLAlchemy(app)
 CSRFProtect(app)
@@ -113,8 +113,8 @@ def stats(u,t):
 @app.get("/health")
 def health():
     db.session.execute(db.text("SELECT 1"))
-    mode="postgresql" if db.engine.dialect.name=="postgresql" else "sqlite_volume_configured" if os.getenv("DATA_DIR") else "sqlite_external_url" if os.getenv("DATABASE_URL") else "sqlite_release_directory"
-    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL") or os.getenv("DATA_DIR")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
+    mode="postgresql" if db.engine.dialect.name=="postgresql" else "sqlite_external_url" if os.getenv("DATABASE_URL") else "sqlite_release_directory"
+    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
 @app.errorhandler(404)
 def not_found(error):
     return render_template("page.html",page="missing",u=user()),404
