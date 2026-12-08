@@ -40,12 +40,18 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         if request.args.get("next")=="1" and first:
             position=next((i for i,a in enumerate(rows) if a["id"]==first),None)
             if position is not None:page=position//50+1
+        sy=Syllabus.__table__;ro=db.metadata.tables["role"];co=db.metadata.tables["contest"]
+        owned=db.session.execute(db.select(sy.c.id,sy.c.original).select_from(sy.join(ro,sy.c.role_id==ro.c.id).join(co,ro.c.contest_id==co.c.id)).where(co.c.owner_id==u.id,co.c.organ=="SEDF — preparação pré-edital")).all()
+        links={}
+        for iid,original in owned:
+            prefix=original.split(" | ")[0]
+            if prefix.startswith("Etapa ") and prefix[6:].isdigit():links[int(prefix[6:])]=iid
         total=sum(e.questions or 0 for e in entries.values())
         correct=sum(e.correct or 0 for e in entries.values() if e.questions is not None)
         scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
         completed=sum(e.status=="Concluído" for e in entries.values())
         due=sum(bool(e.review_on and e.review_on<=today) for e in entries.values())
-        return render_template("study_sheet.html",u=u,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today)
+        return render_template("study_sheet.html",u=u,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         u=require()
