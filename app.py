@@ -118,7 +118,7 @@ def logout():
 def home():
     u=user()
     if not u:return redirect("/auth")
-    topics=Topic.query.filter(~Topic.id.in_(db.select(db.column("topic_id")).select_from(db.table("syllabus")))).order_by(Topic.subject,Topic.id).all()
+    topics=Topic.query.filter(~Topic.id.in_(db.select(db.metadata.tables["syllabus"].c.topic_id))).order_by(Topic.subject,Topic.id).all()
     rows=[(t,stats(u,t),db.session.get(Progress,(u.id,t.id))) for t in topics]
     return render_template("page.html",page="home",u=u,rows=rows,total=sum(s["total"] for t,s,p in rows),correct=sum(s["correct"] for t,s,p in rows),today=now())
 @app.post("/exam")
@@ -134,7 +134,7 @@ def studied(tid):
     u=require(); allowed_topic(tid); t=db.get_or_404(Topic,tid)
     p=progress(u,t);p.studied=True;p.review=now()+timedelta(days=1)
     db.session.commit()
-    return redirect("/")
+    return redirect(request.referrer if request.referrer and request.referrer.startswith(request.host_url) else "/legacy")
 @app.route("/train/<int:tid>",methods=["GET","POST"])
 def train(tid):
     import secrets
