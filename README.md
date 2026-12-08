@@ -31,3 +31,19 @@ python -m gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 4 app:app
 ```
 
 Após o deploy, confira /health, login, registros anteriores e persistência após reinicialização.
+
+
+## Professor IA e pesquisa de concursos
+
+A aula de hífen inclui teoria autoral e 24 itens de certo/errado, oito por dificuldade, sem depender de API. Os demais assuntos podem receber aulas e exercícios gerados sob demanda; o material é salvo no banco. Questões geradas são autorais e não oficiais. Confira a legislação vigente e o formato do edital: Quadrix e Cebraspe usam aqui certo/errado como referência, e outras bancas recebem alternativas A–E como referência.
+
+Configure no ambiente da VPS (não no Git):
+- OPENAI_API_KEY: chave de API de projeto.
+- OPENAI_MODEL: modelo com suporte a Responses API e saída JSON (padrão gpt-4.1-mini).
+- OPENAI_SEARCH_MODEL: modelo compatível com web_search (opcional).
+- AI_DAILY_USER_LIMIT: padrão 15.
+- AI_DAILY_GLOBAL_LIMIT: padrão 50.
+
+A pesquisa é acionada pelo estudante e mostra as fontes retornadas; ainda não cadastra automaticamente resultados nem executa um robô periódico. A API tem cobrança separada da assinatura ChatGPT. Não exponha chaves no navegador. Limite gastos no projeto de API.
+
+O endpoint /health indica se há configuração explícita de armazenamento e de IA, sem expor credenciais; storage_configured não comprova que o volume é persistente. Mantenha SECRET_KEY estável e recupere o banco anterior antes de ativar DATA_DIR. O login retorna à página solicitada, e a questão pendente permanece a mesma ao recarregar enquanto a sessão estiver válida.
