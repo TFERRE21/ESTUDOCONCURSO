@@ -200,7 +200,9 @@ def train(tid):
 def errors():
     u=require()
     rows=db.session.query(Attempt,Question).join(Question).filter(Attempt.user_id==u.id,Attempt.correct==False).order_by(Attempt.id.desc()).all()
-    return render_template("page.html",page="errors",u=u,errors=rows)
+    syllabus=db.metadata.tables["syllabus"]
+    error_items=dict(db.session.execute(db.select(syllabus.c.topic_id,syllabus.c.id).where(syllabus.c.topic_id.in_([q.topic_id for a,q in rows])))).all()) if rows else {}
+    return render_template("page.html",page="errors",u=u,errors=rows,error_items=error_items)
 @app.get("/reviews")
 def reviews():
     u=require()
