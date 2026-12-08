@@ -56,3 +56,12 @@ class CatalogTest(unittest.TestCase):
         response=self.client.post("/auth",data={"email":"student@example.com","password":"test-password-123","mode":"login","remember":"1"})
         self.assertTrue(response.headers["Location"].endswith("/learn/1"))
         self.assertIn("Como estudar",self.client.get("/learn/1").get_data(as_text=True))
+
+
+    def test_auth_page_and_template_compilation(self):
+        with app.app_context():
+            for name in ("page.html","catalog.html"):
+                app.jinja_env.get_template(name)
+        response=self.client.get("/auth")
+        self.assertEqual(response.status_code,200)
+        self.assertIn("Entrar",response.get_data(as_text=True))
