@@ -47,3 +47,12 @@ Configure no ambiente da VPS (não no Git):
 A pesquisa é acionada pelo estudante e mostra as fontes retornadas; ainda não cadastra automaticamente resultados nem executa um robô periódico. A API tem cobrança separada da assinatura ChatGPT. Não exponha chaves no navegador. Limite gastos no projeto de API.
 
 O endpoint /health indica se há configuração explícita de armazenamento e de IA, sem expor credenciais; storage_configured não comprova que o volume é persistente. Mantenha SECRET_KEY estável e recupere o banco anterior antes de ativar DATA_DIR. O login retorna à página solicitada, e a questão pendente permanece a mesma ao recarregar enquanto a sessão estiver válida.
+
+
+## Modo gratuito (atual)
+
+O provedor padrão agora é Groq. Configure AI_PROVIDER=groq, GROQ_API_KEY e GROQ_MODEL=openai/gpt-oss-120b. Crie uma chave em https://console.groq.com/keys e mantenha a conta no plano Free. As cotas podem mudar e não há fallback automático para a OpenAI paga. Para voltar voluntariamente à OpenAI, configure AI_PROVIDER=openai.
+
+A pesquisa de concursos usa uma consulta pública de notícias RSS, independente do provedor de IA, e oferece links para consulta oficial. Os resultados são pistas de descoberta, não confirmação de edital ou inscrições. Se o serviço estiver indisponível, os links de consulta continuam disponíveis. O catálogo não é preenchido automaticamente por essa pesquisa. Nenhuma chamada paga de IA é usada para pesquisar concursos.
+
+As aulas existentes e os dados do aluno são preservados. Não é necessário alterar SECRET_KEY, DATA_DIR nem o banco para trocar o provedor.
