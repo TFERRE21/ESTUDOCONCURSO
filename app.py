@@ -1,0 +1,174 @@
+import os
+from datetime import datetime, timezone, timedelta
+from flask import Flask, request, session, redirect, url_for, render_template, abort
+from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
+from sqlalchemy.engine import URL
+from werkzeug.security import generate_password_hash, check_password_hash
+from engine import level, advance
+
+app=Flask(__name__)
+app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=URL.create("postgresql+psycopg",username="estudo",password=os.getenv("POSTGRES_PASSWORD"),host=os.getenv("DB_HOST"),database="estudo") if os.getenv("DB_HOST") else os.getenv("DATABASE_URL","sqlite:///estudo.sqlite3"))
+db=SQLAlchemy(app)
+CSRFProtect(app)
+def now(): return datetime.now(timezone.utc).replace(tzinfo=None)
+class User(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    email=db.Column(db.String(254),unique=True,nullable=False)
+    password=db.Column(db.String(255),nullable=False)
+    exam=db.Column(db.String(150),default="SEEDF — preparação pré-edital")
+class Topic(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    subject=db.Column(db.String(100),nullable=False)
+    name=db.Column(db.String(150),nullable=False)
+    theory=db.Column(db.Text,nullable=False)
+class Question(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    topic_id=db.Column(db.Integer,db.ForeignKey("topic.id"),nullable=False)
+    statement=db.Column(db.Text,nullable=False)
+    answer=db.Column(db.String(1),nullable=False)
+    explanation=db.Column(db.Text,nullable=False)
+    difficulty=db.Column(db.Integer,default=1)
+    source=db.Column(db.String(200),default="Questão autoral — não oficial")
+class Progress(db.Model):
+    user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
+    topic_id=db.Column(db.Integer,db.ForeignKey("topic.id"),primary_key=True)
+    studied=db.Column(db.Boolean,default=False)
+    streak=db.Column(db.Integer,default=0)
+    stage=db.Column(db.Integer,default=1)
+    review=db.Column(db.DateTime)
+class Attempt(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False)
+    question_id=db.Column(db.Integer,db.ForeignKey("question.id"),nullable=False)
+    chosen=db.Column(db.String(1),nullable=False)
+    correct=db.Column(db.Boolean,nullable=False)
+    reasoning=db.Column(db.Text)
+    created=db.Column(db.DateTime,default=now)
+    token=db.Column(db.String(64),unique=True,nullable=False)
+
+def user():
+    return db.session.get(User,session.get("uid")) if session.get("uid") else None
+def require():
+    u=user()
+    if not u: abort(401)
+    return u
+def progress(u,t):
+    p=db.session.get(Progress,(u.id,t.id))
+    if not p:
+        p=Progress(user_id=u.id,topic_id=t.id,streak=0,stage=1,studied=False)
+        db.session.add(p)
+    return p
+def stats(u,t):
+    rows=Attempt.query.join(Question).filter(Attempt.user_id==u.id,Question.topic_id==t.id).all()
+    unique=len({a.question_id for a in rows})
+    c=sum(a.correct for a in rows)
+    return dict(total=len(rows),correct=c,percent=round(100*c/len(rows)) if rows else 0,level=level(len(rows),c,unique))
+@app.get("/health")
+def health():
+    db.session.execute(db.text("SELECT 1"))
+    return {"ok":True}
+@app.route("/auth",methods=["GET","POST"])
+def auth():
+    error=None
+    if request.method=="POST":
+        email=request.form.get("email","").strip().lower()
+        pw=request.form.get("password","")
+        u=User.query.filter_by(email=email).first()
+        if request.form.get("mode")=="register":
+            if "@" not in email or len(email)>254 or len(pw)<10 or len(pw)>128 or u: error="Cadastro inválido ou e-mail já utilizado. Senha: 10 a 128 caracteres."
+            else:
+                u=User(email=email,password=generate_password_hash(pw))
+                db.session.add(u)
+                db.session.commit()
+                session.clear()
+                session["uid"]=u.id
+                return redirect("/")
+        elif u and check_password_hash(u.password,pw):
+            session.clear()
+            session["uid"]=u.id
+            return redirect("/")
+        else: error="Credenciais inválidas."
+    return render_template("page.html",page="auth",error=error)
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect("/auth")
+@app.get("/")
+def home():
+    u=user()
+    if not u:return redirect("/auth")
+    topics=Topic.query.order_by(Topic.subject,Topic.id).all()
+    rows=[(t,stats(u,t),db.session.get(Progress,(u.id,t.id))) for t in topics]
+    return render_template("page.html",page="home",u=u,rows=rows,total=sum(s["total"] for t,s,p in rows),correct=sum(s["correct"] for t,s,p in rows),today=now())
+@app.post("/exam")
+def exam():
+    u=require()
+    name=request.form.get("name","").strip()
+    if not name or len(name)>150:abort(400)
+    u.exam=name
+    db.session.commit()
+    return redirect("/")
+@app.post("/studied/<int:tid>")
+def studied(tid):
+    u=require(); t=db.get_or_404(Topic,tid)
+    p=progress(u,t);p.studied=True;p.review=now()+timedelta(days=1)
+    db.session.commit()
+    return redirect("/")
+@app.route("/train/<int:tid>",methods=["GET","POST"])
+def train(tid):
+    import secrets
+    u=require();t=db.get_or_404(Topic,tid);p=progress(u,t)
+    if request.method=="POST":
+        pending=session.get("pending",{})
+        token=request.form.get("token")
+        if pending.get("token")!=token or pending.get("topic")!=tid or not token:abort(400)
+        q=db.get_or_404(Question,pending["question"])
+        choice=request.form.get("answer")
+        if choice not in ("C","E"):abort(400)
+        if Attempt.query.filter_by(token=token).first():abort(409)
+        correct=choice==q.answer
+        db.session.add(Attempt(user_id=u.id,question_id=q.id,chosen=choice,correct=correct,reasoning=request.form.get("reasoning","")[:4000],token=token))
+        p.streak,p.stage=advance(p.streak,p.stage,correct)
+        p.review=now()+timedelta(days=min(60,3**min(p.stage-1,4)) if correct else 1)
+        db.session.commit()
+        session.pop("pending",None)
+        return render_template("page.html",page="feedback",u=u,t=t,q=q,p=p,correct=correct)
+    answered=db.session.query(Attempt.question_id).filter_by(user_id=u.id)
+    q=Question.query.filter_by(topic_id=tid).filter(~Question.id.in_(answered)).order_by(Question.id).first()
+    if not q:
+        q=Question.query.filter_by(topic_id=tid).order_by(db.func.random()).first()
+    token=secrets.token_hex(24)
+    if q:session["pending"]=dict(token=token,topic=tid,question=q.id)
+    db.session.commit()
+    return render_template("page.html",page="train",u=u,t=t,q=q,p=p,token=token)
+@app.get("/errors")
+def errors():
+    u=require()
+    rows=db.session.query(Attempt,Question).join(Question).filter(Attempt.user_id==u.id,Attempt.correct==False).order_by(Attempt.id.desc()).all()
+    return render_template("page.html",page="errors",u=u,errors=rows)
+@app.get("/reviews")
+def reviews():
+    u=require()
+    rows=db.session.query(Progress,Topic).join(Topic).filter(Progress.user_id==u.id,Progress.review<=now()).all()
+    return render_template("page.html",page="reviews",u=u,reviews=rows)
+def seed():
+    if Topic.query.first():return
+    t=Topic(subject="Língua Portuguesa",name="Sujeito e concordância verbal",theory="Localize o verbo e pergunte quem ou o que pratica a ação ou apresenta o estado. O verbo concorda com o núcleo do sujeito, mesmo quando o sujeito vem depois do verbo.")
+    db.session.add(t);db.session.flush()
+    for statement,answer,explanation in [
+        ("Em 'Chegaram os materiais', o sujeito é 'os materiais'.","C","O sujeito está depois do verbo."),
+        ("Em 'A organização dos arquivos facilitou o trabalho', o núcleo do sujeito é 'arquivos'.","E","O núcleo é organização; dos arquivos complementa o nome."),
+        ("Em 'Revisar os documentos é necessário', o sujeito é oracional.","C","A oração infinitiva exerce função de sujeito."),
+        ("Em 'Durante o expediente, chegaram os fiscais', 'durante o expediente' é sujeito.","E","É adjunto adverbial de tempo."),
+        ("Em 'As servidoras entregaram os relatórios', o verbo está no plural.","C","Concorda com servidoras."),
+        ("Em 'A falta de recursos prejudicou o setor', o núcleo do sujeito é falta.","C","O núcleo é o substantivo falta."),
+        ("Em 'Surgiram novas dúvidas', o sujeito é inexistente.","E","Novas dúvidas é sujeito posposto."),
+        ("Em 'Os resultados da avaliação foram divulgados', o núcleo é resultados.","C","Da avaliação modifica resultados."),
+        ("Em 'É importante estudar', estudar funciona como sujeito oracional.","C","O infinitivo exerce função de sujeito."),
+        ("Em 'O diretor e a gerente chegaram', o sujeito é simples.","E","Há dois núcleos: diretor e gerente.")]:
+        db.session.add(Question(topic_id=t.id,statement=statement,answer=answer,explanation=explanation))
+    db.session.commit()
+with app.app_context():
+    db.create_all()
+    seed()
