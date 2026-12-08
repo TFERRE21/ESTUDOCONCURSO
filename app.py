@@ -8,11 +8,15 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.engine import URL
 from werkzeug.security import generate_password_hash, check_password_hash
 from engine import level, advance
+from storage import database_path
 
 app=Flask(__name__)
 # Deployment behind the VPS reverse proxy (one trusted hop).
 app.wsgi_app=ProxyFix(app.wsgi_app,x_proto=1)
-app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=URL.create("postgresql+psycopg",username="estudo",password=os.getenv("POSTGRES_PASSWORD"),host=os.getenv("DB_HOST"),database="estudo") if os.getenv("DB_HOST") else os.getenv("DATABASE_URL","sqlite:///estudo.sqlite3"))
+app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=URL.create("postgresql+psycopg",username="estudo",password=os.getenv("POSTGRES_PASSWORD"),host=os.getenv("DB_HOST"),database="estudo") if os.getenv("DB_HOST") else (os.getenv("DATABASE_URL") or URL.create("sqlite",database=str(database_path(app.instance_path)))))
+app.config.update(PERMANENT_SESSION_LIFETIME=timedelta(days=30),SESSION_REFRESH_EACH_REQUEST=True)
+if not os.getenv("DB_HOST") and not os.getenv("DATABASE_URL") and not os.getenv("DATA_DIR"):
+    app.logger.warning("SQLite padrão: confirme volume persistente em %s antes do redeploy",app.instance_path)
 db=SQLAlchemy(app)
 CSRFProtect(app)
 @app.errorhandler(CSRFError)
@@ -103,10 +107,12 @@ def auth():
                     return render_template("page.html",page="auth",error="Não foi possível salvar o cadastro. Verifique a conexão com o banco de dados."),503
                 session.clear()
                 session["uid"]=u.id
+0session.permanent=request.form.get("remember")=="1"
                 return redirect("/")
         elif u and check_password_hash(u.password,pw):
             session.clear()
             session["uid"]=u.id
+0session.permanent=request.form.get("remember")=="1"
             return redirect("/")
         else: error="Credenciais inválidas."
     return render_template("page.html",page="auth",error=error)
