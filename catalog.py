@@ -68,7 +68,19 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         key=i.original.split(" | ",1)[0].removeprefix("Etapa ") if i.original.startswith("Etapa ") else ""
         a=plan.get(key,{})
         query=" ".join((i.subject,t.name,a.get("teacher","")))
-        return dict(activity=a,search="https://www.google.com/search?"+urlencode({"q":query+" concurso material aula"}),videos="https://www.youtube.com/results?"+urlencode({"search_query":query}),questions="https://www.google.com/search?"+urlencode({"q":i.subject+" "+t.name+" questões concurso"}))
+        from unicodedata import normalize
+        import re
+        term=normalize("NFKD",i.subject+" "+t.name).encode("ascii","ignore").decode().lower()
+        official=[]
+        for pattern,title,url in [
+            (r"\b840\b","LC 840/2011 — SINJ-DF","https://www.sinj.df.gov.br/sinj/Norma/70196/LC_840.html"),
+            (r"maria da penha|11[. ]?340","Lei Maria da Penha — Planalto","https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm"),
+            (r"\bldb\b|9[. ]?394|diretrizes e bases","LDB — Planalto","https://www.planalto.gov.br/ccivil_03/leis/l9394compilado.htm"),
+            (r"constituicao federal|educacao na constituicao|\bcf[ /-]?88\b","Constituição Federal — Planalto","https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"),
+            (r"lei organica|\blodf\b","Lei Orgânica do DF — SINJ-DF","https://www.sinj.df.gov.br/sinj/Norma/66634/LODF.html")
+        ]:
+            if re.search(pattern,term):official.append(dict(title=title,url=url))
+        return dict(activity=a,official=official,search="https://www.google.com/search?"+urlencode({"q":query+" concurso material aula"}),videos="https://www.youtube.com/results?"+urlencode({"search_query":query}),questions="https://www.google.com/search?"+urlencode({"q":i.subject+" "+t.name+" questões concurso"}))
     statuses=["Inscrições abertas","Previsto","Autorizado","Comissão formada","Banca definida","Edital publicado","Inscrições encerradas","Em andamento","Não verificado"]
     def contest(cid):
         c=db.get_or_404(Contest,cid)
