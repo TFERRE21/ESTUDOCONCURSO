@@ -311,5 +311,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
     def allowed_topic(tid):
         i=Syllabus.query.filter_by(topic_id=tid).first()
         if i:role(i.role_id)
+    from study_center import install as install_study_center
+    install_study_center(bp,app,db,Topic,Question,Progress,Syllabus,Role,Enrollment,require,role,item,context_for,reserve_ai,now,stats)
     app.register_blueprint(bp)
     return allowed_topic
