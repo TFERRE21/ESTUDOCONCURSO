@@ -101,6 +101,19 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         except Exception:
             db.session.rollback();app.logger.exception("Falha ao gerar conteúdo");flash("Não foi possível salvar o material. Tente novamente.")
         return redirect(url_for("catalog.learn",iid=iid))
+    @bp.post("/ai/test")
+    def ai_test():
+        u=require()
+        try:
+            reserve_ai(u)
+            learning.test_connection()
+            flash("Conexão com OpenAI confirmada: a API respondeu com sucesso.")
+        except ValueError as exc:
+            flash(str(exc))
+        except Exception:
+            app.logger.exception("Falha no teste da API")
+            flash("Não foi possível testar a API.")
+        return redirect(url_for("catalog.contest_search"))
     @bp.route("/contest-search",methods=["GET","POST"])
     def contest_search():
         u=require();result=None;sources=[];query=""
