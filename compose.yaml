@@ -21,6 +21,10 @@ services:
       DB_HOST: db
       COOKIE_SECURE: ${COOKIE_SECURE:-0}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      OPENAI_SEARCH_MODEL: ${OPENAI_SEARCH_MODEL:-gpt-4.1-mini}
+      AI_DAILY_USER_LIMIT: ${AI_DAILY_USER_LIMIT:-15}
+      AI_DAILY_GLOBAL_LIMIT: ${AI_DAILY_GLOBAL_LIMIT:-50}
     depends_on:
       db:
         condition: service_healthy
