@@ -2,15 +2,25 @@ import os
 from datetime import datetime, timezone, timedelta
 from flask import Flask, request, session, redirect, url_for, render_template, abort
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, CSRFError
+from werkzeug.middleware.proxy_fix import ProxyFix
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.engine import URL
 from werkzeug.security import generate_password_hash, check_password_hash
 from engine import level, advance
 
 app=Flask(__name__)
+# Deployment behind the VPS reverse proxy (one trusted hop).
+app.wsgi_app=ProxyFix(app.wsgi_app,x_proto=1)
 app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=URL.create("postgresql+psycopg",username="estudo",password=os.getenv("POSTGRES_PASSWORD"),host=os.getenv("DB_HOST"),database="estudo") if os.getenv("DB_HOST") else os.getenv("DATABASE_URL","sqlite:///estudo.sqlite3"))
 db=SQLAlchemy(app)
 CSRFProtect(app)
+@app.errorhandler(CSRFError)
+def csrf_failure(error):
+    if request.path=="/auth":
+        return render_template("page.html",page="auth",error="Sessão expirada ou cookies indisponíveis. Atualize a página e tente novamente."),400
+    return "Sessão expirada. Atualize a página e tente novamente.",400
+
 def now(): return datetime.now(timezone.utc).replace(tzinfo=None)
 class User(db.Model):
     id=db.Column(db.Integer,primary_key=True)
@@ -76,11 +86,21 @@ def auth():
         pw=request.form.get("password","")
         u=User.query.filter_by(email=email).first()
         if request.form.get("mode")=="register":
-            if "@" not in email or len(email)>254 or len(pw)<10 or len(pw)>128 or u: error="Cadastro inválido ou e-mail já utilizado. Senha: 10 a 128 caracteres."
+            if "@" not in email or len(email)>254: error="Informe um e-mail válido."
+            elif len(pw)<10 or len(pw)>128: error="Escolha uma senha de 10 a 128 caracteres."
+            elif u: error="Este e-mail já está cadastrado. Utilize Entrar."
             else:
                 u=User(email=email,password=generate_password_hash(pw))
                 db.session.add(u)
-                db.session.commit()
+                try:
+                    db.session.commit()
+                except IntegrityError:
+                    db.session.rollback()
+                    return render_template("page.html",page="auth",error="Este e-mail já está cadastrado. Utilize Entrar."),409
+                except SQLAlchemyError:
+                    db.session.rollback()
+                    app.logger.exception("Falha ao gravar cadastro")
+                    return render_template("page.html",page="auth",error="Não foi possível salvar o cadastro. Verifique a conexão com o banco de dados."),503
                 session.clear()
                 session["uid"]=u.id
                 return redirect("/")
