@@ -16,14 +16,22 @@ def format_for(board):
 
 def _call(payload):
     if not enabled(): raise ValueError("OPENAI_API_KEY não configurada")
-    req=urllib.request.Request("https://api.openai.com/v1/responses",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"],"Content-Type":"application/json"},method="POST")
+    req=urllib.request.Request("https://api.openai.com/v1/responses",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"].strip(),"Content-Type":"application/json"},method="POST")
     try:
         with urllib.request.urlopen(req,timeout=65) as response:
             data=json.loads(response.read(2_000_000))
+    except urllib.error.HTTPError as exc:
+        messages={401:"Chave da API inválida ou revogada (401).",403:"O projeto não tem permissão para este recurso (403).",404:"Modelo indisponível para o projeto (404). Confira OPENAI_MODEL.",429:"Limite ou saldo da API atingido (429). Confira o faturamento e os limites do projeto.",400:"A API recusou os parâmetros (400). Confira o modelo configurado e a compatibilidade."}
+        raise ValueError(messages.get(exc.code,"A API retornou erro HTTP "+str(exc.code)+". Tente novamente.")) from exc
     except (OSError, ValueError) as exc:
-        raise ValueError("A API de IA não respondeu ou recusou a solicitação. Confira a configuração e os limites.") from exc
+        raise ValueError("A API de IA não respondeu. Confira a conexão da VPS.") from exc
     if data.get("status")!="completed":raise ValueError("A geração não foi concluída.")
     return [part for item in data.get("output",[]) if item.get("type")=="message" for part in item.get("content",[]) if part.get("type")=="output_text"]
+
+def test_connection():
+    parts=_call({"model":os.getenv("OPENAI_MODEL","gpt-4.1-mini"),"input":"Responda apenas OK.","max_output_tokens":32,"store":False})
+    if not any(p.get("text","").strip() for p in parts):raise ValueError("A API não retornou texto.")
+    return True
 
 def _json(prompt,context):
     parts=_call({"model":os.getenv("OPENAI_MODEL","gpt-4.1-mini"),"instructions":prompt,"input":json.dumps(context,ensure_ascii=False),"text":{"format":{"type":"json_object"}},"max_output_tokens":4000,"store":False})
