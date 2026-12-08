@@ -8,6 +8,8 @@ def database_path(instance_path):
     old=Path(instance_path)/"estudo.sqlite3"
     root=os.getenv("DATA_DIR")
     if not root:
+        if os.getenv("REQUIRE_PERSISTENT_STORAGE")=="1":
+            raise RuntimeError("Armazenamento persistente obrigatório: configure DATA_DIR no volume existente ou DATABASE_URL. Não será criado um banco temporário.")
         # Flask does not create its instance directory when SQLAlchemy is
         # configured with an absolute SQLite path. Fresh VPS releases can
         # therefore fail before the web server starts.
@@ -21,6 +23,8 @@ def database_path(instance_path):
     root=Path(root)
     if not root.is_absolute() or not root.is_dir():
         raise RuntimeError("DATA_DIR deve apontar para um diretório persistente existente")
+    if not os.access(root,os.W_OK|os.X_OK):
+        raise RuntimeError("Volume DATA_DIR sem permissão de gravação para a aplicação.")
     target=root/"estudo.sqlite3"
     if not target.exists() and old.exists():
         raise RuntimeError("Banco anterior encontrado. Execute a migração documentada antes de iniciar.")
