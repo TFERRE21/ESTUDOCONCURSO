@@ -124,8 +124,9 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         try:
             pdf=PdfReader(BytesIO(f.read()))
             if len(pdf.pages)>250:raise ValueError("PDF excede 250 páginas")
-            text="\n\n".join("[Página %s]\n%s"%(n+1,p.extract_text() or "") for n,p in enumerate(pdf.pages))
-            if len(text.strip())<30 or not any(p.extract_text() for p in pdf.pages):raise ValueError("PDF sem texto selecionável")
+            pages=[p.extract_text() or "" for p in pdf.pages]
+            text="\n\n".join("[Página %s]\n%s"%(n+1,p) for n,p in enumerate(pages))
+            if len(text.strip())<30 or not any(pages):raise ValueError("PDF sem texto selecionável")
         except Exception:
             flash("Não foi possível extrair o PDF. Utilize PDF textual ou cole o conteúdo programático.");return redirect(url_for("catalog.preparation",rid=rid))
         r.original=text;r.source=link(request.form.get("source",""));db.session.commit()
