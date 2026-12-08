@@ -65,3 +65,16 @@ Acesse /study-center ou os atalhos em cada conteúdo do edital. Inclui tutor con
 O usuário deve autorizar o envio do texto/áudio e contexto de estudo. O áudio não é armazenado pela aplicação; a transcrição fica no histórico. A estruturação do edital é uma proposta textual para conferência, não publicação automática. Questões externas devem ser coladas com seu enunciado; links são referências, não são baixados automaticamente. O plano não inventa pesos oficiais. A chave GROQ_API_KEY existente é suficiente; mantenha o plano gratuito e os limites. Não há fallback automático pago.
 
 Depois do redeploy, teste /health, /contest-search e /study-center; confirme a geração real, revisão dos cartões e persistência do histórico.
+
+
+## Proteção da conta e diagnóstico de persistência
+
+A sessão assinada agora é vinculada à identidade da conta e ao hash da senha, além do ID. Sessões criadas antes desta mudança exigem um novo login uma única vez. A opção Manter conectado permanece válida por 30 dias; a mesma SECRET_KEY precisa ser preservada entre releases.
+
+Consulte /health: storage_mode=sqlite_release_directory indica banco no diretório da aplicação, potencialmente descartável. sqlite_volume_configured indica DATA_DIR definido, mas não comprova que o painel montou um volume persistente. PostgreSQL também exige armazenamento durável no servidor de banco.
+
+Antes de outro redeploy, faça backup da base que contém o cadastro original, localize os volumes/releases anteriores se necessário e confirme qual arquivo possui os estudos. Monte um volume persistente gravável (por exemplo /data), copie a base com o comando storage.py documentado acima, sem sobrescrever outro banco, e configure DATA_DIR=/data. Somente após validar a cópia, configure REQUIRE_PERSISTENT_STORAGE=1 e remova ALLOW_NEW_DATABASE se estiver presente. Essa proteção recusa o SQLite padrão quando DATA_DIR e DATABASE_URL não estão configurados. Não habilite antes da migração, pois a aplicação pode recusar a inicialização.
+
+Mantenha COOKIE_SECURE=1 no endereço HTTPS, SECRET_KEY original e as variáveis Groq. Não envie senhas ou chaves em logs. A mudança de código não recupera registros de volumes que já foram apagados.
+
+Validação após redeploy: entre com a conta existente (não cadastre novamente), abra um concurso conhecido, confira as marcações, verifique /health e teste a permanência dos registros após reiniciar. Faça backup antes de testar outro redeploy.
