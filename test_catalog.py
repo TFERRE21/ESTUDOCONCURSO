@@ -31,3 +31,32 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(self.client.get(prep).status_code,404)
         self.assertEqual(self.client.get("/learn/1").status_code,404)
         self.assertEqual(self.client.get("/train/1").status_code,404)
+
+    def test_weight_sheet_and_materials(self):
+        import json
+        self.register("weight@example.com")
+        detail=self.client.post("/catalog/create",data={"organ":"Órgão de teste"}).headers["Location"]
+        prep=self.client.post(detail+"/role",data={"name":"Cargo"}).headers["Location"]
+        items=[{"bloco":"Básicos","disciplina":subject,"assunto":"Legislação","subassunto":title,"original":title} for subject,title in [("Português","Sintaxe"),("Legislação","Lei Complementar 840")]]
+        self.client.post(prep+"/syllabus",data={"items":json.dumps(items)})
+        html=self.client.get(prep).get_data(as_text=True)
+        self.assertIn("Planilha estratégica",html)
+        self.assertIn("Não informado",html)
+        self.assertEqual(self.client.post(prep+"/weight",data={"subject":"Legislação","points":"30","source":"https://example.org/edital"}).status_code,302)
+        self.assertEqual(self.client.post(prep+"/weight",data={"subject":"Português","points":"10","source":"https://example.org/edital"}).status_code,302)
+        html=self.client.get(prep).get_data(as_text=True)
+        self.assertIn("75.0%",html)
+        self.assertIn("25.0%",html)
+        self.assertEqual(self.client.post(prep+"/weight",data={"subject":"Português","points":"nan","source":"https://example.org/edital"}).status_code,400)
+        self.assertEqual(self.client.get("/learn/2").status_code,200)
+        self.assertIn("LC 840/2011",self.client.get("/learn/2").get_data(as_text=True))
+        self.assertEqual(self.client.post("/learn/2/resource",data={"title":"Apostila","url":"https://example.org/material.pdf"}).status_code,302)
+        self.assertIn("Apostila",self.client.get("/learn/2").get_data(as_text=True))
+        self.client.post("/logout")
+        self.client.post("/auth",data={"email":"weight@example.com","password":"test-password-123","mode":"login"})
+        self.assertIn("Apostila",self.client.get("/learn/2").get_data(as_text=True))
+        self.assertIn("75.0%",self.client.get(prep).get_data(as_text=True))
+        self.client.post("/logout")
+        self.register("other@example.com")
+        self.assertEqual(self.client.post(prep+"/weight",data={"subject":"Português","points":"20","source":"https://example.org/edital"}).status_code,404)
+        self.assertEqual(self.client.post("/learn/2/resource",data={"title":"Outro","url":"https://example.org"}).status_code,404)
