@@ -84,7 +84,7 @@ def install(bp,db,require,SheetEntry,plan,now):
             elif any(not e or e.status!="Concluído" for a,e in linked):status="Estudo pendente ou parcial"
             elif any(e.questions and e.correct is not None and e.correct/e.questions<.95 for a,e in linked):status="Reforçar"
             else:status="Estudado — validar com questões"
-            rows.append(dict(t=t,candidates=[a for score,a in candidates[:20]],linked=linked,status=status))
+            rows.append(dict(t=t,candidates=[a for score,a in candidates[:20]],linked=linked,status=status,confirmed=confirmed))
         active=db.session.get(ActiveNotice,u.id)
         return render_template("notice_map.html",v=v,rows=rows,active=active,plan=plan,subjects=list(dict.fromkeys(a["subject"] for a in plan)),versions=[])
     @bp.post("/notice-map/<int:vid>/link/<int:tid>")
