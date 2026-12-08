@@ -20,6 +20,8 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         notes=db.Column(db.Text)
         review_on=db.Column(db.Date)
         updated=db.Column(db.DateTime,default=now)
+    from notice_transition import install as install_notice
+    ActiveNotice,NoticeTopic=install_notice(bp,db,require,SheetEntry,plan,now)
     @bp.get("/study-sheet")
     def study_sheet():
         u=require()
@@ -33,7 +35,12 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             e=entries.get(a["id"])
             s=e.status if e else "Pendente"
             return (not subject or subject==a["subject"]) and (not term or term in (a["title"]+" "+a["subject"]+" "+str(a["id"])).casefold()) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today) or status==s)
-        rows=[a for a in plan if matches(a)]
+        active=db.session.get(ActiveNotice,u.id)
+        linked=set()
+        if active:
+            for topic in NoticeTopic.query.filter_by(version_id=active.version_id).all():linked.update(json.loads(topic.confirmed_ids))
+        official=request.args.get("official")=="1"
+        rows=[a for a in plan if matches(a) and (not official or a["id"] in linked)]
         page=max(1,request.args.get("page",1,type=int))
         pages=max(1,(len(rows)+49)//50)
         page=min(page,pages)
@@ -51,7 +58,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
         completed=sum(e.status=="Concluído" for e in entries.values())
         due=sum(bool(e.review_on and e.review_on<=today) for e in entries.values())
-        return render_template("study_sheet.html",u=u,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links)
+        return render_template("study_sheet.html",u=u,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         u=require()
