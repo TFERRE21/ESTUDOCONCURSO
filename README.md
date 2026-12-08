@@ -8,3 +8,26 @@ Copie `.env.example` para `.env`, configure uma SECRET_KEY aleatória e senha do
 Os dados ficam no volume PostgreSQL; não use `docker compose down -v` em produção.
 
 Questões iniciais são autorais, não questões oficiais. Conteúdos pré-edital são estimativas. A integração de IA exige OPENAI_API_KEY. Não há garantia de aprovação.
+
+
+## VPS com runtime Python (sem Docker Compose)
+
+O runtime do painel pode executar o app diretamente e não iniciar o PostgreSQL do compose. A opção padrão usa `/app/instance/estudo.sqlite3`; esse diretório deve ser gravável. Isso, por si só, não garante persistência entre releases.
+
+Para preservar o histórico, configure um volume persistente do painel, montado, por exemplo, em `/data`, e use `DATA_DIR=/data`. O diretório deve existir e ser gravável pelo usuário da aplicação. Mantenha `SECRET_KEY` igual entre deploys. Antes de trocar de diretório, identifique o arquivo de banco que contém os dados reais (inclusive nas releases anteriores, se necessário). Com os processos da aplicação parados, faça um backup consistente em um destino novo:
+
+```sh
+python storage.py /app/instance/estudo.sqlite3 /data/estudo.sqlite3
+```
+
+Não execute se o destino já contiver um banco: preserve ambos e confira os registros antes de decidir qual usar. O script não sobrescreve arquivos. Configure DATA_DIR somente após conferir o backup. Para uma instalação realmente nova, sem dados anteriores, autorize a criação inicial com ALLOW_NEW_DATABASE=1 e remova essa autorização após a primeira inicialização. Não use essa opção para solucionar perda de dados.
+
+Alternativamente, configure DATABASE_URL para PostgreSQL persistente. A troca para PostgreSQL não transfere automaticamente o histórico SQLite; migre e valide os dados antes da troca.
+
+Comando de execução recomendado, se a porta 5000 corresponder à configuração do painel:
+
+```sh
+python -m gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 4 app:app
+```
+
+Após o deploy, confira /health, login, registros anteriores e persistência após reinicialização.
