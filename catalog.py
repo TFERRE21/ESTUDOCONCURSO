@@ -59,7 +59,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False,index=True)
         created=db.Column(db.DateTime,default=now,index=True)
     def reserve_ai(u):
-        if not learning.enabled():raise ValueError("Configure OPENAI_API_KEY na VPS para ativar o professor IA.")
+        if not learning.enabled():raise ValueError("Configure GROQ_API_KEY (ou a chave do provedor selecionado) na VPS para ativar o professor IA.")
         since=now().replace(hour=0,minute=0,second=0,microsecond=0)
         daily=AIUsage.query.filter(AIUsage.created>=since)
         if daily.filter(AIUsage.user_id==u.id).count()>=int(os.getenv("AI_DAILY_USER_LIMIT","15")) or daily.count()>=int(os.getenv("AI_DAILY_GLOBAL_LIMIT","50")):raise ValueError("Limite diário de solicitações de IA atingido.")
@@ -107,7 +107,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         try:
             reserve_ai(u)
             learning.test_connection()
-            flash("Conexão com OpenAI confirmada: a API respondeu com sucesso.")
+            flash("Conexão com "+learning.provider().upper()+" confirmada: a API respondeu com sucesso.")
         except ValueError as exc:
             flash(str(exc))
         except Exception:
@@ -121,12 +121,12 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
             query=request.form.get("query","").strip()
             if not 3<=len(query)<=300:abort(400)
             try:
-                reserve_ai(u);result,sources=learning.search_contests(query)
+                result,sources=learning.search_contests(query)
             except (ValueError,TypeError,KeyError) as exc:
                 flash(str(exc) if isinstance(exc,ValueError) else "Pesquisa indisponível.")
             except Exception:
                 app.logger.exception("Falha na pesquisa de concursos");flash("Pesquisa indisponível.")
-        return render_template("catalog.html",u=u,page="search",result=result,sources=sources,query=query,ai_enabled=learning.enabled())
+        return render_template("catalog.html",u=u,page="search",result=result,sources=sources,query=query,ai_enabled=learning.enabled(),ai_provider=learning.provider())
     statuses=["Inscrições abertas","Previsto","Autorizado","Comissão formada","Banca definida","Edital publicado","Inscrições encerradas","Em andamento","Não verificado"]
     def contest(cid):
         c=db.get_or_404(Contest,cid)
