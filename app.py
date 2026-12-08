@@ -114,11 +114,11 @@ def auth():
 def logout():
     session.clear()
     return redirect("/auth")
-@app.get("/")
+@app.get("/legacy")
 def home():
     u=user()
     if not u:return redirect("/auth")
-    topics=Topic.query.order_by(Topic.subject,Topic.id).all()
+    topics=Topic.query.filter(~Topic.id.in_(db.select(db.metadata.tables["syllabus"].c.topic_id))).order_by(Topic.subject,Topic.id).all()
     rows=[(t,stats(u,t),db.session.get(Progress,(u.id,t.id))) for t in topics]
     return render_template("page.html",page="home",u=u,rows=rows,total=sum(s["total"] for t,s,p in rows),correct=sum(s["correct"] for t,s,p in rows),today=now())
 @app.post("/exam")
@@ -131,14 +131,14 @@ def exam():
     return redirect("/")
 @app.post("/studied/<int:tid>")
 def studied(tid):
-    u=require(); t=db.get_or_404(Topic,tid)
+    u=require(); allowed_topic(tid); t=db.get_or_404(Topic,tid)
     p=progress(u,t);p.studied=True;p.review=now()+timedelta(days=1)
     db.session.commit()
-    return redirect("/")
+    return redirect(request.referrer if request.referrer and request.referrer.startswith(request.host_url) else "/legacy")
 @app.route("/train/<int:tid>",methods=["GET","POST"])
 def train(tid):
     import secrets
-    u=require();t=db.get_or_404(Topic,tid);p=progress(u,t)
+    u=require();allowed_topic(tid);t=db.get_or_404(Topic,tid);p=progress(u,t)
     if request.method=="POST":
         pending=session.get("pending",{})
         token=request.form.get("token")
@@ -189,6 +189,8 @@ def seed():
         ("Em 'O diretor e a gerente chegaram', o sujeito é simples.","E","Há dois núcleos: diretor e gerente.")]:
         db.session.add(Question(topic_id=t.id,statement=statement,answer=answer,explanation=explanation))
     db.session.commit()
+from catalog import install
+allowed_topic=install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
 with app.app_context():
     db.create_all()
     seed()
