@@ -89,3 +89,33 @@ class CatalogTest(unittest.TestCase):
             with patch("learning.urllib.request.urlopen",return_value=BytesIO(raw)) as call:
                 self.assertEqual(learning._json("Teste",{}),{"ok":True})
                 self.assertTrue(call.call_args.args[0].full_url.startswith("https://api.groq.com/"))
+
+
+    def test_study_center_history_and_flashcards(self):
+        import json
+        from unittest.mock import patch
+        self.register("coach@example.com")
+        detail=self.client.post("/catalog/create",data={"organ":"Teste","board":"Quadrix"}).headers["Location"]
+        prep=self.client.post(detail+"/role",data={"name":"Cargo"}).headers["Location"]
+        self.client.post(prep+"/enroll")
+        self.client.post(prep+"/syllabus",data={"items":json.dumps([{"bloco":"Básicos","disciplina":"Português","assunto":"Sintaxe","subassunto":"Sujeito","original":"Sujeito"}])})
+        with app.app_context():
+            app.jinja_env.get_template("study_center.html")
+        self.assertEqual(self.client.get("/study-center?item=1").status_code,200)
+        with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":"test-only"}), patch("study_center.coach",return_value={"title":"Aula salva","sections":[{"heading":"Teoria","text":"Identifique o verbo."}]}):
+            response=self.client.post("/study-center",data={"item":1,"mode":"tutor","prompt":"Como identificar o sujeito?","consent":"1"},follow_redirects=True)
+            self.assertIn("Aula salva",response.get_data(as_text=True))
+        with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":"test-only"}), patch("study_center.cards",return_value=[("Pergunta","Resposta")]):
+            from app import db
+            with app.app_context():
+                db.session.execute(db.metadata.tables["ai_usage"].delete())
+                db.session.commit()
+            response=self.client.post("/study-center",data={"item":1,"mode":"cards","consent":"1"},follow_redirects=True)
+            self.assertIn("Pergunta",response.get_data(as_text=True))
+        response=self.client.post("/study-center/card/1",data={"rating":"good"},follow_redirects=True)
+        self.assertNotIn("<strong>Pergunta</strong>",response.get_data(as_text=True))
+        self.client.post("/logout")
+        self.register("other-coach@example.com")
+        self.assertEqual(self.client.get("/study-center?item=1").status_code,404)
+        self.assertEqual(self.client.post("/study-center/card/1",data={"rating":"again"}).status_code,404)
+        self.assertNotIn("Aula salva",self.client.get("/study-center").get_data(as_text=True))
