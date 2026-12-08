@@ -10,7 +10,7 @@ Os dados ficam no volume PostgreSQL; não use `docker compose down -v` em produ�
 Questões iniciais são autorais, não questões oficiais. Conteúdos pré-edital são estimativas. A integração de IA exige OPENAI_API_KEY. Não há garantia de aprovação.
 
 
-## VPS com runtime Python (sem Docker Compose)
+## VPS com runtime Python (orientação anterior; veja a configuração atual ao final)
 
 O runtime do painel pode executar o app diretamente e não iniciar o PostgreSQL do compose. A opção padrão usa `/app/instance/estudo.sqlite3`; esse diretório deve ser gravável. Isso, por si só, não garante persistência entre releases.
 
@@ -67,7 +67,7 @@ O usuário deve autorizar o envio do texto/áudio e contexto de estudo. O áudio
 Depois do redeploy, teste /health, /contest-search e /study-center; confirme a geração real, revisão dos cartões e persistência do histórico.
 
 
-## Proteção da conta e diagnóstico de persistência
+## Proteção da conta e diagnóstico de persistência (orientação anterior de volume substituída pela configuração atual abaixo)
 
 A sessão assinada agora é vinculada à identidade da conta e ao hash da senha, além do ID. Sessões criadas antes desta mudança exigem um novo login uma única vez. A opção Manter conectado permanece válida por 30 dias; a mesma SECRET_KEY precisa ser preservada entre releases.
 
@@ -78,3 +78,10 @@ Antes de outro redeploy, faça backup da base que contém o cadastro original, l
 Mantenha COOKIE_SECURE=1 no endereço HTTPS, SECRET_KEY original e as variáveis Groq. Não envie senhas ou chaves em logs. A mudança de código não recupera registros de volumes que já foram apagados.
 
 Validação após redeploy: entre com a conta existente (não cadastre novamente), abra um concurso conhecido, confira as marcações, verifique /health e teste a permanência dos registros após reiniciar. Faça backup antes de testar outro redeploy.
+
+
+## Configuração atual do armazenamento — runtime standalone
+
+DATA_DIR, REQUIRE_PERSISTENT_STORAGE e ALLOW_NEW_DATABASE deixaram de controlar a escolha do banco SQLite. O aplicativo prioriza DB_HOST (PostgreSQL) ou DATABASE_URL; sem ambos, utiliza o caminho original /app/instance/estudo.sqlite3. Um DATA_DIR inexistente não impede mais a inicialização. A mudança não migra bancos nem apaga arquivos. Um banco padrão ausente poderá ser criado automaticamente; se os registros anteriores desaparecerem, interrompa novos cadastros e procure o banco original ou backups.
+
+Para persistência real, configure DATABASE_URL com o banco existente em armazenamento durável (SQLite com caminho absoluto efetivamente montado, ou PostgreSQL após migração validada). Preserve SECRET_KEY. O diretório padrão da aplicação pode ser substituído pelo painel, portanto não garante durabilidade. O endpoint /health informa o modo efetivamente escolhido, sem expor credenciais.
