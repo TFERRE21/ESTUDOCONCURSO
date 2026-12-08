@@ -219,6 +219,10 @@ def train(tid):
     return render_template("page.html",page="train",u=u,t=t,q=q,p=p,token=token,item_id=item_id,difficulty=difficulty,advances=difficulty==p.stage and p.stage<=3)
 @app.get("/errors")
 def errors():
+    return redirect("/recovery")
+
+@app.get("/errors/history")
+def errors_history():
     u=require()
     rows=db.session.query(Attempt,Question).join(Question).filter(Attempt.user_id==u.id,Attempt.correct==False).order_by(Attempt.id.desc()).all()
     syllabus=db.metadata.tables["syllabus"]
@@ -254,6 +258,8 @@ def seed():
     db.session.commit()
 from catalog import install
 allowed_topic=install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
+from recovery import install as install_recovery
+install_recovery(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,now)
 with app.app_context():
     db.create_all()
     seed()
