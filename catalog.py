@@ -143,7 +143,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         return v[:500]
     @bp.get("/")
     def landing():
-        return redirect("/recovery" if user() else "/auth")
+        return redirect("/study-sheet" if user() else "/auth")
     @bp.get("/contests")
     def index():
         u=user()
@@ -316,5 +316,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         if i:role(i.role_id)
     from study_center import install as install_study_center
     install_study_center(bp,app,db,Topic,Question,Progress,Syllabus,Role,Enrollment,require,role,item,context_for,reserve_ai,now,stats)
+    from study_sheet import install as install_sheet
+    install_sheet(bp,db,require,role,Syllabus,Topic,Progress,now)
     app.register_blueprint(bp)
     return allowed_topic
