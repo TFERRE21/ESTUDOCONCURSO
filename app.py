@@ -9,6 +9,7 @@ from sqlalchemy.engine import URL
 from werkzeug.security import generate_password_hash, check_password_hash
 from engine import level, advance
 from storage import database_path
+import learning
 
 app=Flask(__name__)
 # Deployment behind the VPS reverse proxy (one trusted hop).
@@ -95,7 +96,7 @@ def stats(u,t):
 @app.get("/health")
 def health():
     db.session.execute(db.text("SELECT 1"))
-    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL") or os.getenv("DATA_DIR")),"ai_configured":bool(os.getenv("OPENAI_API_KEY"))}
+    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL") or os.getenv("DATA_DIR")),"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
 @app.route("/auth",methods=["GET","POST"])
 def auth():
     error=None
