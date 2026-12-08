@@ -142,6 +142,9 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         if v and (urlparse(v).scheme not in ("https","http") or not urlparse(v).hostname):abort(400)
         return v[:500]
     @bp.get("/")
+    def landing():
+        return redirect("/recovery" if user() else "/auth")
+    @bp.get("/contests")
     def index():
         u=user()
         if not u:return redirect("/auth")
