@@ -94,6 +94,9 @@ def install(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,now):
             d,s=lookup[e.difficulty_id]
             if selected and s!=selected:continue
             timeline.append(dict(date=e.created,subject=s,title=d.title,status=e.status,note=e.note,difficulty=d.id))
+        logged={e.difficulty_id for e in RecoveryEvent.query.filter_by(user_id=u.id).all()}
+        for d,detail,s in visible:
+            if d.id not in logged:timeline.append(dict(date=d.created,subject=s,title=d.title,status=d.status,note="Registro anterior",difficulty=d.id))
         timeline.sort(key=lambda x:x["date"],reverse=True)
         for e in timeline:e["date_label"]=e["date"].replace(tzinfo=timezone.utc).astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M")
         recent=attempts[0][2] if attempts else None
