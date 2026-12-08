@@ -56,3 +56,12 @@ O provedor padrão agora é Groq. Configure AI_PROVIDER=groq, GROQ_API_KEY e GRO
 A pesquisa de concursos usa uma consulta pública de notícias RSS, independente do provedor de IA, e oferece links para consulta oficial. Os resultados são pistas de descoberta, não confirmação de edital ou inscrições. Se o serviço estiver indisponível, os links de consulta continuam disponíveis. O catálogo não é preenchido automaticamente por essa pesquisa. Nenhuma chamada paga de IA é usada para pesquisar concursos.
 
 As aulas existentes e os dados do aluno são preservados. Não é necessário alterar SECRET_KEY, DATA_DIR nem o banco para trocar o provedor.
+
+
+## Centro de estudos inteligente
+
+Acesse /study-center ou os atalhos em cada conteúdo do edital. Inclui tutor contextual, diagnóstico de erros, resumos e mapas mentais textuais, correção pedagógica de redação, plano por matéria baseado no progresso, estruturação assistida de trechos do edital, flashcards e transcrição pelo Whisper Large V3 Turbo (Groq). Os materiais e cartões são persistidos por usuário. A revisão espaçada usa intervalos de 1, 2, 4, 8, 16, 32 e 60 dias; cartões difíceis voltam em 10 minutos. A leitura em voz alta usa o navegador e não consome a API de texto.
+
+O usuário deve autorizar o envio do texto/áudio e contexto de estudo. O áudio não é armazenado pela aplicação; a transcrição fica no histórico. A estruturação do edital é uma proposta textual para conferência, não publicação automática. Questões externas devem ser coladas com seu enunciado; links são referências, não são baixados automaticamente. O plano não inventa pesos oficiais. A chave GROQ_API_KEY existente é suficiente; mantenha o plano gratuito e os limites. Não há fallback automático pago.
+
+Depois do redeploy, teste /health, /contest-search e /study-center; confirme a geração real, revisão dos cartões e persistência do histórico.
