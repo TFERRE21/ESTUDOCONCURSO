@@ -5,6 +5,9 @@ from datetime import timedelta
 from io import BytesIO
 from pypdf import PdfReader
 import json
+from pathlib import Path
+from urllib.parse import urlencode
+from math import isfinite
 
 def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now):
     bp=Blueprint("catalog",__name__)
@@ -47,6 +50,25 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         practice=db.Column(db.Boolean,default=False)
         reviewed=db.Column(db.Boolean,default=False)
         minutes=db.Column(db.Integer,default=0)
+    class StudyWeight(db.Model):
+        role_id=db.Column(db.Integer,db.ForeignKey("role.id"),primary_key=True)
+        subject=db.Column(db.String(100),primary_key=True)
+        points=db.Column(db.Float,nullable=False)
+        source=db.Column(db.String(500),nullable=False)
+    class StudyResource(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        item_id=db.Column(db.Integer,db.ForeignKey("syllabus.id"),nullable=False)
+        title=db.Column(db.String(180),nullable=False)
+        url=db.Column(db.String(500),nullable=False)
+        __table_args__=(UniqueConstraint("item_id","url"),)
+    def plan_for(c):
+        if c.organ!="SEDF — preparação pré-edital":return {}
+        return {str(a["id"]):a for a in json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))}
+    def material_meta(i,t,plan):
+        key=i.original.split(" | ",1)[0].removeprefix("Etapa ") if i.original.startswith("Etapa ") else ""
+        a=plan.get(key,{})
+        query=" ".join((i.subject,t.name,a.get("teacher","")))
+        return dict(activity=a,search="https://www.google.com/search?"+urlencode({"q":query+" concurso material aula"}),videos="https://www.youtube.com/results?"+urlencode({"search_query":query}),questions="https://www.google.com/search?"+urlencode({"q":i.subject+" "+t.name+" questões concurso"}))
     statuses=["Inscrições abertas","Previsto","Autorizado","Comissão formada","Banca definida","Edital publicado","Inscrições encerradas","Em andamento","Não verificado"]
     def contest(cid):
         c=db.get_or_404(Contest,cid)
@@ -142,7 +164,66 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
             rows.append((i,t,stats(u,t),db.session.get(Progress,(u.id,t.id)),db.session.get(Marker,(u.id,i.id))))
         studied=sum(bool(p and p.studied) for i,t,s,p,m in rows)
         mastered=sum(s["level"]=="Domínio comprovado" for i,t,s,p,m in rows)
-        return render_template("catalog.html",u=u,page="prep",r=r,c=contest(r.contest_id),rows=rows,studied=studied,mastered=mastered,enrolled=db.session.get(Enrollment,(u.id,r.id)))
+        c=contest(r.contest_id);plan=plan_for(c)
+        weights={w.subject:w for w in StudyWeight.query.filter_by(role_id=rid).all()}
+        resources={}
+        for resource in StudyResource.query.join(Syllabus,StudyResource.item_id==Syllabus.id).filter(Syllabus.role_id==rid).all():
+            resources.setdefault(resource.item_id,[]).append(resource)
+        groups={};meta={}
+        for row in rows:
+            i,t,s,p,m=row
+            meta[i.id]=material_meta(i,t,plan)
+            g=groups.setdefault(i.subject,dict(name=i.subject,rows=[],minutes=0,studied=0,total=0,correct=0,links=0,weight=weights.get(i.subject)))
+            g["rows"].append(row);g["minutes"]+=meta[i.id]["activity"].get("minutes",0)
+            g["studied"]+=bool(p and p.studied);g["total"]+=s["total"];g["correct"]+=s["correct"];g["links"]+=len(resources.get(i.id,[]))
+        total_minutes=sum(g["minutes"] for g in groups.values())
+        all_weights=bool(groups) and all(g["weight"] is not None for g in groups.values())
+        total_points=sum(g["weight"].points for g in groups.values() if g["weight"] is not None)
+        for g in groups.values():
+            g["share"]=round(100*g["minutes"]/total_minutes,1) if total_minutes else None
+            g["official_share"]=round(100*g["weight"].points/total_points,1) if all_weights and total_points else None
+            g["coverage"]=round(100*g["studied"]/len(g["rows"]))
+        order=request.args.get("sort","weight")
+        if order=="pending": key=lambda g:(-len(g["rows"])+g["studied"],g["name"])
+        elif order=="subject":key=lambda g:(g["name"].casefold(),)
+        elif order=="hours":key=lambda g:(-g["minutes"],g["name"])
+        else:key=lambda g:(g["weight"] is None,-g["weight"].points if g["weight"] is not None else 0,-g["minutes"],g["name"])
+        subject_groups=sorted(groups.values(),key=key)
+        return render_template("catalog.html",u=u,page="prep",r=r,c=c,rows=rows,studied=studied,mastered=mastered,enrolled=db.session.get(Enrollment,(u.id,r.id)),subject_groups=subject_groups,meta=meta,resources=resources,total_minutes=total_minutes,all_weights=all_weights,order=order)
+    @bp.post("/preparation/<int:rid>/weight")
+    def set_weight(rid):
+        role(rid)
+        subject=request.form.get("subject","")
+        if not Syllabus.query.filter_by(role_id=rid,subject=subject).first():abort(404)
+        w=db.session.get(StudyWeight,(rid,subject))
+        if request.form.get("remove")=="1":
+            if w:db.session.delete(w)
+        else:
+            try: points=float(request.form.get("points","").replace(",","."))
+            except ValueError:abort(400)
+            source=link(request.form.get("source",""))
+            if not isfinite(points) or not 0<=points<=100000 or not source:abort(400)
+            if not w:w=StudyWeight(role_id=rid,subject=subject);db.session.add(w)
+            w.points=points;w.source=source
+        db.session.commit()
+        flash("Peso atualizado. Confira os pontos na fonte informada.")
+        return redirect(url_for("catalog.preparation",rid=rid))
+    @bp.post("/learn/<int:iid>/resource")
+    def add_resource(iid):
+        item(iid)
+        title=request.form.get("title","").strip()
+        address=link(request.form.get("url",""))
+        if not title or len(title)>180 or not address:abort(400)
+        if not StudyResource.query.filter_by(item_id=iid,url=address).first():
+            db.session.add(StudyResource(item_id=iid,title=title,url=address))
+            db.session.commit()
+        return redirect(url_for("catalog.learn",iid=iid))
+    @bp.post("/learn/<int:iid>/resource/<int:resource_id>/delete")
+    def delete_resource(iid,resource_id):
+        item(iid);resource=db.get_or_404(StudyResource,resource_id)
+        if resource.item_id!=iid:abort(404)
+        db.session.delete(resource);db.session.commit()
+        return redirect(url_for("catalog.learn",iid=iid))
     @bp.post("/preparation/<int:rid>/enroll")
     def enroll(rid):
         r=role(rid);u=require();e=db.session.get(Enrollment,(u.id,r.id))
@@ -210,7 +291,10 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
             if p.studied and not p.review:p.review=now()+timedelta(days=1)
             db.session.commit();return redirect(url_for("catalog.learn",iid=iid))
         db.session.commit()
-        return render_template("catalog.html",u=u,page="learn",i=i,t=t,p=p,m=m,s=stats(u,t),question_count=Question.query.filter_by(topic_id=t.id).count())
+        r=role(i.role_id);c=contest(r.contest_id)
+        meta=material_meta(i,t,plan_for(c))
+        resources=StudyResource.query.filter_by(item_id=iid).order_by(StudyResource.id).all()
+        return render_template("catalog.html",u=u,page="learn",i=i,t=t,p=p,m=m,s=stats(u,t),question_count=Question.query.filter_by(topic_id=t.id).count(),meta=meta,resources=resources,r=r,c=c)
     def allowed_topic(tid):
         i=Syllabus.query.filter_by(topic_id=tid).first()
         if i:role(i.role_id)
