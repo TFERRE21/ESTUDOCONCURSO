@@ -75,7 +75,7 @@ class CatalogTest(unittest.TestCase):
         with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":""}):
             self.assertIn("Pesquisar gratuitamente",self.client.get("/contest-search").get_data(as_text=True))
             with patch("learning.urllib.request.urlopen",return_value=BytesIO(rss)):
-                response=self.client.post("/contest-search",data={"query":"DF"})
+                response=self.client.post("/contest-search",data={"query":"Distrito Federal"})
         self.assertEqual(response.status_code,200)
         self.assertIn("Concurso de teste",response.get_data(as_text=True))
 
@@ -119,3 +119,52 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(self.client.get("/study-center?item=1").status_code,404)
         self.assertEqual(self.client.post("/study-center/card/1",data={"rating":"again"}).status_code,404)
         self.assertNotIn("Aula salva",self.client.get("/study-center").get_data(as_text=True))
+
+
+    def test_session_refresh_and_account_identity(self):
+        from app import User
+        response=self.client.post("/auth",data={"email":"session@example.com","password":"test-password-123","mode":"register","remember":"1"})
+        self.assertEqual(response.status_code,302)
+        self.assertIn("Expires=",response.headers.get("Set-Cookie",""))
+        with self.client.session_transaction() as sess:
+            self.assertTrue(sess.permanent)
+            self.assertIn("account_stamp",sess)
+        for _ in range(3):
+            self.assertEqual(self.client.get("/").status_code,200)
+        with app.app_context():
+            u=User.query.filter_by(email="session@example.com").one()
+            u.email="different@example.com"
+            db.session.commit()
+        self.assertEqual(self.client.get("/").status_code,302)
+        self.assertIn("sessão anterior",self.client.get("/auth").get_data(as_text=True))
+
+    def test_missing_training_shows_recovery(self):
+        self.register("missing@example.com")
+        response=self.client.get("/train/99999?level=1")
+        self.assertEqual(response.status_code,404)
+        self.assertIn("Meus concursos",response.get_data(as_text=True))
+
+    def test_persistent_storage_guard_and_backup(self):
+        import sqlite3
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from storage import database_path,backup_sqlite
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            old=root/"instance"
+            volume=root/"volume"
+            volume.mkdir()
+            with patch.dict(os.environ,{"DATA_DIR":"","REQUIRE_PERSISTENT_STORAGE":"1"}):
+                with self.assertRaises(RuntimeError):database_path(old)
+            old.mkdir()
+            source=old/"estudo.sqlite3"
+            with sqlite3.connect(source) as con:
+                con.execute("CREATE TABLE sample (name TEXT)")
+                con.execute("INSERT INTO sample VALUES ('preserved')")
+            with patch.dict(os.environ,{"DATA_DIR":str(volume),"ALLOW_NEW_DATABASE":"0"}):
+                with self.assertRaises(RuntimeError):database_path(old)
+                target=backup_sqlite(source,volume/"estudo.sqlite3")
+                self.assertEqual(database_path(old),target)
+                with sqlite3.connect(target) as con:self.assertEqual(con.execute("SELECT name FROM sample").fetchone(),("preserved",))
+                with self.assertRaises(RuntimeError):backup_sqlite(source,target)
