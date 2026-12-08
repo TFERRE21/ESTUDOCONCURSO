@@ -1,0 +1,81 @@
+import json
+from pathlib import Path
+from datetime import date, datetime, timedelta
+from flask import request, render_template, jsonify, redirect, abort, url_for
+from sqlalchemy.exc import IntegrityError
+
+def install(bp,db,require,role,Syllabus,Topic,Progress,now):
+    plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
+    by_id={a["id"]:a for a in plan}
+    subjects=list(dict.fromkeys(a["subject"] for a in plan))
+    statuses=("Pendente","Em andamento","Concluído")
+    class SheetEntry(db.Model):
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
+        activity_id=db.Column(db.Integer,primary_key=True)
+        status=db.Column(db.String(30),nullable=False,default="Pendente")
+        studied_on=db.Column(db.Date)
+        questions=db.Column(db.Integer)
+        correct=db.Column(db.Integer)
+        minutes=db.Column(db.Integer)
+        notes=db.Column(db.Text)
+        review_on=db.Column(db.Date)
+        updated=db.Column(db.DateTime,default=now)
+    @bp.get("/study-sheet")
+    def study_sheet():
+        u=require()
+        entries={e.activity_id:e for e in SheetEntry.query.filter_by(user_id=u.id).all()}
+        first=next((a["id"] for a in plan if not entries.get(a["id"]) or entries[a["id"]].status!="Concluído"),None)
+        subject=request.args.get("subject","")
+        status=request.args.get("status","")
+        term=request.args.get("q","").strip().casefold()
+        today=date.today()
+        def matches(a):
+            e=entries.get(a["id"])
+            s=e.status if e else "Pendente"
+            return (not subject or subject==a["subject"]) and (not term or term in (a["title"]+" "+a["subject"]+" "+str(a["id"])).casefold()) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today) or status==s)
+        rows=[a for a in plan if matches(a)]
+        page=max(1,request.args.get("page",1,type=int))
+        pages=max(1,(len(rows)+49)//50)
+        page=min(page,pages)
+        if request.args.get("next")=="1" and first:
+            position=next((i for i,a in enumerate(rows) if a["id"]==first),None)
+            if position is not None:page=position//50+1
+        total=sum(e.questions or 0 for e in entries.values())
+        correct=sum(e.correct or 0 for e in entries.values() if e.questions is not None)
+        scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
+        completed=sum(e.status=="Concluído" for e in entries.values())
+        due=sum(bool(e.review_on and e.review_on<=today) for e in entries.values())
+        return render_template("study_sheet.html",u=u,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today)
+    @bp.post("/study-sheet/<int:aid>")
+    def save_sheet(aid):
+        u=require()
+        if aid not in by_id:abort(404)
+        data=request.get_json(silent=True)
+        if not isinstance(data,dict):return jsonify(error="Dados inválidos"),400
+        def number(key):
+            v=data.get(key)
+            if v in ("",None):return None
+            if isinstance(v,bool) or not str(v).isdigit() or not 0<=int(v)<=100000:raise ValueError("Número inválido.")
+            return int(v)
+        def day(key):
+            v=data.get(key)
+            return date.fromisoformat(v) if v else None
+        try:
+            status=data.get("status")
+            if status not in statuses:raise ValueError("Status inválido.")
+            questions=number("questions");correct=number("correct");minutes=number("minutes")
+            if correct is not None and (questions is None or correct>questions):raise ValueError("Acertos não podem superar questões realizadas.")
+            studied=day("studied_on");review=day("review_on")
+            notes=data.get("notes","")
+            if not isinstance(notes,str) or len(notes)>4000:raise ValueError("Anotação inválida.")
+            if status=="Concluído" and not studied:studied=date.today()
+        except (ValueError,TypeError) as exc:return jsonify(error=str(exc)),400
+        e=db.session.get(SheetEntry,(u.id,aid))
+        if not e:e=SheetEntry(user_id=u.id,activity_id=aid);db.session.add(e)
+        e.status=status;e.questions=questions;e.correct=correct;e.minutes=minutes;e.studied_on=studied;e.review_on=review;e.notes=notes;e.updated=now()
+        try:db.session.commit()
+        except IntegrityError:
+            db.session.rollback();return jsonify(error="Conflito ao salvar. Tente novamente."),409
+        except Exception:
+            db.session.rollback();return jsonify(error="Não foi possível salvar no banco. Tente novamente."),503
+        return jsonify(ok=True,studied_on=studied.isoformat() if studied else "",percent=round(100*correct/questions,1) if questions and correct is not None else None)
