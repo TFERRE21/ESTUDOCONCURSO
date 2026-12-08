@@ -65,3 +65,27 @@ class CatalogTest(unittest.TestCase):
         response=self.client.get("/auth")
         self.assertEqual(response.status_code,200)
         self.assertIn("Entrar",response.get_data(as_text=True))
+
+
+    def test_free_contest_search_without_api_key(self):
+        from unittest.mock import patch
+        from io import BytesIO
+        self.register("search@example.com")
+        rss=b'<rss><channel><item><title>Concurso de teste</title><link>https://news.google.com/rss/articles/test</link><pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate><source>Fonte de teste</source></item></channel></rss>'
+        with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":""}):
+            self.assertIn("Pesquisar gratuitamente",self.client.get("/contest-search").get_data(as_text=True))
+            with patch("learning.urllib.request.urlopen",return_value=BytesIO(rss)):
+                response=self.client.post("/contest-search",data={"query":"DF"})
+        self.assertEqual(response.status_code,200)
+        self.assertIn("Concurso de teste",response.get_data(as_text=True))
+
+    def test_groq_json_response(self):
+        import json
+        from io import BytesIO
+        from unittest.mock import patch
+        import learning
+        raw=json.dumps({"choices":[{"finish_reason":"stop","message":{"content":json.dumps({"ok":True})}}]}).encode()
+        with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":"test-not-real"}):
+            with patch("learning.urllib.request.urlopen",return_value=BytesIO(raw)) as call:
+                self.assertEqual(learning._json("Teste",{}),{"ok":True})
+                self.assertTrue(call.call_args.args[0].full_url.startswith("https://api.groq.com/"))
