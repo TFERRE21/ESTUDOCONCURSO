@@ -72,6 +72,44 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         term=request.args.get("q","").strip()
         if term:q=q.filter(Contest.organ.ilike("%"+term+"%"))
         return render_template("catalog.html",u=u,page="catalog",contests=q.order_by(Contest.updated.desc()).all(),statuses=statuses)
+    @bp.post("/sedf/start")
+    def sedf_start():
+        from pathlib import Path
+        u=require()
+        organ="SEDF — preparação pré-edital"
+        c=Contest.query.filter_by(owner_id=u.id,organ=organ).first()
+        if not c:
+            c=Contest(owner_id=u.id,organ=organ,state="DF",city="Brasília",status="Não verificado",board="Quadrix (referência de estudo)")
+            db.session.add(c);db.session.flush()
+        name="Monitor em Gestão Educacional — trilha de referência"
+        r=Role.query.filter_by(contest_id=c.id,name=name).first()
+        if not r:
+            r=Role(contest_id=c.id,name=name);db.session.add(r);db.session.flush()
+        plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
+        existing={i.original for i in Syllabus.query.filter_by(role_id=r.id).all()}
+        for a in plan:
+            if a["type"] not in ("Aula","Exercícios Gran"):continue
+            original="Etapa %s | %s | %s | %s min"%(a["id"],a["title"],a["type"],a["minutes"])
+            if original in existing:continue
+            title=a["title"][:150]
+            block="Preparação complementar" if a["subject"] in ("Inteligência Emocional","Redação Discursiva","Atualidades (Somente para a Prova Discursiva)") else "Preparação pré-edital"
+            t=Topic(subject=a["subject"],name=title,theory="Roteiro de estudo: "+a["title"]+". Consulte a aula indicada no seu curso. Material teórico integral não fornecido no anexo.")
+            db.session.add(t);db.session.flush()
+            db.session.add(Syllabus(role_id=r.id,topic_id=t.id,block=block,subject=a["subject"],section=a["section"],original=original,origin="informado pelo usuário"))
+        if not db.session.get(Enrollment,(u.id,r.id)):db.session.add(Enrollment(user_id=u.id,role_id=r.id))
+        db.session.commit()
+        return redirect(url_for("catalog.preparation",rid=r.id))
+    @bp.get("/sedf/plan/<int:rid>")
+    def sedf_plan(rid):
+        from pathlib import Path
+        r=role(rid)
+        if contest(r.contest_id).organ!="SEDF — preparação pré-edital":abort(404)
+        plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
+        day=request.args.get("day",1,type=int)
+        if not 0<=day<=275:abort(400)
+        items=Syllabus.query.filter_by(role_id=rid).all()
+        links={int(i.original.split(" | ")[0].split()[-1]):i.id for i in items if i.original.startswith("Etapa ") and i.original.split(" | ")[0].split()[-1].isdigit()}
+        return render_template("sedf_plan.html",r=r,day=day,activities=[a for a in plan if a["day"]==day],links=links)
     @bp.post("/catalog/create")
     def create():
         u=require();organ=request.form.get("organ","").strip()
