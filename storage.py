@@ -8,6 +8,15 @@ def database_path(instance_path):
     old=Path(instance_path)/"estudo.sqlite3"
     root=os.getenv("DATA_DIR")
     if not root:
+        # Flask does not create its instance directory when SQLAlchemy is
+        # configured with an absolute SQLite path. Fresh VPS releases can
+        # therefore fail before the web server starts.
+        try:
+            old.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+        except OSError as exc:
+            raise RuntimeError("Diretório SQLite indisponível: configure DATA_DIR em volume persistente gravável ou DATABASE_URL") from exc
+        if not old.parent.is_dir() or not os.access(old.parent,os.W_OK|os.X_OK):
+            raise RuntimeError("Diretório SQLite sem permissão de escrita: configure DATA_DIR em volume persistente gravável ou DATABASE_URL")
         return old
     root=Path(root)
     if not root.is_absolute() or not root.is_dir():
