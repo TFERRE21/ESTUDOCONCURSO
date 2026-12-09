@@ -95,7 +95,7 @@ def install(app,db,require,now):
         data=request.get_json(silent=True)
         if not isinstance(data,list) or len(data)>1000:return jsonify(error="Anotações inválidas"),400
         for a in data:
-            if not isinstance(a,dict) or a.get("kind") not in ("highlight","box","text","pen","underline","strike") or a.get("color") not in ("#ffff00","#ff6666","#66ccff","#66dd88","#222222"):abort(400)
+            if not isinstance(a,dict) or a.get("kind") not in ("highlight","box","text","pen","underline","strike","arrow") or a.get("color") not in ("#ffff00","#ff6666","#66ccff","#66dd88","#222222"):abort(400)
             for k in ("x","y","w","h"):
                 v=a.get(k)
                 if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or not 0<=v<=1:abort(400)
@@ -105,8 +105,16 @@ def install(app,db,require,now):
             if not isinstance(points,list) or len(points)>2000:abort(400)
             for p in points:
                 if not isinstance(p,list) or len(p)!=2 or any(not isinstance(v,(int,float)) or not math.isfinite(v) or not 0<=v<=1 for v in p):abort(400)
+            for key,lo,hi,default in (("fontSize",8,72,14),("stroke",1,12,3)):
+                v=a.get(key,default)
+                if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or not lo<=v<=hi:return jsonify(error="Propriedade inválida: "+key),400
+            if a.get("font","sans-serif") not in ("sans-serif","serif","monospace"):return jsonify(error="Fonte inválida"),400
+            if a["kind"]=="arrow" and len(points)!=2:return jsonify(error="Seta inválida"),400
         if not m:m=PDFMarkup(pdf_id=pid,page=page);db.session.add(m)
-        m.content=json.dumps(data,ensure_ascii=False);db.session.commit()
+        m.content=json.dumps(data,ensure_ascii=False)
+        try:db.session.commit()
+        except Exception:
+            db.session.rollback();app.logger.exception("Falha ao salvar anotações PDF");return jsonify(error="Falha de gravação no banco"),503
         return jsonify(ok=True)
     @bp.get("/pdfs/<int:pid>/export")
     def export(pid):
@@ -124,7 +132,11 @@ def install(app,db,require,now):
                 elif a["kind"] in ("underline","strike"):
                     annotation=DictionaryObject({NameObject("/Type"):NameObject("/Annot"),NameObject("/Subtype"):NameObject("/Underline" if a["kind"]=="underline" else "/StrikeOut"),NameObject("/Rect"):ArrayObject([FloatObject(v) for v in rect]),NameObject("/QuadPoints"):ArrayObject([FloatObject(v) for v in (x,y2,x2,y2,x,y,x2,y)]),NameObject("/C"):ArrayObject([FloatObject(int(color[i:i+2],16)/255) for i in (0,2,4)]),NameObject("/F"):NumberObject(4)})
                 elif a["kind"]=="box":annotation=Rectangle(rect=rect)
-                elif a["kind"]=="text":annotation=FreeText(text=a.get("text",""),rect=rect,font_size="12pt",font_color=color)
+                elif a["kind"]=="text":annotation=FreeText(text=a.get("text",""),rect=rect,font_size=str(a.get("fontSize",12))+"pt",font_color=color,bold=bool(a.get("bold",False)),italic=bool(a.get("italic",False)),font={"sans-serif":"Helvetica","serif":"Times-Roman","monospace":"Courier"}.get(a.get("font"),"Helvetica"))
+                elif a["kind"]=="arrow":
+                    pts=[FloatObject(v) for p in a.get("points",[]) for v in (left+p[0]*w,bottom+(1-p[1])*h)]
+                    if len(pts)!=4:continue
+                    annotation=DictionaryObject({NameObject("/Type"):NameObject("/Annot"),NameObject("/Subtype"):NameObject("/Line"),NameObject("/Rect"):ArrayObject([FloatObject(v) for v in (x-12,y-12,x2+12,y2+12)]),NameObject("/L"):ArrayObject(pts),NameObject("/LE"):ArrayObject([NameObject("/None"),NameObject("/ClosedArrow")]),NameObject("/C"):ArrayObject([FloatObject(int(color[i:i+2],16)/255) for i in (0,2,4)]),NameObject("/BS"):DictionaryObject({NameObject("/W"):FloatObject(a.get("stroke",3))}),NameObject("/F"):NumberObject(4)})
                 else:
                     pts=[FloatObject(v) for p in a.get("points",[]) for v in (left+p[0]*w,bottom+(1-p[1])*h)]
                     if len(pts)<4:continue
