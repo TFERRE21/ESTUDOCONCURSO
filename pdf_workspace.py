@@ -6,6 +6,8 @@ from pypdf.annotations import FreeText, Rectangle, Highlight
 from pypdf.generic import ArrayObject, FloatObject
 import math
 from pathlib import Path
+from study_sheet import build_study_sequence
+from sqlalchemy.orm import defer
 
 def install(app,db,require,now):
     bp=Blueprint("pdf_workspace",__name__)
@@ -18,7 +20,21 @@ def install(app,db,require,now):
         created=db.Column(db.DateTime,default=now)
     plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
     activities={a["id"]:a for a in plan}
-    subjects=list(dict.fromkeys(a["subject"] for a in plan))
+    subjects,ordered,sequence,stage_names,stage_members,ranges=build_study_sequence(plan)
+    stage_options=[{"number":n,"label":stage_names[n],"subject":activities[ids[0]]["subject"],"anchor":ids[0]} for n,ids in stage_members.items()]
+    def selected_stage(values):
+        subject=values.get("subject","")
+        raw=values.get("stage","")
+        if subject and subject not in subjects:abort(400)
+        if raw:
+            n=values.get("stage",type=int)
+            if n not in stage_members:abort(400)
+            anchor=stage_members[n][0]
+            if subject and subject!=activities[anchor]["subject"]:abort(400)
+            return activities[anchor]["subject"],n,anchor
+        return subject,None,None
+    def link_stage(link):
+        return sequence.get(link.activity_id) if link else None
     class PDFStudyLink(db.Model):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         subject=db.Column(db.String(200),nullable=False,index=True)
@@ -34,13 +50,16 @@ def install(app,db,require,now):
     @bp.route("/pdfs",methods=["GET","POST"])
     def library():
         u=require()
-        subject=request.values.get("subject","")
+        subject,stage,anchor=selected_stage(request.values)
         aid=request.values.get("activity",type=int)
+        readonly=request.args.get("view")=="1" or aid is not None
         if aid is not None:
             if aid not in activities:abort(404)
-            subject=activities[aid]["subject"]
-        if subject and subject not in subjects:abort(400)
+            subject=activities[aid]["subject"];stage=sequence[aid];anchor=stage_members[stage][0]
         if request.method=="POST":
+            if readonly or not subject or stage is None:
+                flash("Anexe o PDF pela biblioteca, selecionando a disciplina e a etapa.")
+                return redirect(url_for("pdf_workspace.library",subject=subject,stage=stage))
             f=request.files.get("pdf")
             if not f:abort(400)
             raw=f.read(9*1024*1024+1)
@@ -49,37 +68,36 @@ def install(app,db,require,now):
                 reader=PdfReader(BytesIO(raw))
                 if reader.is_encrypted or not 1<=len(reader.pages)<=250:raise ValueError()
             except Exception:
-                flash("PDF inválido, protegido ou acima de 9 MB / 250 páginas.");return redirect("/pdfs")
+                flash("PDF inválido, protegido ou acima de 9 MB / 250 páginas.")
+                return redirect(url_for("pdf_workspace.library",subject=subject,stage=stage))
             title=(request.form.get("title","").strip() or f.filename or "Material")[:200]
             d=StudyPDF(user_id=u.id,title=title,data=raw,pages=len(reader.pages));db.session.add(d);db.session.flush()
-            if subject:db.session.add(PDFStudyLink(pdf_id=d.id,subject=subject,activity_id=aid))
+            db.session.add(PDFStudyLink(pdf_id=d.id,subject=subject,activity_id=anchor))
             db.session.commit()
             return redirect(url_for("pdf_workspace.editor",pid=d.id))
         query=StudyPDF.query.filter_by(user_id=u.id)
         if subject:
             query=query.join(PDFStudyLink,PDFStudyLink.pdf_id==StudyPDF.id).filter(PDFStudyLink.subject==subject)
-            if aid is not None:query=query.filter(db.or_(PDFStudyLink.activity_id==aid,PDFStudyLink.activity_id.is_(None)))
-        docs=query.order_by(StudyPDF.id.desc()).all()
+            if stage is not None:query=query.filter(db.or_(PDFStudyLink.activity_id.in_(stage_members[stage]),PDFStudyLink.activity_id.is_(None)))
+        docs=query.options(defer(StudyPDF.data)).order_by(StudyPDF.id.desc()).all()
         links={l.pdf_id:l for l in PDFStudyLink.query.join(StudyPDF,StudyPDF.id==PDFStudyLink.pdf_id).filter(StudyPDF.user_id==u.id).all()}
-        return render_template("pdf_workspace.html",docs=docs,doc=None,subject=subject,aid=aid,activity=activities.get(aid),subjects=subjects,links=links,activities=activities)
+        return render_template("pdf_workspace.html",docs=docs,doc=None,subject=subject,stage=stage,readonly=readonly,subjects=subjects,links=links,stage_options=stage_options,stage_names=stage_names,sequence=sequence)
     @bp.get("/pdfs/<int:pid>")
     def editor(pid):
-        d=owned(pid)
-        link=db.session.get(PDFStudyLink,pid)
-        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,activity=activities.get(link.activity_id) if link else None)
+        d=owned(pid);link=db.session.get(PDFStudyLink,pid)
+        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,stage=link_stage(link),stage_names=stage_names)
     @bp.post("/pdfs/<int:pid>/assign")
     def assign(pid):
         owned(pid)
-        subject=request.form.get("subject","")
-        aid=request.form.get("activity",type=int)
-        if aid is not None:
-            if aid not in activities:abort(404)
-            subject=activities[aid]["subject"]
-        if subject not in subjects:abort(400)
+        subject,stage,anchor=selected_stage(request.form)
+        if not subject or stage is None:
+            flash("Escolha uma disciplina e uma etapa para vincular o material.")
+            return redirect(url_for("pdf_workspace.library"))
         link=db.session.get(PDFStudyLink,pid)
         if not link:link=PDFStudyLink(pdf_id=pid);db.session.add(link)
-        link.subject=subject;link.activity_id=aid;db.session.commit()
-        return redirect(url_for("pdf_workspace.library",subject=subject,activity=aid))
+        link.subject=subject;link.activity_id=anchor;db.session.commit()
+        flash("Vínculo atualizado. O PDF e suas anotações foram mantidos.")
+        return redirect(url_for("pdf_workspace.library",subject=subject,stage=stage))
     @bp.get("/pdfs/<int:pid>/original")
     def original(pid):
         d=owned(pid)
