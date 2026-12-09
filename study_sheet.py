@@ -18,6 +18,17 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
     plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
     by_id={a["id"]:a for a in plan}
     subjects=list(dict.fromkeys(a["subject"] for a in plan))
+    # Presentation order only. Original IDs remain the keys of all persisted data.
+    if "Revisão e questões" in subjects:
+        subjects.remove("Revisão e questões");subjects.append("Revisão e questões")
+    ordered=[]
+    for subject_name in subjects:
+        group=[a for a in plan if a["subject"]==subject_name]
+        for section in dict.fromkeys(a["section"] for a in group):
+            ordered.extend(a for a in group if a["section"]==section)
+    sequence={a["id"]:i for i,a in enumerate(ordered,1)}
+    assert len(sequence)==len(plan)==len(ordered)
+    ranges={s:(min(sequence[a["id"]] for a in ordered if a["subject"]==s),max(sequence[a["id"]] for a in ordered if a["subject"]==s)) for s in subjects}
     statuses=("Pendente","Em andamento","Concluído")
     class SheetEntry(db.Model):
         user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
@@ -42,21 +53,22 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             if e.studied_on:e.review_on=next_review(e.studied_on)
         db.session.commit()
         reviewed={(r.activity_id,r.due_on) for r in ReviewCompletion.query.filter_by(user_id=u.id).all()}
-        first=next((a["id"] for a in plan if not entries.get(a["id"]) or entries[a["id"]].status!="Concluído"),None)
+        first=next((a["id"] for a in ordered if not entries.get(a["id"]) or entries[a["id"]].status!="Concluído"),None)
         subject=request.args.get("subject","")
         status=request.args.get("status","")
         term=request.args.get("q","").strip().casefold()
         today=study_today()
+        activity=request.args.get("activity",type=int)
         def matches(a):
             e=entries.get(a["id"])
             s=e.status if e else "Pendente"
-            return (not subject or subject==a["subject"]) and (not term or term in (a["title"]+" "+a["subject"]+" "+str(a["id"])).casefold()) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) or status==s)
+            return (activity is None or activity==a["id"]) and (not subject or subject==a["subject"]) and (not term or (term==str(sequence[a["id"]]) if term.isdigit() else term==("id:"+str(a["id"])) if term.startswith("id:") else term in (a["title"]+" "+a["subject"]+" "+a["section"]).casefold())) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) or status==s)
         active=db.session.get(ActiveNotice,u.id)
         linked=set()
         if active:
             for topic in NoticeTopic.query.filter_by(version_id=active.version_id).all():linked.update(json.loads(topic.confirmed_ids))
         official=request.args.get("official")=="1"
-        rows=[a for a in plan if matches(a) and (not official or a["id"] in linked)]
+        rows=[a for a in ordered if matches(a) and (not official or a["id"] in linked)]
         page=max(1,request.args.get("page",1,type=int))
         pages=max(1,(len(rows)+49)//50)
         page=min(page,pages)
@@ -74,7 +86,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
         completed=sum(e.status=="Concluído" for e in entries.values())
         due=sum(bool(e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) for e in entries.values())
-        return render_template("study_sheet.html",u=u,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
+        return render_template("study_sheet.html",u=u,sequence=sequence,ranges=ranges,activity=activity,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         u=require()
@@ -120,5 +132,5 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         done={(r.activity_id,r.due_on) for r in ReviewCompletion.query.filter_by(user_id=u.id).all()}
         due=sum(bool(x.studied_on and next_review(x.studied_on)<=study_today() and (x.activity_id,next_review(x.studied_on)) not in done) for x in entries)
         finished={x.activity_id for x in entries if x.status=="Concluído"}
-        first=next((a["id"] for a in plan if a["id"] not in finished),None)
-        return jsonify(ok=True,version=e.updated.isoformat(),studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/questions,1) if questions and correct is not None else None,metrics=dict(completed=completed,total=total,correct=hits,percent=round(100*hits/scored,1) if scored else None,due=due,first=first))
+        first=next((a["id"] for a in ordered if a["id"] not in finished),None)
+        return jsonify(ok=True,version=e.updated.isoformat(),studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/questions,1) if questions and correct is not None else None,metrics=dict(completed=completed,total=total,correct=hits,percent=round(100*hits/scored,1) if scored else None,due=due,first=first,first_sequence=sequence.get(first)))
