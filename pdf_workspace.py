@@ -1,0 +1,96 @@
+import json
+from io import BytesIO
+from flask import Blueprint, request, render_template, redirect, url_for, abort, send_file, jsonify, flash
+from pypdf import PdfReader, PdfWriter
+from pypdf.annotations import FreeText, Rectangle, Highlight
+from pypdf.generic import ArrayObject, FloatObject
+import math
+
+def install(app,db,require,now):
+    bp=Blueprint("pdf_workspace",__name__)
+    class StudyPDF(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False,index=True)
+        title=db.Column(db.String(200),nullable=False)
+        data=db.Column(db.LargeBinary,nullable=False)
+        pages=db.Column(db.Integer,nullable=False)
+        created=db.Column(db.DateTime,default=now)
+    class PDFMarkup(db.Model):
+        pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
+        page=db.Column(db.Integer,primary_key=True)
+        content=db.Column(db.Text,nullable=False,default="[]")
+    def owned(pid):
+        u=require();d=db.get_or_404(StudyPDF,pid)
+        if d.user_id!=u.id:abort(404)
+        return d
+    @bp.route("/pdfs",methods=["GET","POST"])
+    def library():
+        u=require()
+        if request.method=="POST":
+            f=request.files.get("pdf")
+            if not f:abort(400)
+            raw=f.read(9*1024*1024+1)
+            try:
+                if len(raw)>9*1024*1024 or not raw.startswith(b"%PDF"):raise ValueError()
+                reader=PdfReader(BytesIO(raw))
+                if reader.is_encrypted or not 1<=len(reader.pages)<=250:raise ValueError()
+            except Exception:
+                flash("PDF inválido, protegido ou acima de 9 MB / 250 páginas.");return redirect("/pdfs")
+            title=(request.form.get("title","").strip() or f.filename or "Material")[:200]
+            d=StudyPDF(user_id=u.id,title=title,data=raw,pages=len(reader.pages));db.session.add(d);db.session.commit()
+            return redirect(url_for("pdf_workspace.editor",pid=d.id))
+        return render_template("pdf_workspace.html",docs=StudyPDF.query.filter_by(user_id=u.id).order_by(StudyPDF.id.desc()).all(),doc=None)
+    @bp.get("/pdfs/<int:pid>")
+    def editor(pid):
+        return render_template("pdf_workspace.html",doc=owned(pid),docs=[])
+    @bp.get("/pdfs/<int:pid>/original")
+    def original(pid):
+        d=owned(pid)
+        response=send_file(BytesIO(d.data),mimetype="application/pdf",download_name="original.pdf",max_age=0)
+        response.headers["Cache-Control"]="private, no-store"
+        return response
+    @bp.route("/pdfs/<int:pid>/page/<int:page>",methods=["GET","POST"])
+    def markup(pid,page):
+        d=owned(pid)
+        if not 1<=page<=d.pages:abort(404)
+        m=db.session.get(PDFMarkup,(pid,page))
+        if request.method=="GET":return jsonify(items=json.loads(m.content) if m else [])
+        data=request.get_json(silent=True)
+        if not isinstance(data,list) or len(data)>1000:return jsonify(error="Anotações inválidas"),400
+        for a in data:
+            if not isinstance(a,dict) or a.get("kind") not in ("highlight","box","text","pen") or a.get("color") not in ("#ffff00","#ff6666","#66ccff","#66dd88","#222222"):abort(400)
+            for k in ("x","y","w","h"):
+                v=a.get(k)
+                if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or not 0<=v<=1:abort(400)
+            if a["x"]+a["w"]>1.000001 or a["y"]+a["h"]>1.000001:abort(400)
+            if not isinstance(a.get("text",""),str) or len(a.get("text",""))>2000:abort(400)
+            points=a.get("points",[])
+            if not isinstance(points,list) or len(points)>2000:abort(400)
+            for p in points:
+                if not isinstance(p,list) or len(p)!=2 or any(not isinstance(v,(int,float)) or not math.isfinite(v) or not 0<=v<=1 for v in p):abort(400)
+        if not m:m=PDFMarkup(pdf_id=pid,page=page);db.session.add(m)
+        m.content=json.dumps(data,ensure_ascii=False);db.session.commit()
+        return jsonify(ok=True)
+    @bp.get("/pdfs/<int:pid>/export")
+    def export(pid):
+        d=owned(pid);writer=PdfWriter(clone_from=BytesIO(d.data))
+        from pypdf.generic import DictionaryObject, NameObject, NumberObject, TextStringObject
+        for m in PDFMarkup.query.filter_by(pdf_id=pid).all():
+            page=writer.pages[m.page-1]
+            if page.rotation:page.transfer_rotation_to_content()
+            box=page.cropbox;w=float(box.width);h=float(box.height);left=float(box.left);bottom=float(box.bottom)
+            for a in json.loads(m.content):
+                x=left+a["x"]*w;y=bottom+(1-a["y"]-a["h"])*h;x2=x+a["w"]*w;y2=y+a["h"]*h
+                color=a["color"][1:];rect=(x,y,x2,y2)
+                if a["kind"]=="highlight":
+                    annotation=Highlight(rect=rect,quad_points=ArrayObject([FloatObject(v) for v in (x,y2,x2,y2,x,y,x2,y)]),highlight_color=color)
+                elif a["kind"]=="box":annotation=Rectangle(rect=rect)
+                elif a["kind"]=="text":annotation=FreeText(text=a.get("text",""),rect=rect,font_size="12pt",font_color=color)
+                else:
+                    pts=[FloatObject(v) for p in a.get("points",[]) for v in (left+p[0]*w,bottom+(1-p[1])*h)]
+                    if len(pts)<4:continue
+                    annotation=DictionaryObject({NameObject("/Type"):NameObject("/Annot"),NameObject("/Subtype"):NameObject("/Ink"),NameObject("/Rect"):ArrayObject([FloatObject(v) for v in (left,bottom,left+w,bottom+h)]),NameObject("/InkList"):ArrayObject([ArrayObject(pts)]),NameObject("/C"):ArrayObject([FloatObject(int(color[i:i+2],16)/255) for i in (0,2,4)]),NameObject("/F"):NumberObject(4)})
+                writer.add_annotation(page_number=m.page-1,annotation=annotation)
+        out=BytesIO();writer.write(out);out.seek(0)
+        return send_file(out,mimetype="application/pdf",as_attachment=True,download_name="material-anotado.pdf",max_age=0)
+    app.register_blueprint(bp)
