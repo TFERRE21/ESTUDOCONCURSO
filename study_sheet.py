@@ -114,12 +114,14 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             for topic in NoticeTopic.query.filter_by(version_id=active.version_id).all():linked.update(json.loads(topic.confirmed_ids))
         official=request.args.get("official")=="1"
         rows=[a for a in ordered if matches(a) and (not official or a["id"] in linked)]
-        page=max(1,request.args.get("page",1,type=int))
-        pages=max(1,(len(rows)+49)//50)
-        page=min(page,pages)
-        if request.args.get("next")=="1" and first:
-            position=next((i for i,a in enumerate(rows) if a["id"]==first),None)
-            if position is not None:page=position//50+1
+        # Keep all matching activities in the same continuous table.
+        # Old page links remain valid; they no longer truncate the results.
+        scroll_target=None
+        if request.args.get("next")=="1" and first and any(a["id"]==first for a in rows):
+            scroll_target=first
+        elif request.args.get("page",1,type=int)>1 and rows:
+            position=min((request.args.get("page",1,type=int)-1)*50,len(rows)-1)
+            scroll_target=rows[position]["id"]
         sy=Syllabus.__table__;ro=db.metadata.tables["role"];co=db.metadata.tables["contest"]
         owned=db.session.execute(db.select(sy.c.id,sy.c.original).select_from(sy.join(ro,sy.c.role_id==ro.c.id).join(co,ro.c.contest_id==co.c.id)).where(co.c.owner_id==u.id,co.c.organ=="SEDF — preparação pré-edital")).all()
         links={}
@@ -131,7 +133,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
         completed=sum(e.status=="Concluído" for e in entries.values())
         due=sum(bool(e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) for e in entries.values())
-        return render_template("study_sheet.html",u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=sum(all(aid in entries and entries[aid].status=="Concluído" for aid in ids) for ids in stage_members.values()),ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
+        return render_template("study_sheet.html",u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=sum(all(aid in entries and entries[aid].status=="Concluído" for aid in ids) for ids in stage_members.values()),ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         u=require()
