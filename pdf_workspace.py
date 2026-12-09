@@ -5,6 +5,7 @@ from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import FreeText, Rectangle, Highlight
 from pypdf.generic import ArrayObject, FloatObject
 import math
+from pathlib import Path
 
 def install(app,db,require,now):
     bp=Blueprint("pdf_workspace",__name__)
@@ -15,6 +16,13 @@ def install(app,db,require,now):
         data=db.Column(db.LargeBinary,nullable=False)
         pages=db.Column(db.Integer,nullable=False)
         created=db.Column(db.DateTime,default=now)
+    plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
+    activities={a["id"]:a for a in plan}
+    subjects=list(dict.fromkeys(a["subject"] for a in plan))
+    class PDFStudyLink(db.Model):
+        pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
+        subject=db.Column(db.String(200),nullable=False,index=True)
+        activity_id=db.Column(db.Integer,index=True)
     class PDFMarkup(db.Model):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         page=db.Column(db.Integer,primary_key=True)
@@ -26,6 +34,12 @@ def install(app,db,require,now):
     @bp.route("/pdfs",methods=["GET","POST"])
     def library():
         u=require()
+        subject=request.values.get("subject","")
+        aid=request.values.get("activity",type=int)
+        if aid is not None:
+            if aid not in activities:abort(404)
+            subject=activities[aid]["subject"]
+        if subject and subject not in subjects:abort(400)
         if request.method=="POST":
             f=request.files.get("pdf")
             if not f:abort(400)
@@ -37,12 +51,35 @@ def install(app,db,require,now):
             except Exception:
                 flash("PDF inválido, protegido ou acima de 9 MB / 250 páginas.");return redirect("/pdfs")
             title=(request.form.get("title","").strip() or f.filename or "Material")[:200]
-            d=StudyPDF(user_id=u.id,title=title,data=raw,pages=len(reader.pages));db.session.add(d);db.session.commit()
+            d=StudyPDF(user_id=u.id,title=title,data=raw,pages=len(reader.pages));db.session.add(d);db.session.flush()
+            if subject:db.session.add(PDFStudyLink(pdf_id=d.id,subject=subject,activity_id=aid))
+            db.session.commit()
             return redirect(url_for("pdf_workspace.editor",pid=d.id))
-        return render_template("pdf_workspace.html",docs=StudyPDF.query.filter_by(user_id=u.id).order_by(StudyPDF.id.desc()).all(),doc=None)
+        query=StudyPDF.query.filter_by(user_id=u.id)
+        if subject:
+            query=query.join(PDFStudyLink,PDFStudyLink.pdf_id==StudyPDF.id).filter(PDFStudyLink.subject==subject)
+            if aid is not None:query=query.filter(db.or_(PDFStudyLink.activity_id==aid,PDFStudyLink.activity_id.is_(None)))
+        docs=query.order_by(StudyPDF.id.desc()).all()
+        links={l.pdf_id:l for l in PDFStudyLink.query.join(StudyPDF,StudyPDF.id==PDFStudyLink.pdf_id).filter(StudyPDF.user_id==u.id).all()}
+        return render_template("pdf_workspace.html",docs=docs,doc=None,subject=subject,aid=aid,activity=activities.get(aid),subjects=subjects,links=links,activities=activities)
     @bp.get("/pdfs/<int:pid>")
     def editor(pid):
-        return render_template("pdf_workspace.html",doc=owned(pid),docs=[])
+        d=owned(pid)
+        link=db.session.get(PDFStudyLink,pid)
+        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,activity=activities.get(link.activity_id) if link else None)
+    @bp.post("/pdfs/<int:pid>/assign")
+    def assign(pid):
+        owned(pid)
+        subject=request.form.get("subject","")
+        aid=request.form.get("activity",type=int)
+        if aid is not None:
+            if aid not in activities:abort(404)
+            subject=activities[aid]["subject"]
+        if subject not in subjects:abort(400)
+        link=db.session.get(PDFStudyLink,pid)
+        if not link:link=PDFStudyLink(pdf_id=pid);db.session.add(link)
+        link.subject=subject;link.activity_id=aid;db.session.commit()
+        return redirect(url_for("pdf_workspace.library",subject=subject,activity=aid))
     @bp.get("/pdfs/<int:pid>/original")
     def original(pid):
         d=owned(pid)
@@ -58,7 +95,7 @@ def install(app,db,require,now):
         data=request.get_json(silent=True)
         if not isinstance(data,list) or len(data)>1000:return jsonify(error="Anotações inválidas"),400
         for a in data:
-            if not isinstance(a,dict) or a.get("kind") not in ("highlight","box","text","pen") or a.get("color") not in ("#ffff00","#ff6666","#66ccff","#66dd88","#222222"):abort(400)
+            if not isinstance(a,dict) or a.get("kind") not in ("highlight","box","text","pen","underline","strike") or a.get("color") not in ("#ffff00","#ff6666","#66ccff","#66dd88","#222222"):abort(400)
             for k in ("x","y","w","h"):
                 v=a.get(k)
                 if not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) or not 0<=v<=1:abort(400)
@@ -84,6 +121,8 @@ def install(app,db,require,now):
                 color=a["color"][1:];rect=(x,y,x2,y2)
                 if a["kind"]=="highlight":
                     annotation=Highlight(rect=rect,quad_points=ArrayObject([FloatObject(v) for v in (x,y2,x2,y2,x,y,x2,y)]),highlight_color=color)
+                elif a["kind"] in ("underline","strike"):
+                    annotation=DictionaryObject({NameObject("/Type"):NameObject("/Annot"),NameObject("/Subtype"):NameObject("/Underline" if a["kind"]=="underline" else "/StrikeOut"),NameObject("/Rect"):ArrayObject([FloatObject(v) for v in rect]),NameObject("/QuadPoints"):ArrayObject([FloatObject(v) for v in (x,y2,x2,y2,x,y,x2,y)]),NameObject("/C"):ArrayObject([FloatObject(int(color[i:i+2],16)/255) for i in (0,2,4)]),NameObject("/F"):NumberObject(4)})
                 elif a["kind"]=="box":annotation=Rectangle(rect=rect)
                 elif a["kind"]=="text":annotation=FreeText(text=a.get("text",""),rect=rect,font_size="12pt",font_color=color)
                 else:
