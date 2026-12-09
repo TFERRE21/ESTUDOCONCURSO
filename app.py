@@ -16,9 +16,23 @@ import learning
 app=Flask(__name__)
 # Deployment behind the VPS reverse proxy (one trusted hop).
 app.wsgi_app=ProxyFix(app.wsgi_app,x_proto=1)
-app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=URL.create("postgresql+psycopg",username="estudo",password=os.getenv("POSTGRES_PASSWORD"),host=os.getenv("DB_HOST"),database="estudo") if os.getenv("DB_HOST") else (os.getenv("DATABASE_URL") or URL.create("sqlite",database=str(database_path(app.instance_path)))))
+def configured_database():
+    from sqlalchemy.engine import make_url
+    value=os.getenv("DATABASE_URL","").strip()
+    if value:
+        url=make_url(value)
+        if url.drivername in ("postgres","postgresql","postgresql+psycopg2"):
+            url=url.set(drivername="postgresql+psycopg")
+        return url
+    host=os.getenv("DB_HOST") or os.getenv("PGHOST") or os.getenv("POSTGRES_HOST")
+    if host:
+        port=int(os.getenv("DB_PORT") or os.getenv("PGPORT") or os.getenv("POSTGRES_PORT") or "5432")
+        return URL.create("postgresql+psycopg",username=os.getenv("DB_USER") or os.getenv("PGUSER") or os.getenv("POSTGRES_USER") or "estudo",password=os.getenv("DB_PASSWORD") or os.getenv("PGPASSWORD") or os.getenv("POSTGRES_PASSWORD"),host=host,port=port,database=os.getenv("DB_NAME") or os.getenv("PGDATABASE") or os.getenv("POSTGRES_DB") or "estudo")
+    return URL.create("sqlite",database=str(database_path(app.instance_path)))
+
+app.config.update(SECRET_KEY=os.environ["SECRET_KEY"],SESSION_COOKIE_HTTPONLY=True,SESSION_COOKIE_SAMESITE="Lax",SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE")=="1",MAX_CONTENT_LENGTH=10*1024*1024,SQLALCHEMY_DATABASE_URI=configured_database(),SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping":True})
 app.config.update(PERMANENT_SESSION_LIFETIME=timedelta(days=30),SESSION_REFRESH_EACH_REQUEST=True,SESSION_COOKIE_PATH="/")
-if not os.getenv("DB_HOST") and not os.getenv("DATABASE_URL"):
+if app.config["SQLALCHEMY_DATABASE_URI"].get_backend_name()=="sqlite":
     app.logger.warning("SQLite padrão: confirme volume persistente em %s antes do redeploy",app.instance_path)
 db=SQLAlchemy(app)
 CSRFProtect(app)
@@ -114,7 +128,7 @@ def stats(u,t):
 def health():
     db.session.execute(db.text("SELECT 1"))
     mode="postgresql" if db.engine.dialect.name=="postgresql" else "sqlite_external_url" if os.getenv("DATABASE_URL") else "sqlite_release_directory"
-    return {"ok":True,"storage_configured":bool(os.getenv("DB_HOST") or os.getenv("DATABASE_URL")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
+    return {"ok":True,"storage_configured":mode=="postgresql" or bool(os.getenv("DATABASE_URL")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
 @app.errorhandler(404)
 def not_found(error):
     return render_template("page.html",page="missing",u=user()),404
