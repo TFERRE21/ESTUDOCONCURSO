@@ -22,6 +22,39 @@ def install(bp,db,require,SheetEntry,plan,today_fn,next_review):
         deadline=db.Column(db.String(120))
         source=db.Column(db.String(1000),nullable=False)
         registration=db.Column(db.String(1000))
+    class ContestFeed(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        updated=db.Column(db.DateTime,nullable=False)
+        content=db.Column(db.Text,nullable=False)
+    @bp.get("/dashboard/contest-feed")
+    def contest_feed():
+        require()
+        import json
+        from datetime import datetime,timezone
+        from concurrent.futures import ThreadPoolExecutor
+        from flask import jsonify
+        from learning import search_contests
+        now=datetime.now(timezone.utc).replace(tzinfo=None)
+        cached=db.session.get(ContestFeed,1)
+        if cached and now-cached.updated<timedelta(hours=6):
+            return jsonify(items=json.loads(cached.content),updated=cached.updated.isoformat()+"Z",cached=True)
+        queries=["Distrito Federal Brasília inscrições abertas concurso nível superior","Distrito Federal concurso banca contratada autorizada SEEDF SES","Goiás entorno DF Padre Bernardo Águas Lindas concurso edital banca"]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results=list(pool.map(search_contests,queries))
+        items=[];seen=set()
+        for message,links in results:
+            for link in links:
+                if urlsplit(link["url"]).hostname!="news.google.com" or link["title"] in seen:continue
+                seen.add(link["title"]);title=link["title"];low=title.casefold()
+                category="Banca / autorização" if any(x in low for x in ("banca","autorizad","contratad")) else "Inscrições / edital" if any(x in low for x in ("inscriç","edital")) else "Previstos / notícias"
+                items.append(dict(title=title,url=link["url"],category=category))
+        if items:
+            if not cached:cached=ContestFeed(id=1);db.session.add(cached)
+            cached.content=json.dumps(items,ensure_ascii=False);cached.updated=now
+            try:db.session.commit()
+            except Exception:db.session.rollback()
+            return jsonify(items=items,updated=now.isoformat()+"Z",cached=False)
+        return jsonify(items=json.loads(cached.content) if cached else [],updated=cached.updated.isoformat()+"Z" if cached else None,error="Consulta indisponível ou sem notícias. Confira as fontes oficiais.")
     def valid_url(v):
         p=urlsplit(v)
         return p.scheme in ("https","http") and bool(p.hostname) and not p.username and not p.password
