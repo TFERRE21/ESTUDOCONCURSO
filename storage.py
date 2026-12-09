@@ -8,6 +8,13 @@ def database_path(instance_path):
     # original SQLite location; an external database is selected in app.py
     # via DATABASE_URL or DB_HOST, never through this legacy variable.
     old=Path(instance_path)/"estudo.sqlite3"
+    configured=os.getenv("DATA_DIR")
+    if configured:
+        root=Path(configured)
+        if not root.is_absolute() or not root.is_dir():raise RuntimeError("DATA_DIR precisa apontar para um volume existente.")
+        target=root/"estudo.sqlite3"
+        if not target.exists():raise RuntimeError("Banco persistente ausente. Restaure o backup antes de iniciar; nenhum banco vazio será criado.")
+        old=target
     try:
         old.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     except OSError as exc:
