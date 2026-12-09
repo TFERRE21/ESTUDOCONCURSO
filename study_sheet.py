@@ -1,4 +1,14 @@
 import json
+from calendar import monthrange
+from zoneinfo import ZoneInfo
+
+def study_today():
+    return datetime.now(ZoneInfo('America/Sao_Paulo')).date()
+
+def next_review(day):
+    year=day.year+(day.month==12)
+    month=day.month%12+1
+    return day.replace(year=year,month=month,day=min(day.day,monthrange(year,month)[1]))
 from pathlib import Path
 from datetime import date, datetime, timedelta
 from flask import request, render_template, jsonify, redirect, abort, url_for
@@ -22,15 +32,20 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         updated=db.Column(db.DateTime,default=now)
     from notice_transition import install as install_notice
     ActiveNotice,NoticeTopic=install_notice(bp,db,require,SheetEntry,plan,now)
+    from dashboard import install as install_dashboard
+    install_dashboard(bp,db,require,SheetEntry,plan,study_today,next_review)
     @bp.get("/study-sheet")
     def study_sheet():
         u=require()
         entries={e.activity_id:e for e in SheetEntry.query.filter_by(user_id=u.id).all()}
+        for e in entries.values():
+            if e.studied_on:e.review_on=next_review(e.studied_on)
+        db.session.commit()
         first=next((a["id"] for a in plan if not entries.get(a["id"]) or entries[a["id"]].status!="Concluído"),None)
         subject=request.args.get("subject","")
         status=request.args.get("status","")
         term=request.args.get("q","").strip().casefold()
-        today=date.today()
+        today=study_today()
         def matches(a):
             e=entries.get(a["id"])
             s=e.status if e else "Pendente"
@@ -78,10 +93,11 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             if status not in statuses:raise ValueError("Status inválido.")
             questions=number("questions");correct=number("correct");minutes=number("minutes")
             if correct is not None and (questions is None or correct>questions):raise ValueError("Acertos não podem superar questões realizadas.")
-            studied=day("studied_on");review=day("review_on")
+            studied=day("studied_on")
             notes=data.get("notes","")
             if not isinstance(notes,str) or len(notes)>4000:raise ValueError("Anotação inválida.")
-            if status=="Concluído" and not studied:studied=date.today()
+            if status=="Concluído" and not studied:studied=study_today()
+            review=next_review(studied) if studied else None
         except (ValueError,TypeError) as exc:return jsonify(error=str(exc)),400
         e=db.session.get(SheetEntry,(u.id,aid))
         if not e:e=SheetEntry(user_id=u.id,activity_id=aid);db.session.add(e)
@@ -91,4 +107,4 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             db.session.rollback();return jsonify(error="Conflito ao salvar. Tente novamente."),409
         except Exception:
             db.session.rollback();return jsonify(error="Não foi possível salvar no banco. Tente novamente."),503
-        return jsonify(ok=True,studied_on=studied.isoformat() if studied else "",percent=round(100*correct/questions,1) if questions and correct is not None else None)
+        return jsonify(ok=True,studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/questions,1) if questions and correct is not None else None)
