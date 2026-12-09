@@ -100,7 +100,11 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             if status=="Concluído" and not studied:studied=study_today()
             review=next_review(studied) if studied else None
         except (ValueError,TypeError) as exc:return jsonify(error=str(exc)),400
-        e=db.session.get(SheetEntry,(u.id,aid))
+        e=db.session.get(SheetEntry,(u.id,aid),with_for_update=True)
+        current_version=e.updated.isoformat() if e and e.updated else ""
+        if "version" in data and data["version"]!=current_version:
+            db.session.rollback()
+            return jsonify(error="Esta etapa foi alterada em outra aba ou aparelho. Copie suas alterações pendentes e recarregue a página para evitar sobrescrever os dados.",conflict=True),409
         if not e:e=SheetEntry(user_id=u.id,activity_id=aid);db.session.add(e)
         e.status=status;e.questions=questions;e.correct=correct;e.minutes=minutes;e.studied_on=studied;e.review_on=review;e.notes=notes;e.updated=now()
         try:db.session.commit()
@@ -108,4 +112,13 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             db.session.rollback();return jsonify(error="Conflito ao salvar. Tente novamente."),409
         except Exception:
             db.session.rollback();return jsonify(error="Não foi possível salvar no banco. Tente novamente."),503
-        return jsonify(ok=True,studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/questions,1) if questions and correct is not None else None)
+        entries=SheetEntry.query.filter_by(user_id=u.id).all()
+        completed=sum(x.status=="Concluído" for x in entries)
+        total=sum(x.questions or 0 for x in entries)
+        hits=sum(x.correct or 0 for x in entries if x.questions is not None)
+        scored=sum(x.questions or 0 for x in entries if x.correct is not None)
+        done={(r.activity_id,r.due_on) for r in ReviewCompletion.query.filter_by(user_id=u.id).all()}
+        due=sum(bool(x.studied_on and next_review(x.studied_on)<=study_today() and (x.activity_id,next_review(x.studied_on)) not in done) for x in entries)
+        finished={x.activity_id for x in entries if x.status=="Concluído"}
+        first=next((a["id"] for a in plan if a["id"] not in finished),None)
+        return jsonify(ok=True,version=e.updated.isoformat(),studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/questions,1) if questions and correct is not None else None,metrics=dict(completed=completed,total=total,correct=hits,percent=round(100*hits/scored,1) if scored else None,due=due,first=first))
