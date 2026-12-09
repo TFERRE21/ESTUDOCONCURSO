@@ -260,6 +260,8 @@ from catalog import install
 allowed_topic=install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
 from recovery import install as install_recovery
 install_recovery(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,now)
+from pdf_workspace import install as install_pdf_workspace
+install_pdf_workspace(app,db,require,now)
 with app.app_context():
     db.create_all()
     seed()
