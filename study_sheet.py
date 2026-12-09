@@ -33,7 +33,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
     from notice_transition import install as install_notice
     ActiveNotice,NoticeTopic=install_notice(bp,db,require,SheetEntry,plan,now)
     from dashboard import install as install_dashboard
-    install_dashboard(bp,db,require,SheetEntry,plan,study_today,next_review)
+    ReviewCompletion=install_dashboard(bp,db,require,SheetEntry,plan,study_today,next_review)
     @bp.get("/study-sheet")
     def study_sheet():
         u=require()
@@ -41,6 +41,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         for e in entries.values():
             if e.studied_on:e.review_on=next_review(e.studied_on)
         db.session.commit()
+        reviewed={(r.activity_id,r.due_on) for r in ReviewCompletion.query.filter_by(user_id=u.id).all()}
         first=next((a["id"] for a in plan if not entries.get(a["id"]) or entries[a["id"]].status!="Concluído"),None)
         subject=request.args.get("subject","")
         status=request.args.get("status","")
@@ -49,7 +50,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         def matches(a):
             e=entries.get(a["id"])
             s=e.status if e else "Pendente"
-            return (not subject or subject==a["subject"]) and (not term or term in (a["title"]+" "+a["subject"]+" "+str(a["id"])).casefold()) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today) or status==s)
+            return (not subject or subject==a["subject"]) and (not term or term in (a["title"]+" "+a["subject"]+" "+str(a["id"])).casefold()) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) or status==s)
         active=db.session.get(ActiveNotice,u.id)
         linked=set()
         if active:
@@ -72,7 +73,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         correct=sum(e.correct or 0 for e in entries.values() if e.questions is not None)
         scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
         completed=sum(e.status=="Concluído" for e in entries.values())
-        due=sum(bool(e.review_on and e.review_on<=today) for e in entries.values())
+        due=sum(bool(e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) for e in entries.values())
         return render_template("study_sheet.html",u=u,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
