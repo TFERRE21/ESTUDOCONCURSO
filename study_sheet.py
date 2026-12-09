@@ -59,10 +59,18 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         term=request.args.get("q","").strip().casefold()
         today=study_today()
         activity=request.args.get("activity",type=int)
+        stage=request.args.get("stage",type=int)
+        stage_end=request.args.get("stage_end",type=int)
+        if stage is not None:stage=max(1,min(len(plan),stage))
+        if stage_end is not None:stage_end=max(stage or 1,min(len(plan),stage_end))
+        def stage_matches(a):
+            n=sequence[a["id"]]
+            if stage is not None and stage_end is None:return n==stage
+            return (stage is None or n>=stage) and (stage_end is None or n<=stage_end)
         def matches(a):
             e=entries.get(a["id"])
             s=e.status if e else "Pendente"
-            return (activity is None or activity==a["id"]) and (not subject or subject==a["subject"]) and (not term or (term==str(sequence[a["id"]]) if term.isdigit() else term==("id:"+str(a["id"])) if term.startswith("id:") else term in (a["title"]+" "+a["subject"]+" "+a["section"]).casefold())) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) or status==s)
+            return stage_matches(a) and (activity is None or activity==a["id"]) and (not subject or subject==a["subject"]) and (not term or (term==str(a["id"]) if term.isdigit() else term==("id:"+str(a["id"])) if term.startswith("id:") else term in (a["title"]+" "+a["subject"]+" "+a["section"]).casefold())) and (not status or (status=="Revisões pendentes" and e and e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) or status==s)
         active=db.session.get(ActiveNotice,u.id)
         linked=set()
         if active:
@@ -86,7 +94,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
         completed=sum(e.status=="Concluído" for e in entries.values())
         due=sum(bool(e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) for e in entries.values())
-        return render_template("study_sheet.html",u=u,sequence=sequence,ranges=ranges,activity=activity,rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
+        return render_template("study_sheet.html",u=u,sequence=sequence,ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         u=require()
