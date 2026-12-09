@@ -143,7 +143,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         return v[:500]
     @bp.get("/")
     def landing():
-        return redirect("/study-sheet" if user() else "/auth")
+        return redirect("/dashboard" if user() else "/auth")
     @bp.get("/contests")
     def index():
         u=user()
