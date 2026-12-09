@@ -21,12 +21,44 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
     # Presentation order only. Original IDs remain the keys of all persisted data.
     if "Revisão e questões" in subjects:
         subjects.remove("Revisão e questões");subjects.append("Revisão e questões")
-    ordered=[]
+    import re
+    import unicodedata
+    def subject_key(a):
+        title=re.sub(r"^\s*\d+\s*[-–—.]\s*","",a["title"]).strip()
+        # Strip only lesson-part and exercise suffixes, not law numbers.
+        previous=None
+        while previous!=title:
+            previous=title
+            title=re.sub(r"\s*(?:[-–—]\s*)?\b(?:parte\s+)?(?:[IVXLCDM]{1,8}|exercícios?|questões|final)\s*$","",title,flags=re.I).strip(" -–—")
+        key=" ".join(unicodedata.normalize("NFKD",title.casefold()).encode("ascii","ignore").decode().split())
+        if a["subject"]=="Lei Complementar nº 840/2011":return "lc 840/2011","Lei Complementar nº 840/2011"
+        if a["subject"]=="Conhecimentos Acerca do Distrito Federal" and key in ("geografia","geografia do df"):return "geografia do df","Geografia do DF"
+        if a["subject"]=="Inteligência Emocional" and key in ("os 50 fundamentos emocionais","os 50 fundamentos emocionais do concurseiro"):return "fundamentos emocionais","Os 50 fundamentos emocionais"
+        return key or a["title"].casefold(),title or a["title"]
+    ordered=[];sequence={};stage_names={};stage_members={}
     for subject_name in subjects:
         group=[a for a in plan if a["subject"]==subject_name]
         for section in dict.fromkeys(a["section"] for a in group):
-            ordered.extend(a for a in group if a["section"]==section)
-    sequence={a["id"]:i for i,a in enumerate(ordered,1)}
+            part=[a for a in group if a["section"]==section]
+            groups={};labels={};review=[]
+            for a in part:
+                if a["type"] in ("Aula","Exercícios Gran"):
+                    key,label=subject_key(a)
+                    groups.setdefault(key,[]).append(a);labels.setdefault(key,label)
+                else:review.append(a)
+            if review:
+                if len(groups)==1:groups[next(iter(groups))].extend(review)
+                else:
+                    key="__review__"
+                    groups[key]=review
+                    labels[key]="Prática diária" if subject_name=="Revisão e questões" else "Questões e revisões gerais — "+section
+            for key,items in groups.items():
+                n=len(stage_names)+1
+                stage_names[n]=labels[key]
+                stage_members[n]=[a["id"] for a in items]
+                for a in items:
+                    sequence[a["id"]]=n;ordered.append(a)
+    stage_count=len(stage_names)
     assert len(sequence)==len(plan)==len(ordered)
     ranges={s:(min(sequence[a["id"]] for a in ordered if a["subject"]==s),max(sequence[a["id"]] for a in ordered if a["subject"]==s)) for s in subjects}
     statuses=("Pendente","Em andamento","Concluído")
@@ -61,8 +93,8 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         activity=request.args.get("activity",type=int)
         stage=request.args.get("stage",type=int)
         stage_end=request.args.get("stage_end",type=int)
-        if stage is not None:stage=max(1,min(len(plan),stage))
-        if stage_end is not None:stage_end=max(stage or 1,min(len(plan),stage_end))
+        if stage is not None:stage=max(1,min(stage_count,stage))
+        if stage_end is not None:stage_end=max(stage or 1,min(stage_count,stage_end))
         def stage_matches(a):
             n=sequence[a["id"]]
             if stage is not None and stage_end is None:return n==stage
@@ -94,7 +126,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         scored=sum(e.questions or 0 for e in entries.values() if e.correct is not None)
         completed=sum(e.status=="Concluído" for e in entries.values())
         due=sum(bool(e.review_on and e.review_on<=today and (e.activity_id,e.review_on) not in reviewed) for e in entries.values())
-        return render_template("study_sheet.html",u=u,sequence=sequence,ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
+        return render_template("study_sheet.html",u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=sum(all(aid in entries and entries[aid].status=="Concluído" for aid in ids) for ids in stage_members.values()),ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows[(page-1)*50:page*50],entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,page=page,pages=pages,first=first,total=total,correct=correct,scored=scored,completed=completed,due=due,count=len(plan),today=today,links=links,active=active,official=official,linked=linked)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         u=require()
@@ -141,4 +173,4 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         due=sum(bool(x.studied_on and next_review(x.studied_on)<=study_today() and (x.activity_id,next_review(x.studied_on)) not in done) for x in entries)
         finished={x.activity_id for x in entries if x.status=="Concluído"}
         first=next((a["id"] for a in ordered if a["id"] not in finished),None)
-        return jsonify(ok=True,version=e.updated.isoformat(),studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/questions,1) if questions and correct is not None else None,metrics=dict(completed=completed,total=total,correct=hits,percent=round(100*hits/scored,1) if scored else None,due=due,first=first,first_sequence=sequence.get(first)))
+        return jsonify(ok=True,version=e.updated.isoformat(),studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/questions,1) if questions and correct is not None else None,metrics=dict(completed=completed,total=total,correct=hits,percent=round(100*hits/scored,1) if scored else None,due=due,first=first,first_sequence=sequence.get(first),stage_completed=sum(all(aid in finished for aid in ids) for ids in stage_members.values())))
