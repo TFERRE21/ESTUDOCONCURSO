@@ -11,10 +11,15 @@ def database_path(instance_path):
     configured=os.getenv("DATA_DIR")
     if configured:
         root=Path(configured)
-        if not root.is_absolute() or not root.is_dir():raise RuntimeError("DATA_DIR precisa apontar para um volume existente.")
+        if not root.is_absolute():raise RuntimeError("DATA_DIR precisa ser um caminho absoluto.")
         target=root/"estudo.sqlite3"
-        if not target.exists():raise RuntimeError("Banco persistente ausente. Restaure o backup antes de iniciar; nenhum banco vazio será criado.")
-        old=target
+        if target.is_file():
+            old=target
+        elif old.is_file():
+            import warnings
+            warnings.warn("DATA_DIR sem banco restaurado: usando banco anterior existente; persistência ainda não confirmada.",RuntimeWarning)
+        else:
+            raise RuntimeError("Nenhum banco anterior encontrado. Restaure o banco em DATA_DIR ou configure DATABASE_URL; não será criado um banco vazio.")
     try:
         old.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     except OSError as exc:
