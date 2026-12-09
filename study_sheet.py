@@ -14,9 +14,7 @@ from datetime import date, datetime, timedelta
 from flask import request, render_template, jsonify, redirect, abort, url_for
 from sqlalchemy.exc import IntegrityError
 
-def install(bp,db,require,role,Syllabus,Topic,Progress,now):
-    plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
-    by_id={a["id"]:a for a in plan}
+def build_study_sequence(plan):
     subjects=list(dict.fromkeys(a["subject"] for a in plan))
     # Presentation order only. Original IDs remain the keys of all persisted data.
     if "Revisão e questões" in subjects:
@@ -61,6 +59,13 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
     stage_count=len(stage_names)
     assert len(sequence)==len(plan)==len(ordered)
     ranges={s:(min(sequence[a["id"]] for a in ordered if a["subject"]==s),max(sequence[a["id"]] for a in ordered if a["subject"]==s)) for s in subjects}
+    return subjects,ordered,sequence,stage_names,stage_members,ranges
+
+def install(bp,db,require,role,Syllabus,Topic,Progress,now):
+    plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
+    by_id={a["id"]:a for a in plan}
+    subjects,ordered,sequence,stage_names,stage_members,ranges=build_study_sequence(plan)
+    stage_count=len(stage_names)
     statuses=("Pendente","Em andamento","Concluído")
     class SheetEntry(db.Model):
         user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
