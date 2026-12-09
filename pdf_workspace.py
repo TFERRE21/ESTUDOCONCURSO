@@ -43,10 +43,35 @@ def install(app,db,require,now):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         page=db.Column(db.Integer,primary_key=True)
         content=db.Column(db.Text,nullable=False,default="[]")
+    class PDFTrash(db.Model):
+        pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
+        deleted_at=db.Column(db.DateTime,nullable=False,default=now)
     def owned(pid):
         u=require();d=db.get_or_404(StudyPDF,pid)
-        if d.user_id!=u.id:abort(404)
+        if d.user_id!=u.id or db.session.get(PDFTrash,pid):abort(404)
         return d
+    @bp.post("/pdfs/<int:pid>/delete")
+    def delete_pdf(pid):
+        u=require()
+        d=db.session.get(StudyPDF,pid,with_for_update=True)
+        if not d or d.user_id!=u.id:abort(404)
+        if not db.session.get(PDFTrash,pid):
+            db.session.add(PDFTrash(pdf_id=pid,deleted_at=now()))
+            db.session.commit()
+        flash("Apostila movida para a lixeira. Você pode restaurá-la com todas as anotações.")
+        return redirect(url_for("pdf_workspace.library"))
+    @bp.post("/pdfs/<int:pid>/restore")
+    def restore_pdf(pid):
+        u=require()
+        d=db.session.get(StudyPDF,pid,with_for_update=True)
+        if not d or d.user_id!=u.id:abort(404)
+        deleted=db.session.get(PDFTrash,pid)
+        if deleted:
+            db.session.delete(deleted)
+            db.session.commit()
+        flash("Apostila restaurada com seus vínculos e anotações.")
+        return redirect(url_for("pdf_workspace.library"))
+
     @bp.route("/pdfs",methods=["GET","POST"])
     def library():
         u=require()
@@ -75,13 +100,14 @@ def install(app,db,require,now):
             db.session.add(PDFStudyLink(pdf_id=d.id,subject=subject,activity_id=anchor))
             db.session.commit()
             return redirect(url_for("pdf_workspace.editor",pid=d.id))
-        query=StudyPDF.query.filter_by(user_id=u.id)
+        query=StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFTrash.pdf_id)))
         if subject:
             query=query.join(PDFStudyLink,PDFStudyLink.pdf_id==StudyPDF.id).filter(PDFStudyLink.subject==subject)
             if stage is not None:query=query.filter(db.or_(PDFStudyLink.activity_id.in_(stage_members[stage]),PDFStudyLink.activity_id.is_(None)))
         docs=query.options(defer(StudyPDF.data)).order_by(StudyPDF.id.desc()).all()
         links={l.pdf_id:l for l in PDFStudyLink.query.join(StudyPDF,StudyPDF.id==PDFStudyLink.pdf_id).filter(StudyPDF.user_id==u.id).all()}
-        return render_template("pdf_workspace.html",docs=docs,doc=None,subject=subject,stage=stage,readonly=readonly,subjects=subjects,links=links,stage_options=stage_options,stage_names=stage_names,sequence=sequence)
+        trash=[] if readonly else StudyPDF.query.filter_by(user_id=u.id).join(PDFTrash,PDFTrash.pdf_id==StudyPDF.id).options(defer(StudyPDF.data)).order_by(PDFTrash.deleted_at.desc()).all()
+        return render_template("pdf_workspace.html",trash=trash,docs=docs,doc=None,subject=subject,stage=stage,readonly=readonly,subjects=subjects,links=links,stage_options=stage_options,stage_names=stage_names,sequence=sequence)
     @bp.get("/pdfs/<int:pid>")
     def editor(pid):
         d=owned(pid);link=db.session.get(PDFStudyLink,pid)
