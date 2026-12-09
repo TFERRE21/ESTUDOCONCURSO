@@ -5,6 +5,11 @@ from urllib.parse import urlsplit
 
 def install(bp,db,require,SheetEntry,plan,today_fn,next_review):
     by_id={a["id"]:a for a in plan}
+    states={"AC":"Acre","AL":"Alagoas","AP":"Amapá","AM":"Amazonas","BA":"Bahia","CE":"Ceará","DF":"Distrito Federal","ES":"Espírito Santo","GO":"Goiás","MA":"Maranhão","MT":"Mato Grosso","MS":"Mato Grosso do Sul","MG":"Minas Gerais","PA":"Pará","PB":"Paraíba","PR":"Paraná","PE":"Pernambuco","PI":"Piauí","RJ":"Rio de Janeiro","RN":"Rio Grande do Norte","RS":"Rio Grande do Sul","RO":"Rondônia","RR":"Roraima","SC":"Santa Catarina","SP":"São Paulo","SE":"Sergipe","TO":"Tocantins"}
+    state_options={"ENTORNO":"DF e entorno","BR":"Brasil — todos os estados",**states}
+    class ContestWatchState(db.Model):
+        contest_id=db.Column(db.Integer,db.ForeignKey("contest_watch.id"),primary_key=True)
+        uf=db.Column(db.String(8),nullable=False,index=True)
     class ReviewCompletion(db.Model):
         user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
         activity_id=db.Column(db.Integer,primary_key=True)
@@ -35,10 +40,16 @@ def install(bp,db,require,SheetEntry,plan,today_fn,next_review):
         from flask import jsonify
         from learning import search_contests
         now=datetime.now(timezone.utc).replace(tzinfo=None)
-        cached=db.session.get(ContestFeed,1)
+        uf=request.args.get("uf","ENTORNO").upper()
+        if uf not in state_options:abort(400)
+        cache_id=1 if uf=="ENTORNO" else 2 if uf=="BR" else 100+sorted(states).index(uf)
+        cached=db.session.get(ContestFeed,cache_id)
         if cached and now-cached.updated<timedelta(hours=6):
             return jsonify(items=json.loads(cached.content),updated=cached.updated.isoformat()+"Z",cached=True)
         queries=["Distrito Federal Brasília inscrições abertas concurso nível superior","Distrito Federal concurso banca contratada autorizada SEEDF SES","Goiás entorno DF Padre Bernardo Águas Lindas concurso edital banca"]
+        if uf!="ENTORNO":
+            region="Brasil concursos federais estaduais municipais" if uf=="BR" else '"'+states[uf]+'" '+uf
+            queries=[region+" inscrições abertas nível superior",region+" banca contratada concurso autorizado",region+" concurso previsto edital publicado"]
         with ThreadPoolExecutor(max_workers=3) as pool:
             results=list(pool.map(search_contests,queries))
         items=[];seen=set()
@@ -49,7 +60,7 @@ def install(bp,db,require,SheetEntry,plan,today_fn,next_review):
                 category="Banca / autorização" if any(x in low for x in ("banca","autorizad","contratad")) else "Inscrições / edital" if any(x in low for x in ("inscriç","edital")) else "Previstos / notícias"
                 items.append(dict(title=title,url=link["url"],category=category))
         if items:
-            if not cached:cached=ContestFeed(id=1);db.session.add(cached)
+            if not cached:cached=ContestFeed(id=cache_id);db.session.add(cached)
             cached.content=json.dumps(items,ensure_ascii=False);cached.updated=now
             try:db.session.commit()
             except Exception:db.session.rollback()
@@ -80,7 +91,11 @@ def install(bp,db,require,SheetEntry,plan,today_fn,next_review):
         if request.method=="POST":
             fields={k:request.form.get(k,"").strip()[:limit] for k,limit in dict(organ=180,role=180,status=40,salary=120,vacancies=120,board=120,deadline=120,source=1000,registration=1000).items()}
             if not fields["organ"] or not fields["role"] or fields["status"] not in ("Inscrições abertas","Previsto","Edital publicado","Encerrado") or not valid_url(fields["source"]) or (fields["registration"] and not valid_url(fields["registration"])):abort(400)
-            db.session.add(ContestWatch(user_id=u.id,**fields));db.session.commit()
+            uf=request.form.get("uf","").upper()
+            if uf not in ("", "BR", *states):abort(400)
+            watch=ContestWatch(user_id=u.id,**fields);db.session.add(watch);db.session.flush()
+            if uf:db.session.add(ContestWatchState(contest_id=watch.id,uf=uf))
+            db.session.commit()
             return redirect(url_for("catalog.dashboard"))
         entries=SheetEntry.query.filter_by(user_id=u.id).all()
         def empty():return {"total":0,"correct":0}
@@ -103,7 +118,7 @@ def install(bp,db,require,SheetEntry,plan,today_fn,next_review):
                 out.append(dict(name=name,total=m["total"],correct=m["correct"],errors=m["total"]-m["correct"],pct=pct,advice="Rever teoria e corrigir erros" if pct<80 else "Resolver questões inéditas" if pct<95 else "Manter revisões e validar domínio"))
             return sorted(out,key=lambda x:(-x["errors"],x["pct"]))
         reviews=review_rows(u,today)
-        return render_template("dashboard.html",today=today,due=[r for r in reviews if r[0]<=today],upcoming=[r for r in reviews if today<r[0]<=today+timedelta(days=7)],completed=sum(e.status=="Concluído" for e in entries),count=len(plan),manual=ranked(manual.items()),training=ranked(training.items()),topics=ranked((s+" — "+n,m) for (s,n),m in topics.items())[:10],daily=[dict(day=d.strftime("%d/%m"),pct=round(100*m["correct"]/m["total"],1),total=m["total"]) for d,m in sorted(daily.items())[-30:]],contests=ContestWatch.query.filter_by(user_id=u.id).order_by(ContestWatch.id.desc()).all())
+        return render_template("dashboard.html",states=states,state_options=state_options,watch_states=dict(db.session.execute(db.select(ContestWatchState.contest_id,ContestWatchState.uf).join(ContestWatch,ContestWatch.id==ContestWatchState.contest_id).where(ContestWatch.user_id==u.id)).all()),today=today,due=[r for r in reviews if r[0]<=today],upcoming=[r for r in reviews if today<r[0]<=today+timedelta(days=7)],completed=sum(e.status=="Concluído" for e in entries),count=len(plan),manual=ranked(manual.items()),training=ranked(training.items()),topics=ranked((s+" — "+n,m) for (s,n),m in topics.items())[:10],daily=[dict(day=d.strftime("%d/%m"),pct=round(100*m["correct"]/m["total"],1),total=m["total"]) for d,m in sorted(daily.items())[-30:]],contests=ContestWatch.query.filter_by(user_id=u.id).order_by(ContestWatch.id.desc()).all())
     @bp.post("/dashboard/contest/<int:cid>/status")
     def contest_status(cid):
         u=require();c=db.get_or_404(ContestWatch,cid)
