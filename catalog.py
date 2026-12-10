@@ -318,5 +318,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
     install_study_center(bp,app,db,Topic,Question,Progress,Syllabus,Role,Enrollment,require,role,item,context_for,reserve_ai,now,stats)
     from study_sheet import install as install_sheet
     install_sheet(bp,db,require,role,Syllabus,Topic,Progress,now)
+    from question_center import install as install_questions
+    install_questions(bp,app,db,require,reserve_ai,now)
     app.register_blueprint(bp)
     return allowed_topic
