@@ -14,7 +14,7 @@ BOARDS=("Quadrix","Cebraspe","FGV","FCC","Instituto ACCESS","IBFC","Instituto AO
 FORMATS={"CE":"Certo ou errado","ABCDE":"Múltipla escolha (A–E)"}
 LEVELS=("Misto","Básico","Intermediário","Avançado")
 TARGET=50
-BATCH=10
+BATCH=5
 
 def normalized(text):
     return " ".join(unicodedata.normalize("NFKD",text.casefold()).encode("ascii","ignore").decode().split())
@@ -34,19 +34,20 @@ def generate_batch(context,excluded,fmt,n):
     )
     result=learning._json(prompt,dict(context,format=fmt,quantity=n,excluded=excluded[-80:]))
     rows=result.get("questions")
-    if not isinstance(rows,list) or len(rows)!=n:raise ValueError("A IA não devolveu o lote completo. Tente gerar novamente.")
+    if not isinstance(rows,list) or not rows:raise ValueError("A IA não devolveu questões válidas. Tente novamente.")
     seen={normalized(s) for s in excluded};out=[]
-    for q in rows:
-        if not isinstance(q,dict):raise ValueError("Questão inválida.")
+    for q in rows[:n]:
+        if not isinstance(q,dict):continue
         s=q.get("statement");a=q.get("answer");e=q.get("explanation");o=q.get("options",[])
-        if not isinstance(s,str) or not 15<=len(s.strip())<=3500 or not isinstance(e,str) or not 25<=len(e.strip())<=3500 or not isinstance(a,str) or len(a)!=1 or a not in ("CE" if fmt=="CE" else "ABCDE"):raise ValueError("Questão ou gabarito inválido.")
+        if not isinstance(s,str) or not 15<=len(s.strip())<=3500 or not isinstance(e,str) or not 25<=len(e.strip())<=3500 or not isinstance(a,str) or len(a)!=1 or a not in ("CE" if fmt=="CE" else "ABCDE"):continue
         if fmt=="CE":
             o=[]
         elif not isinstance(o,list) or len(o)!=5 or any(not isinstance(x,str) or not 1<=len(x.strip())<=700 for x in o) or len({normalized(x) for x in o})!=5:
-            raise ValueError("Alternativas inválidas.")
+            continue
         k=normalized(s)
-        if k in seen:raise ValueError("Questão repetida. Tente gerar outro lote.")
+        if k in seen:continue
         seen.add(k);out.append((s.strip(),o,a,e.strip()))
+    if not out:raise ValueError("Nenhuma questão nova passou na validação. Tente outro lote.")
     return out
 
 def install(bp,app,db,require,reserve_ai,now):
@@ -114,13 +115,14 @@ def install(bp,app,db,require,reserve_ai,now):
     @bp.get("/questions/<int:bid>")
     def question_battery(bid):
         u=require();b=own(u,bid)
-        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=counts(bid),autostart=request.args.get("generate")=="1")
+        initial=counts(bid)
+        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("manual")!="1" and (request.args.get("generate")=="1" or initial["generated"]==0),ai_enabled=learning.enabled(),batch_size=BATCH)
     @bp.post("/questions/<int:bid>/generate")
     def generate_questions(bid):
         u=require();b=own(u,bid,True)
         m=counts(bid)
         if m["generated"]>=TARGET:return jsonify(ok=True,**m)
-        if b.lease_until and b.lease_until>now():return jsonify(error="Há uma geração em andamento. Tente novamente em instantes.",retry=True),409
+        if b.lease_until and b.lease_until>now():return jsonify(error="Há uma geração em andamento. Consultando o progresso salvo.",retry=True,**m),409
         # Reserve a lease before the external request; persisted batches survive disconnects.
         token=secrets.token_hex(16);b.lease=token;b.lease_until=now()+timedelta(minutes=3)
         uid=u.id
@@ -128,6 +130,7 @@ def install(bp,app,db,require,reserve_ai,now):
         fmt=b.fmt;anchor=b.anchor_id
         previous=db.session.execute(db.select(BatteryQuestion.statement).join(QuestionBattery,BatteryQuestion.battery_id==QuestionBattery.id).where(QuestionBattery.user_id==uid,QuestionBattery.anchor_id==anchor,QuestionBattery.fmt==fmt).order_by(BatteryQuestion.id.desc()).limit(500)).scalars().all()
         excluded=list(reversed(previous))
+        app.logger.info("Central de questões: bateria %s, geradas %s, formato %s",bid,m["generated"],fmt)
         db.session.commit()
         try:
             # Reuse the existing daily quota and 15-second interval.
@@ -141,15 +144,24 @@ def install(bp,app,db,require,reserve_ai,now):
                 if i>TARGET:break
                 db.session.add(BatteryQuestion(battery_id=bid,position=i,statement=s,options=json.dumps(o,ensure_ascii=False),answer=a,explanation=e))
             b.lease=None;b.lease_until=None;db.session.commit()
+            app.logger.info("Central de questões: bateria %s, lote salvo (%s questões)",bid,len(fresh))
             return jsonify(ok=True,**counts(bid))
         except Exception as exc:
             db.session.rollback()
             b=own(u,bid,True)
             if b.lease==token:
                 b.lease=None;b.lease_until=None;db.session.commit()
-            if not isinstance(exc,ValueError):app.logger.exception("Falha ao gerar bateria de questões")
+            if not isinstance(exc,ValueError):app.logger.exception("Falha ao gerar bateria de questões %s",bid)
+            else:app.logger.warning("Central de questões: falha de geração da bateria %s: %s",bid,str(exc)[:300])
             msg=str(exc) if isinstance(exc,ValueError) else "Falha ao gerar questões. Os lotes anteriores foram mantidos."
             return jsonify(error=msg,retry="Aguarde alguns segundos" in msg,**counts(bid)),429 if "Limite" in msg or "Cota" in msg else 503
+    @bp.post("/questions/<int:bid>/generate-manual")
+    def generate_manual(bid):
+        # Functional fallback if JavaScript or the browser fetch is unavailable.
+        response=app.make_response(generate_questions(bid))
+        result=response.get_json(silent=True) or {}
+        flash(result.get("error") or "Lote salvo. Você pode responder às questões ou gerar mais.")
+        return redirect(url_for("catalog.question_battery",bid=bid,manual=1))
     def public_question(q):
         result=dict(id=q.id,position=q.position,statement=q.statement,options=json.loads(q.options),chosen=q.chosen,reasoning=q.reasoning or "")
         if q.chosen is not None:result.update(answer=q.answer,correct=q.correct,explanation=q.explanation)
@@ -162,7 +174,7 @@ def install(bp,app,db,require,reserve_ai,now):
         q=query.filter_by(position=position).first() if position else query.filter(BatteryQuestion.chosen.is_(None)).order_by(BatteryQuestion.position).first()
         if not q and not position:q=query.order_by(BatteryQuestion.position.desc()).first()
         answered=[dict(position=p,correct=c) for p,c in db.session.execute(db.select(BatteryQuestion.position,BatteryQuestion.correct).where(BatteryQuestion.battery_id==bid,BatteryQuestion.chosen.is_not(None))).all()]
-        return jsonify(**m,question=public_question(q) if q else None,answered_positions=answered)
+        return jsonify(**m,question=public_question(q) if q else None,answered_positions=answered,generating=bool(b.lease_until and b.lease_until>now()),ai_enabled=learning.enabled())
     @bp.post("/questions/<int:bid>/answer")
     def answer_question(bid):
         u=require();b=own(u,bid,True);data=request.get_json(silent=True) or {}
