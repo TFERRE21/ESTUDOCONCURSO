@@ -80,3 +80,29 @@ class QuestionCenterTest(unittest.TestCase):
             self.assertIn("https://example.org/prova",self.client.post(path+"/answer",json={"id":qid,"choice":"C"}).json["question"]["explanation"])
             self.client.post(path+"/import",data={"source":"https://example.org/prova","permission":"1","items":json.dumps(items)})
             self.assertEqual(self.client.get(path+"/state").json["generated"],1)
+
+    def test_real_questions_no_ai(self):
+        import real_questions
+        item={"qCode":"Q-7KD4M2P","banca":"QUADRIX","orgao":"Órgão teste","ano":2022,"cargo":"Cargo teste","enunciado":"Enunciado sintético para testar a integração.","opcaoA":"Certo","opcaoB":"Errado","gabarito":"B","comentario":"Comentário sintético."}
+        parsed=real_questions.normalize_question(item,"CE")
+        self.assertEqual(parsed["answer"],"E")
+        self.assertIsNone(real_questions.normalize_question(item,"ABCDE"))
+        self.assertIsNone(real_questions.normalize_question(dict(item,anulada=True),"CE"))
+        with patch.dict(os.environ,{"QAPI_KEY":"test-only","QAPI_ALLOWED_EMAIL":"battery@example.com","GROQ_API_KEY":""}):
+            response=self.client.post("/questions",data={"stage":1,"board":"Quadrix","fmt":"CE","level":"Misto","mode":"real"})
+            self.assertEqual(response.status_code,302)
+            path=response.headers["Location"].split("?")[0]
+            self.assertIn("Questões fornecidas por QAPI",self.client.get(path).get_data(as_text=True))
+            with patch("real_questions.page",return_value=([parsed],False,1)) as call:
+                result=self.client.post(path+"/real-fetch",json={"consent":"1"}).json
+                self.assertTrue(result["ok"])
+                self.assertEqual(result["generated"],1)
+                self.client.post(path+"/real-fetch",json={"consent":"1"})
+                self.assertEqual(call.call_count,1)
+            state=self.client.get(path+"/state").json
+            self.assertEqual(state["question"]["source_code"],"Q-7KD4M2P")
+            self.assertNotIn("answer",state["question"])
+            result=self.client.post(path+"/answer",json={"id":state["question"]["id"],"choice":"E"}).json
+            self.assertEqual(result["correct"],1)
+            self.assertIn("Questões fornecidas por QAPI",result["question"]["explanation"])
+            self.assertEqual(self.client.post(path+"/generate",json={"consent":"1"}).status_code,400)
