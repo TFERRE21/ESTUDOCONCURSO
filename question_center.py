@@ -99,6 +99,19 @@ def install(bp,app,db,require,reserve_ai,now):
     def real_access(u):
         owner=os.getenv('QAPI_ALLOWED_EMAIL','').strip().casefold()
         return real_questions.configured() and bool(owner) and u.email.casefold()==owner
+    def real_status(u):
+        if not real_questions.configured():return "Falta configurar QAPI_KEY na VPS."
+        owner=os.getenv("QAPI_ALLOWED_EMAIL","").strip().casefold()
+        if not owner:return "Falta configurar QAPI_ALLOWED_EMAIL na VPS."
+        if u.email.casefold()!=owner:return "O e-mail desta conta não corresponde à conta autorizada na VPS."
+        return ""
+    def real_config(b):
+        aliases={"Noções de Administração":"Administração Geral","Noções de Direito Administrativo":"Direito Administrativo","Noções de Informática":"Informática"}
+        materia=aliases.get(b.subject,b.subject)
+        # This stage concerns the constitutional chapter on education.
+        if b.subject=="Legislação" and normalized(b.topic)=="educacao na constituicao":
+            materia="Direito Constitucional"
+        return RealBattery(battery_id=b.id,materia=materia,assunto=b.topic[:300],orgao="")
     def own(u,bid,lock=False):
         b=db.session.get(QuestionBattery,bid,with_for_update=lock)
         if not b or b.user_id!=u.id:abort(404)
@@ -120,8 +133,6 @@ def install(bp,app,db,require,reserve_ai,now):
             if not board or len(board)>100:abort(400)
             mode=request.form.get("mode","ai")
             if mode not in ("ai","research","real"):abort(400)
-            if mode=="real" and not real_access(u):
-                flash("Configure QAPI_KEY e QAPI_ALLOWED_EMAIL na VPS para consultar provas reais.");return redirect(url_for("catalog.question_center",stage=n))
             if mode=="ai" and request.form.get("consent")!="1":abort(400)
             if mode=="ai" and not learning.enabled():
                 flash("Configure a chave do professor IA antes de gerar questões.");return redirect(url_for("catalog.question_center"))
@@ -131,12 +142,11 @@ def install(bp,app,db,require,reserve_ai,now):
             b=QuestionBattery(user_id=u.id,anchor_id=ids[0],subject=a["subject"],topic=stage_names[n],scope=json.dumps(scope,ensure_ascii=False),board=board,fmt=fmt,level=level)
             db.session.add(b);db.session.flush()
             if mode=="real":
-                subject_alias={"Noções de Administração":"Administração Geral","Noções de Direito Administrativo":"Direito Administrativo","Noções de Informática":"Informática"}
-                db.session.add(RealBattery(battery_id=b.id,materia=subject_alias.get(b.subject,b.subject),assunto=b.topic[:300],orgao=""))
+                db.session.add(real_config(b))
             db.session.commit()
             return redirect(url_for("catalog.question_battery",bid=b.id,**({"generate":1} if mode=="ai" else {"manual":1})))
         history=QuestionBattery.query.filter_by(user_id=u.id).order_by(QuestionBattery.id.desc()).all()
-        return render_template("question_center.html",b=None,stages=stage_options,subjects=[s for s in subjects if s!="Revisão e questões"],boards=BOARDS,formats=FORMATS,levels=LEVELS,history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled(),real_enabled=real_access(u),real_ids={x.battery_id for x in RealBattery.query.join(QuestionBattery,QuestionBattery.id==RealBattery.battery_id).filter(QuestionBattery.user_id==u.id).all()})
+        return render_template("question_center.html",b=None,stages=stage_options,subjects=[s for s in subjects if s!="Revisão e questões"],boards=BOARDS,formats=FORMATS,levels=LEVELS,history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled(),real_enabled=real_access(u),real_setup_error=real_status(u),real_ids={x.battery_id for x in RealBattery.query.join(QuestionBattery,QuestionBattery.id==RealBattery.battery_id).filter(QuestionBattery.user_id==u.id).all()})
     def search_links(b):
         base=b.board+" "+b.subject+" "+b.topic
         queries=[("Questões sobre o assunto",base+" questões gabarito"),("Provas anteriores SEEDF",base+" SEEDF prova gabarito definitivo"),("Provas e gabaritos em PDF",base+" prova gabarito filetype:pdf")]
@@ -221,6 +231,24 @@ def install(bp,app,db,require,reserve_ai,now):
         flash(str(added)+" questões do banco local adicionadas. Respostas e questões anteriores preservadas." if added else "Nenhuma questão adicional necessária ou disponível no banco local.")
         return redirect(url_for("catalog.question_battery",bid=bid,manual=1))
 
+    @bp.post("/questions/<int:bid>/use-real")
+    def use_real(bid):
+        u=require();b=own(u,bid,True)
+        dest=url_for("catalog.question_battery",bid=bid,manual=1)
+        if db.session.get(RealBattery,bid):return redirect(dest)
+        if b.lease_until and b.lease_until>now():
+            flash("Existe uma geração em andamento. Não alteramos a bateria.");return redirect(dest)
+        if counts(bid)["generated"]:
+            # Never reclassify authorial items as actual exam questions.
+            new=QuestionBattery(user_id=u.id,anchor_id=b.anchor_id,subject=b.subject,topic=b.topic,scope=b.scope,board=b.board,fmt=b.fmt,level=b.level)
+            db.session.add(new);db.session.flush()
+            b=new
+            dest=url_for("catalog.question_battery",bid=b.id,manual=1)
+            flash("Nova bateria de provas reais criada. A bateria original e suas respostas foram preservadas.")
+        db.session.add(real_config(b))
+        db.session.commit()
+        return redirect(dest)
+
     @bp.post("/questions/<int:bid>/real-catalog")
     def real_catalog(bid):
         u=require();b=own(u,bid)
@@ -251,7 +279,7 @@ def install(bp,app,db,require,reserve_ai,now):
     @bp.post("/questions/<int:bid>/real-fetch")
     def fetch_real(bid):
         u=require()
-        if not real_access(u):return jsonify(error="Consulta QAPI não habilitada para esta conta."),403
+        if not real_access(u):return jsonify(error=real_status(u)),403
         b=own(u,bid,True);cfg=db.session.get(RealBattery,bid)
         if not cfg:abort(400)
         m=counts(bid)
@@ -305,7 +333,7 @@ def install(bp,app,db,require,reserve_ai,now):
     def question_battery(bid):
         u=require();b=own(u,bid)
         initial=counts(bid)
-        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("generate")=="1" and request.args.get("manual")!="1",ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b),search_links=search_links(b),real=db.session.get(RealBattery,bid),real_enabled=real_access(u))
+        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("generate")=="1" and request.args.get("manual")!="1",ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b),search_links=search_links(b),real=db.session.get(RealBattery,bid),real_enabled=real_access(u),real_setup_error=real_status(u))
     @bp.post("/questions/<int:bid>/generate")
     def generate_questions(bid):
         u=require();b=own(u,bid,True)
