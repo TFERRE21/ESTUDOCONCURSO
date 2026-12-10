@@ -9,6 +9,7 @@ from pathlib import Path
 from flask import request,render_template,redirect,url_for,abort,jsonify,flash
 from sqlalchemy.exc import IntegrityError
 import learning
+import real_questions
 from study_sheet import build_study_sequence
 
 BOARDS=("Quadrix","Cebraspe","FGV","FCC","Instituto ACCESS","IBFC","Instituto AOCP","Vunesp","IADES","Consulplan","Outra")
@@ -83,6 +84,17 @@ def install(bp,app,db,require,reserve_ai,now):
         answered_at=db.Column(db.DateTime)
         reasoning=db.Column(db.Text)
         __table_args__=(db.UniqueConstraint("battery_id","position"),)
+    class RealBattery(db.Model):
+        battery_id=db.Column(db.Integer,db.ForeignKey("question_battery.id"),primary_key=True)
+        materia=db.Column(db.String(250),nullable=False)
+        assunto=db.Column(db.String(300),nullable=False)
+        orgao=db.Column(db.String(150),nullable=False,default="")
+        page=db.Column(db.Integer,nullable=False,default=1)
+        exhausted=db.Column(db.Boolean,nullable=False,default=False)
+    class RealQuestionSource(db.Model):
+        question_id=db.Column(db.Integer,db.ForeignKey("battery_question.id"),primary_key=True)
+        code=db.Column(db.String(16),nullable=False)
+        source=db.Column(db.Text,nullable=False)
     def own(u,bid,lock=False):
         b=db.session.get(QuestionBattery,bid,with_for_update=lock)
         if not b or b.user_id!=u.id:abort(404)
@@ -103,7 +115,9 @@ def install(bp,app,db,require,reserve_ai,now):
             if board=="Outra":board=request.form.get("custom_board","").strip()
             if not board or len(board)>100:abort(400)
             mode=request.form.get("mode","ai")
-            if mode not in ("ai","research"):abort(400)
+            if mode not in ("ai","research","real"):abort(400)
+            if mode=="real" and not real_questions.configured():
+                flash("Configure QAPI_KEY na VPS para consultar provas reais.");return redirect(url_for("catalog.question_center",stage=n))
             if mode=="ai" and request.form.get("consent")!="1":abort(400)
             if mode=="ai" and not learning.enabled():
                 flash("Configure a chave do professor IA antes de gerar questões.");return redirect(url_for("catalog.question_center"))
@@ -111,10 +125,14 @@ def install(bp,app,db,require,reserve_ai,now):
             scope=[by_id[x]["title"] for x in ids if by_id[x]["type"] in ("Aula","Exercícios Gran")]
             if not scope:scope=[x["title"] for x in plan if x["subject"]==a["subject"] and x["section"]==a["section"] and x["type"] in ("Aula","Exercícios Gran")]
             b=QuestionBattery(user_id=u.id,anchor_id=ids[0],subject=a["subject"],topic=stage_names[n],scope=json.dumps(scope,ensure_ascii=False),board=board,fmt=fmt,level=level)
-            db.session.add(b);db.session.commit()
+            db.session.add(b);db.session.flush()
+            if mode=="real":
+                subject_alias={"Noções de Administração":"Administração Geral","Noções de Direito Administrativo":"Direito Administrativo","Noções de Informática":"Informática"}
+                db.session.add(RealBattery(battery_id=b.id,materia=subject_alias.get(b.subject,b.subject),assunto=b.topic[:300],orgao=""))
+            db.session.commit()
             return redirect(url_for("catalog.question_battery",bid=b.id,**({"generate":1} if mode=="ai" else {"manual":1})))
         history=QuestionBattery.query.filter_by(user_id=u.id).order_by(QuestionBattery.id.desc()).all()
-        return render_template("question_center.html",b=None,stages=stage_options,subjects=[s for s in subjects if s!="Revisão e questões"],boards=BOARDS,formats=FORMATS,levels=LEVELS,history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled())
+        return render_template("question_center.html",b=None,stages=stage_options,subjects=[s for s in subjects if s!="Revisão e questões"],boards=BOARDS,formats=FORMATS,levels=LEVELS,history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled(),real_enabled=real_questions.configured(),real_ids={x.battery_id for x in RealBattery.query.join(QuestionBattery,QuestionBattery.id==RealBattery.battery_id).filter(QuestionBattery.user_id==u.id).all()})
     def search_links(b):
         base=b.board+" "+b.subject+" "+b.topic
         queries=[("Questões sobre o assunto",base+" questões gabarito"),("Provas anteriores SEEDF",base+" SEEDF prova gabarito definitivo"),("Provas e gabaritos em PDF",base+" prova gabarito filetype:pdf")]
@@ -126,6 +144,7 @@ def install(bp,app,db,require,reserve_ai,now):
     def import_questions(bid):
         u=require();b=own(u,bid,True)
         dest=url_for("catalog.question_battery",bid=bid,manual=1)
+        if db.session.get(RealBattery,bid):abort(400)
         if b.lease_until and b.lease_until>now():
             flash("Há uma geração em andamento. Conclua ou pause antes de importar.");return redirect(dest)
         source=request.form.get("source","").strip()
@@ -171,6 +190,7 @@ def install(bp,app,db,require,reserve_ai,now):
         return redirect(dest)
 
     def local_available(b):
+        if db.session.get(RealBattery,b.id):return False
         title=normalized(b.topic)
         return b.fmt=="CE" and b.board.casefold()=="quadrix" and b.subject=="Legislação" and "diretrizes curriculares nacionais" in title and "ensino fundamental" in title and "7/2010" in title
 
@@ -197,15 +217,79 @@ def install(bp,app,db,require,reserve_ai,now):
         flash(str(added)+" questões do banco local adicionadas. Respostas e questões anteriores preservadas." if added else "Nenhuma questão adicional necessária ou disponível no banco local.")
         return redirect(url_for("catalog.question_battery",bid=bid,manual=1))
 
+    @bp.post("/questions/<int:bid>/real-filters")
+    def real_filters(bid):
+        u=require();b=own(u,bid,True);cfg=db.session.get(RealBattery,bid)
+        if not cfg or counts(bid)["generated"] or (b.lease_until and b.lease_until>now()):abort(409)
+        materia=request.form.get("materia","").strip()
+        assunto=request.form.get("assunto","").strip()
+        orgao=request.form.get("orgao","").strip()
+        if not materia or not assunto or len(materia)>250 or len(assunto)>300 or len(orgao)>150:abort(400)
+        cfg.materia=materia;cfg.assunto=assunto;cfg.orgao=orgao;cfg.page=1;cfg.exhausted=False
+        db.session.commit()
+        return redirect(url_for("catalog.question_battery",bid=bid,manual=1))
+
+    @bp.post("/questions/<int:bid>/real-fetch")
+    def fetch_real(bid):
+        u=require();b=own(u,bid,True);cfg=db.session.get(RealBattery,bid)
+        if not cfg:abort(400)
+        m=counts(bid)
+        if cfg.exhausted or m["generated"]>=TARGET:return jsonify(ok=True,more=False,**m)
+        data=request.get_json(silent=True) or {}
+        if not isinstance(data,dict) or data.get("consent")!="1":abort(400)
+        if b.lease_until and b.lease_until>now():return jsonify(error="Consulta em andamento. Aguarde e atualize.",**m),409
+        token=secrets.token_hex(16);b.lease=token;b.lease_until=now()+timedelta(minutes=3)
+        filters=(b.board,cfg.materia,cfg.assunto,cfg.orgao,cfg.page,b.fmt)
+        db.session.commit()
+        try:
+            items,more,found=real_questions.page(*filters)
+            support={};valid=[]
+            for item in items:
+                code=item["support"]
+                if code:
+                    if code not in support:
+                        if len(support)>=2:continue
+                        support[code]=real_questions.support_text(code)
+                    if not support[code]:continue
+                    item["statement"]=support[code]+"\n\n"+item["statement"]
+                valid.append(item)
+            b=own(u,bid,True);cfg=db.session.get(RealBattery,bid)
+            if b.lease!=token:
+                db.session.rollback();return jsonify(error="Consulta substituída. Reabra a bateria."),409
+            existing=BatteryQuestion.query.filter_by(battery_id=bid).all()
+            seen={normalized(q.statement) for q in existing}
+            codes={r.code for r in RealQuestionSource.query.join(BatteryQuestion,BatteryQuestion.id==RealQuestionSource.question_id).filter(BatteryQuestion.battery_id==bid).all()}
+            pos=max((q.position for q in existing),default=0)
+            added=0
+            for item in valid:
+                if pos>=TARGET:break
+                k=normalized(item["statement"])
+                if k in seen or item["code"] in codes:continue
+                seen.add(k);codes.add(item["code"]);pos+=1;added+=1
+                q=BatteryQuestion(battery_id=bid,position=pos,statement=item["statement"],options=json.dumps(item["options"],ensure_ascii=False),answer=item["answer"],explanation=item["explanation"]+"\n\nQuestões fornecidas por QAPI. Código "+item["code"]+". Gabarito do acervo, não conferido independentemente com o definitivo da banca. Considere a legislação vigente.")
+                db.session.add(q);db.session.flush()
+                db.session.add(RealQuestionSource(question_id=q.id,code=item["code"],source=item["source"]))
+            cfg.page+=1;cfg.exhausted=not more
+            b.lease=None;b.lease_until=None;db.session.commit()
+            return jsonify(ok=True,more=more and pos<TARGET,added=added,found=found,skipped=found-len(valid),**counts(bid))
+        except Exception as exc:
+            db.session.rollback()
+            b=own(u,bid,True)
+            if b.lease==token:
+                b.lease=None;b.lease_until=None;db.session.commit()
+            if not isinstance(exc,ValueError):app.logger.exception("Falha QAPI bateria %s",bid)
+            return jsonify(error=str(exc) if isinstance(exc,ValueError) else "Falha ao consultar ou gravar questões reais. Dados anteriores preservados.",**counts(bid)),503
+
     @bp.get("/questions/<int:bid>")
     def question_battery(bid):
         u=require();b=own(u,bid)
         initial=counts(bid)
-        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("generate")=="1" and request.args.get("manual")!="1",ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b),search_links=search_links(b))
+        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("generate")=="1" and request.args.get("manual")!="1",ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b),search_links=search_links(b),real=db.session.get(RealBattery,bid),real_enabled=real_questions.configured())
     @bp.post("/questions/<int:bid>/generate")
     def generate_questions(bid):
         u=require();b=own(u,bid,True)
         m=counts(bid)
+        if db.session.get(RealBattery,bid):return jsonify(error="Esta bateria é exclusiva de questões reais.",**m),400
         if m["generated"]>=TARGET:return jsonify(ok=True,**m)
         data=request.get_json(silent=True) if request.is_json else request.form
         if not data or data.get("consent")!="1":return jsonify(error="Autorize a geração por IA antes de enviar o assunto ao provedor.",**m),400
@@ -251,6 +335,8 @@ def install(bp,app,db,require,reserve_ai,now):
         return redirect(url_for("catalog.question_battery",bid=bid,manual=1))
     def public_question(q):
         result=dict(id=q.id,position=q.position,statement=q.statement,options=json.loads(q.options),chosen=q.chosen,reasoning=q.reasoning or "")
+        origin=db.session.get(RealQuestionSource,q.id)
+        if origin:result.update(source=origin.source,source_code=origin.code)
         if q.chosen is not None:result.update(answer=q.answer,correct=q.correct,explanation=q.explanation)
         return result
     @bp.get("/questions/<int:bid>/state")
