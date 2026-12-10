@@ -19,7 +19,19 @@ app.wsgi_app=ProxyFix(app.wsgi_app,x_proto=1)
 def configured_database():
     from sqlalchemy.engine import make_url
     value=os.getenv("DATABASE_URL","").strip()
+    source=os.getenv("DB_CONNECTION_SOURCE","auto").strip().lower()
+    if source not in ("auto","fields"):
+        raise RuntimeError("DB_CONNECTION_SOURCE deve ser auto ou fields.")
+    if source=="fields":
+        # Explicit override only: never silently switch to another database.
+        fields={k:os.getenv(k) for k in ("DB_HOST","DB_USER","DB_PASSWORD","DB_NAME")}
+        missing=[k for k,v in fields.items() if not v]
+        if missing:
+            raise RuntimeError("Conexão por campos incompleta: "+", ".join(missing)+". Nenhum banco alternativo será utilizado.")
+        return URL.create("postgresql+psycopg",username=fields["DB_USER"],password=fields["DB_PASSWORD"],host=fields["DB_HOST"],port=int(os.getenv("DB_PORT") or "5432"),database=fields["DB_NAME"])
     if value:
+        if any(os.getenv(k) for k in ("DB_HOST","DB_USER","DB_NAME","PGHOST","PGUSER","PGDATABASE","POSTGRES_HOST","POSTGRES_USER","POSTGRES_DB")):
+            app.logger.warning("DATABASE_URL tem prioridade sobre os campos separados. Para escolher campos explicitamente, configure DB_CONNECTION_SOURCE=fields.")
         url=make_url(value)
         if url.drivername in ("postgres","postgresql","postgresql+psycopg2"):
             url=url.set(drivername="postgresql+psycopg")
@@ -277,8 +289,19 @@ install_recovery(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,no
 from pdf_workspace import install as install_pdf_workspace
 install_pdf_workspace(app,db,require,now)
 with app.app_context():
-    db.create_all()
-    seed()
+    target=db.engine.url
+    if target.get_backend_name()=="postgresql":
+        app.logger.warning("PostgreSQL de destino: host=%r porta=%r usuario=%r banco=%r (senha omitida)",target.host,target.port or 5432,target.username,target.database)
+    try:
+        db.create_all()
+        seed()
+    except SQLAlchemyError as exc:
+        original=getattr(exc,"orig",None)
+        state=getattr(original,"sqlstate",None)
+        if target.get_backend_name()=="postgresql" and state in ("28P01","28000"):
+            app.logger.error("PostgreSQL recusou a autenticação. Revise a senha e o usuário da conexão efetiva acima. Nenhum banco alternativo será usado.")
+            raise SystemExit(1) from None
+        raise
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
