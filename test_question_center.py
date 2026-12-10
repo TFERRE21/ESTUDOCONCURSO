@@ -8,6 +8,9 @@ from app import app,db
 class QuestionCenterTest(unittest.TestCase):
     def setUp(self):
         app.config.update(TESTING=True,WTF_CSRF_ENABLED=False,SESSION_COOKIE_SECURE=False)
+        previous=app.config.get("QUESTION_CENTER_ENABLED",False)
+        self.addCleanup(app.config.__setitem__,"QUESTION_CENTER_ENABLED",previous)
+        app.config["QUESTION_CENTER_ENABLED"]=True
         self.client=app.test_client()
         with app.app_context():
             db.drop_all()
@@ -106,3 +109,13 @@ class QuestionCenterTest(unittest.TestCase):
             self.assertEqual(result["correct"],1)
             self.assertIn("Questões fornecidas por QAPI",result["question"]["explanation"])
             self.assertEqual(self.client.post(path+"/generate",json={"consent":"1"}).status_code,400)
+
+    def test_question_center_disabled_in_production(self):
+        app.config["QUESTION_CENTER_ENABLED"]=False
+        response=self.client.get("/questions")
+        self.assertEqual(response.status_code,302)
+        self.assertTrue(response.headers["Location"].endswith("/study-sheet"))
+        response=self.client.post("/questions/1/generate",json={"consent":"1"})
+        self.assertEqual(response.status_code,410)
+        with app.app_context():
+            self.assertIn("battery_question",db.metadata.tables)
