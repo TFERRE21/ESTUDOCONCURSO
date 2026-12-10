@@ -106,6 +106,10 @@ def install(bp,db,require,SheetEntry,plan,today_fn,next_review):
                 m=manual[a["subject"]];m["total"]+=e.questions;m["correct"]+=e.correct
         at=db.metadata.tables["attempt"];q=db.metadata.tables["question"];t=db.metadata.tables["topic"]
         rows=db.session.execute(db.select(at.c.correct,at.c.created,t.c.subject,t.c.name).select_from(at.join(q,at.c.question_id==q.c.id).join(t,q.c.topic_id==t.c.id)).where(at.c.user_id==u.id)).all()
+        battery=db.metadata.tables.get("question_battery")
+        battery_q=db.metadata.tables.get("battery_question")
+        if battery is not None and battery_q is not None:
+            rows+=db.session.execute(db.select(battery_q.c.correct,battery_q.c.answered_at,battery.c.subject,battery.c.topic).select_from(battery_q.join(battery,battery_q.c.battery_id==battery.c.id)).where(battery.c.user_id==u.id,battery_q.c.chosen.is_not(None))).all()
         for correct,created,subject,name in rows:
             for m in (training[subject],topics[(subject,name)]):
                 m["total"]+=1;m["correct"]+=int(correct)
