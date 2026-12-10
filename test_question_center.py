@@ -39,3 +39,27 @@ class QuestionCenterTest(unittest.TestCase):
             self.client.post("/logout")
             self.client.post("/auth",data={"email":"other@example.com","password":"test-password-123","mode":"register"})
             self.assertEqual(self.client.get(path+"/state").status_code,404)
+
+    def test_groq_model_fallback(self):
+        import json
+        from io import BytesIO
+        from urllib.error import HTTPError
+        import learning
+        calls=[]
+        def response(req,timeout):
+            payload=json.loads(req.data)
+            calls.append(payload["model"])
+            if len(calls)==1:
+                raise HTTPError(req.full_url,403,"Forbidden",{},BytesIO(b'{"error":{"code":"model_permission_blocked_project"}}'))
+            return BytesIO(json.dumps({"choices":[{"finish_reason":"stop","message":{"content":"{\"ok\":true}"}}]}).encode())
+        with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":"test-not-real","GROQ_MODEL":"openai/gpt-oss-120b","GROQ_FALLBACK_MODELS":"openai/gpt-oss-20b"}), patch("learning.urllib.request.urlopen",side_effect=response):
+            self.assertEqual(learning._json("Teste",{}),{"ok":True})
+        self.assertEqual(calls,["openai/gpt-oss-120b","openai/gpt-oss-20b"])
+
+    def test_groq_invalid_key_does_not_retry(self):
+        from io import BytesIO
+        from urllib.error import HTTPError
+        import learning
+        with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":"test-not-real","GROQ_MODEL":"openai/gpt-oss-120b","GROQ_FALLBACK_MODELS":"openai/gpt-oss-20b"}), patch("learning.urllib.request.urlopen",side_effect=HTTPError("https://api.groq.com/",401,"Unauthorized",{},BytesIO(b'{}'))) as call:
+            with self.assertRaisesRegex(ValueError,"401"):learning._json("Teste",{})
+            self.assertEqual(call.call_count,1)
