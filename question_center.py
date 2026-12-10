@@ -96,6 +96,17 @@ def install(bp,app,db,require,reserve_ai,now):
         question_id=db.Column(db.Integer,db.ForeignKey("battery_question.id"),primary_key=True)
         code=db.Column(db.String(16),nullable=False)
         source=db.Column(db.Text,nullable=False)
+    # Retain the models and saved answers for historical dashboard metrics,
+    # but disable the question centre and all its API calls in production.
+    @bp.before_request
+    def disabled_question_center():
+        if app.config.get("QUESTION_CENTER_ENABLED",False):return None
+        if request.endpoint and request.endpoint.startswith(bp.name+".") and (request.path=="/questions" or request.path.startswith("/questions/")):
+            if request.method in ("GET","HEAD") and not request.path.endswith("/state"):
+                return redirect("/study-sheet")
+            return jsonify(error="Central de questões desativada."),410
+        return None
+
     def real_access(u):
         owner=os.getenv('QAPI_ALLOWED_EMAIL','').strip().casefold()
         return real_questions.configured() and bool(owner) and u.email.casefold()==owner
