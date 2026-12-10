@@ -3,6 +3,7 @@ import json
 import re
 import unicodedata
 import secrets
+from urllib.parse import urlencode,urlsplit
 from datetime import timedelta
 from pathlib import Path
 from flask import request,render_template,redirect,url_for,abort,jsonify,flash
@@ -101,17 +102,74 @@ def install(bp,app,db,require,reserve_ai,now):
             if n not in allowed or fmt not in FORMATS or level not in LEVELS or board not in BOARDS:abort(400)
             if board=="Outra":board=request.form.get("custom_board","").strip()
             if not board or len(board)>100:abort(400)
-            if request.form.get("consent")!="1":abort(400)
-            if not learning.enabled():
+            mode=request.form.get("mode","ai")
+            if mode not in ("ai","research"):abort(400)
+            if mode=="ai" and request.form.get("consent")!="1":abort(400)
+            if mode=="ai" and not learning.enabled():
                 flash("Configure a chave do professor IA antes de gerar questões.");return redirect(url_for("catalog.question_center"))
             ids=stage_members[n];a=by_id[ids[0]]
             scope=[by_id[x]["title"] for x in ids if by_id[x]["type"] in ("Aula","Exercícios Gran")]
             if not scope:scope=[x["title"] for x in plan if x["subject"]==a["subject"] and x["section"]==a["section"] and x["type"] in ("Aula","Exercícios Gran")]
             b=QuestionBattery(user_id=u.id,anchor_id=ids[0],subject=a["subject"],topic=stage_names[n],scope=json.dumps(scope,ensure_ascii=False),board=board,fmt=fmt,level=level)
             db.session.add(b);db.session.commit()
-            return redirect(url_for("catalog.question_battery",bid=b.id,generate=1))
+            return redirect(url_for("catalog.question_battery",bid=b.id,**({"generate":1} if mode=="ai" else {"manual":1})))
         history=QuestionBattery.query.filter_by(user_id=u.id).order_by(QuestionBattery.id.desc()).all()
         return render_template("question_center.html",b=None,stages=stage_options,subjects=[s for s in subjects if s!="Revisão e questões"],boards=BOARDS,formats=FORMATS,levels=LEVELS,history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled())
+    def search_links(b):
+        base=b.board+" "+b.subject+" "+b.topic
+        queries=[("Questões sobre o assunto",base+" questões gabarito"),("Provas anteriores SEEDF",base+" SEEDF prova gabarito definitivo"),("Provas e gabaritos em PDF",base+" prova gabarito filetype:pdf")]
+        if b.board.casefold()=="quadrix":
+            queries.insert(0,("Pesquisar na Quadrix",base+" site:quadrix.org.br"))
+        return [(label,"https://www.google.com/search?"+urlencode({"q":query})) for label,query in queries]
+
+    @bp.post("/questions/<int:bid>/import")
+    def import_questions(bid):
+        u=require();b=own(u,bid,True)
+        dest=url_for("catalog.question_battery",bid=bid,manual=1)
+        if b.lease_until and b.lease_until>now():
+            flash("Há uma geração em andamento. Conclua ou pause antes de importar.");return redirect(dest)
+        source=request.form.get("source","").strip()
+        try:
+            parsed=urlsplit(source)
+            if len(source)>1500 or parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password or any(ch.isspace() for ch in source):
+                raise ValueError()
+        except ValueError:
+            flash("Informe um link HTTPS da prova ou do gabarito definitivo.");return redirect(dest)
+        if request.form.get("permission")!="1":
+            flash("Confirme que você pode utilizar este material e conferiu o gabarito.");return redirect(dest)
+        raw=request.form.get("items","").strip()
+        try:
+            if not raw or len(raw)>300000:raise ValueError("Informe as questões em JSON, até 300 mil caracteres.")
+            data=json.loads(raw)
+            if isinstance(data,dict):data=data.get("questions")
+            if not isinstance(data,list) or not 1<=len(data)<=50:raise ValueError("Informe de 1 a 50 questões.")
+            existing=BatteryQuestion.query.filter_by(battery_id=bid).order_by(BatteryQuestion.position).all()
+            seen={normalized(q.statement) for q in existing}
+            pos=max((q.position for q in existing),default=0)
+            fresh=[]
+            for i,q in enumerate(data,1):
+                if not isinstance(q,dict):raise ValueError("Questão "+str(i)+" inválida.")
+                s=q.get("statement");a=q.get("answer");e=q.get("explanation");o=q.get("options",[])
+                if not isinstance(s,str) or not 15<=len(s.strip())<=3500 or not isinstance(a,str) or len(a)!=1 or a.upper() not in ("CE" if b.fmt=="CE" else "ABCDE"):
+                    raise ValueError("Questão "+str(i)+": confira o enunciado e o gabarito.")
+                if not isinstance(e,str) or not 1<=len(e.strip())<=3500:raise ValueError("Questão "+str(i)+": inclua uma justificativa conferida.")
+                if b.fmt=="CE":o=[]
+                elif not isinstance(o,list) or len(o)!=5 or any(not isinstance(x,str) or not 1<=len(x.strip())<=700 for x in o) or len({normalized(x) for x in o})!=5:
+                    raise ValueError("Questão "+str(i)+": informe cinco alternativas diferentes.")
+                key=normalized(s)
+                if key in seen:continue
+                if pos+len(fresh)>=TARGET:break
+                seen.add(key)
+                fresh.append((s.strip(),o,a.upper(),e.strip()))
+            for i,(s,o,a,e) in enumerate(fresh,pos+1):
+                db.session.add(BatteryQuestion(battery_id=bid,position=i,statement=s,options=json.dumps(o,ensure_ascii=False),answer=a,explanation=e+"\n\nMaterial importado pelo usuário; gabarito e comentário não verificados automaticamente. Fonte informada: "+source))
+            db.session.commit()
+            flash(str(len(fresh))+" questões importadas. As respostas e os itens anteriores foram preservados.")
+        except (ValueError,TypeError) as exc:
+            db.session.rollback()
+            flash("Importação não realizada: "+str(exc)[:250])
+        return redirect(dest)
+
     def local_available(b):
         title=normalized(b.topic)
         return b.fmt=="CE" and b.board.casefold()=="quadrix" and b.subject=="Legislação" and "diretrizes curriculares nacionais" in title and "ensino fundamental" in title and "7/2010" in title
@@ -143,12 +201,14 @@ def install(bp,app,db,require,reserve_ai,now):
     def question_battery(bid):
         u=require();b=own(u,bid)
         initial=counts(bid)
-        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("manual")!="1" and (request.args.get("generate")=="1" or initial["generated"]==0),ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b))
+        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("generate")=="1" and request.args.get("manual")!="1",ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b),search_links=search_links(b))
     @bp.post("/questions/<int:bid>/generate")
     def generate_questions(bid):
         u=require();b=own(u,bid,True)
         m=counts(bid)
         if m["generated"]>=TARGET:return jsonify(ok=True,**m)
+        data=request.get_json(silent=True) if request.is_json else request.form
+        if not data or data.get("consent")!="1":return jsonify(error="Autorize a geração por IA antes de enviar o assunto ao provedor.",**m),400
         if b.lease_until and b.lease_until>now():return jsonify(error="Há uma geração em andamento. Consultando o progresso salvo.",retry=True,**m),409
         # Reserve a lease before the external request; persisted batches survive disconnects.
         token=secrets.token_hex(16);b.lease=token;b.lease_until=now()+timedelta(minutes=3)
