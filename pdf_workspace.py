@@ -49,6 +49,11 @@ def install(app,db,require,now):
         text=db.Column(db.Text,nullable=False,default="")
         version=db.Column(db.Integer,nullable=False,default=0)
         updated_at=db.Column(db.DateTime,nullable=False,default=now)
+    class PDFPageNoteStyle(db.Model):
+        pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
+        page=db.Column(db.Integer,primary_key=True)
+        content=db.Column(db.Text,nullable=False)
+
     class PDFTrash(db.Model):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         deleted_at=db.Column(db.DateTime,nullable=False,default=now)
@@ -174,16 +179,32 @@ def install(app,db,require,now):
         if not d or db.session.get(PDFTrash,pid):abort(404)
         return d
 
-    def note_payload(note):
-        return dict(text=note.text if note else "",version=note.version if note else 0)
+    default_note_style=dict(fontSize=24,font="sans-serif",bold=False,italic=False,color="#183049")
+    def valid_note_style(value):
+        if not isinstance(value,dict) or set(value)!=set(default_note_style):return False
+        return (type(value["fontSize"]) is int and 12<=value["fontSize"]<=72
+                and value["font"] in ("sans-serif","serif","monospace")
+                and type(value["bold"]) is bool and type(value["italic"]) is bool
+                and value["color"] in ("#183049","#222222","#b91c1c","#1d4ed8","#17654e","#7c3aed"))
+
+    def note_payload(note,style):
+        formatting=default_note_style.copy()
+        if style:
+            try:
+                candidate=json.loads(style.content)
+                if valid_note_style(candidate):formatting=candidate
+            except (TypeError,ValueError):pass
+        return dict(text=note.text if note else "",version=note.version if note else 0,style=formatting)
 
     @bp.route("/pdfs/<int:pid>/notes/<int:page>",methods=["GET","POST"])
     def page_note(pid,page):
         d=note_document(pid,lock=request.method=="POST")
         if not 1<=page<=d.pages:abort(404)
         note=db.session.get(PDFPageNote,(pid,page))
+        style=db.session.get(PDFPageNoteStyle,(pid,page))
+        current=note_payload(note,style)
         if request.method=="GET":
-            response=jsonify(**note_payload(note))
+            response=jsonify(**current)
             response.headers["Cache-Control"]="private, no-store"
             return response
         data=request.get_json(silent=True)
@@ -191,8 +212,9 @@ def install(app,db,require,now):
         value=data.get("text")
         version=data.get("version")
         if not isinstance(value,str) or len(value)>20000 or "\x00" in value or type(version) is not int or version<0:abort(400)
-        current=note_payload(note)
-        if current["text"]==value:return jsonify(ok=True,**current)
+        formatting=data.get("style",current["style"])
+        if not valid_note_style(formatting):abort(400)
+        if current["text"]==value and current["style"]==formatting:return jsonify(ok=True,**current)
         if version!=current["version"]:
             return jsonify(error="A folha foi alterada em outra aba ou dispositivo.",**current),409
         if not note:
@@ -201,13 +223,18 @@ def install(app,db,require,now):
         note.text=value
         note.version+=1
         note.updated_at=now()
+        if formatting!=current["style"]:
+            if not style:
+                style=PDFPageNoteStyle(pdf_id=pid,page=page)
+                db.session.add(style)
+            style.content=json.dumps(formatting,ensure_ascii=False)
         try:
             db.session.commit()
         except Exception:
             db.session.rollback()
             app.logger.exception("Falha ao salvar folha lateral do PDF")
             return jsonify(error="Falha de gravação no banco. O texto digitado foi mantido na tela."),503
-        return jsonify(ok=True,**note_payload(note))
+        return jsonify(ok=True,**note_payload(note,style))
 
     @bp.get("/pdfs/<int:pid>/notes-export")
     def export_notes(pid):
