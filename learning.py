@@ -34,22 +34,49 @@ def _call(payload):
 
 def _groq(prompt,context=None,structured=True):
     if not enabled():raise ValueError("Configure GROQ_API_KEY na VPS.")
+    import logging
+    import time
+    logger=logging.getLogger(__name__)
     messages=[{"role":"system","content":prompt},{"role":"user","content":json.dumps(context,ensure_ascii=False) if context is not None else "Responda apenas OK."}]
-    payload={"model":os.getenv("GROQ_MODEL","openai/gpt-oss-120b"),"messages":messages,"max_completion_tokens":6000 if structured else 128,"reasoning_effort":"low"}
-    if structured:payload["response_format"]={"type":"json_object"}
-    req=urllib.request.Request("https://api.groq.com/openai/v1/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["GROQ_API_KEY"].strip(),"Content-Type":"application/json"},method="POST")
-    try:
-        with urllib.request.urlopen(req,timeout=65) as response:data=json.loads(response.read(2_000_000))
-    except urllib.error.HTTPError as exc:
-        message={401:"Chave Groq inválida (401).",403:"Modelo ou projeto sem permissão (403).",404:"Modelo não encontrado (404). Confira GROQ_MODEL.",429:"Cota gratuita Groq atingida (429). Tente novamente após a renovação do limite.",400:"Parâmetros ou modelo recusados pelo Groq (400)."}.get(exc.code,"Erro HTTP "+str(exc.code)+" do Groq.")
-        raise ValueError(message) from exc
-    except (OSError,ValueError) as exc:raise ValueError("Groq indisponível. Confira a conexão da VPS.") from exc
-    try:
-        choice=data["choices"][0]
-        content=choice["message"]["content"]
-        if choice.get("finish_reason")!="stop" or not isinstance(content,str) or not content.strip():raise ValueError()
-    except (KeyError,IndexError,TypeError,ValueError) as exc:raise ValueError("Groq não retornou uma resposta completa.") from exc
-    return content
+    primary=os.getenv("GROQ_MODEL","openai/gpt-oss-120b").strip() or "openai/gpt-oss-120b"
+    # Same project, same API key: alternatives must be permitted by Groq.
+    # An explicit empty fallback setting disables automatic model switching.
+    fallback=os.getenv("GROQ_FALLBACK_MODELS","openai/gpt-oss-20b,openai/gpt-oss-120b")
+    models=list(dict.fromkeys([primary]+[m.strip() for m in fallback.split(",") if m.strip()]))[:3]
+    denied=[]
+    deadline=time.monotonic()+65
+    for model in models:
+        remaining=deadline-time.monotonic()
+        if remaining<=1:raise ValueError("Tempo limite da IA atingido. Tente novamente.")
+        payload={"model":model,"messages":messages,"max_completion_tokens":6000 if structured else 128}
+        if model.startswith("openai/gpt-oss-"):payload["reasoning_effort"]="low"
+        if structured:payload["response_format"]={"type":"json_object"}
+        req=urllib.request.Request("https://api.groq.com/openai/v1/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["GROQ_API_KEY"].strip(),"Content-Type":"application/json"},method="POST")
+        try:
+            with urllib.request.urlopen(req,timeout=remaining) as response:data=json.loads(response.read(2_000_000))
+        except urllib.error.HTTPError as exc:
+            # Never log raw response bodies, prompts, authorization headers or API keys.
+            try:code=json.loads(exc.read(32768)).get("error",{}).get("code","")
+            except (OSError,ValueError,AttributeError):code=""
+            code=code if isinstance(code,str) and re.fullmatch(r"[A-Za-z0-9_-]{1,100}",code) else ""
+            logger.warning("Groq: HTTP %s modelo=%s codigo=%s",exc.code,model,code or "não informado")
+            if exc.code in (403,404):
+                denied.append((model,exc.code,code))
+                continue
+            message={401:"Chave Groq inválida (401). Confira GROQ_API_KEY na VPS.",429:"Cota Groq atingida (429). Tente novamente após a renovação do limite.",400:"Parâmetros ou modelo recusados pelo Groq (400). Confira GROQ_MODEL."}.get(exc.code,"Erro HTTP "+str(exc.code)+" do Groq.")
+            raise ValueError(message) from exc
+        except (OSError,ValueError) as exc:raise ValueError("Groq indisponível. Confira a conexão da VPS.") from exc
+        try:
+            choice=data["choices"][0]
+            content=choice["message"]["content"]
+            if choice.get("finish_reason")!="stop" or not isinstance(content,str) or not content.strip():raise ValueError()
+        except (KeyError,IndexError,TypeError,ValueError) as exc:raise ValueError("Groq não retornou uma resposta completa.") from exc
+        logger.info("Groq: geração concluída com modelo %s",model)
+        return content
+    if any(status==403 for _,status,_ in denied):
+        level="organização" if any(code=="model_permission_blocked_org" for _,_,code in denied) else "projeto" if any(code=="model_permission_blocked_project" for _,_,code in denied) else "projeto ou organização"
+        raise ValueError("Groq recusou os modelos configurados (403/404): "+", ".join(m for m,_,_ in denied)+". Confira as permissões de "+level+" no painel Groq: Settings > Limits. Nenhuma questão salva foi removida.")
+    raise ValueError("Modelos Groq indisponíveis (404). Confira GROQ_MODEL e GROQ_FALLBACK_MODELS.")
 
 def test_connection():
     if provider()=="groq":return bool(_groq("Responda apenas OK.",structured=False))
