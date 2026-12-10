@@ -112,11 +112,38 @@ def install(bp,app,db,require,reserve_ai,now):
             return redirect(url_for("catalog.question_battery",bid=b.id,generate=1))
         history=QuestionBattery.query.filter_by(user_id=u.id).order_by(QuestionBattery.id.desc()).all()
         return render_template("question_center.html",b=None,stages=stage_options,subjects=[s for s in subjects if s!="Revisão e questões"],boards=BOARDS,formats=FORMATS,levels=LEVELS,history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled())
+    def local_available(b):
+        title=normalized(b.topic)
+        return b.fmt=="CE" and b.board.casefold()=="quadrix" and b.subject=="Legislação" and "diretrizes curriculares nacionais" in title and "ensino fundamental" in title and "7/2010" in title
+
+    @bp.post("/questions/<int:bid>/local")
+    def load_local_questions(bid):
+        u=require();b=own(u,bid,True)
+        if not local_available(b):abort(400)
+        if b.lease_until and b.lease_until>now():
+            flash("Há uma geração em andamento. Tente novamente quando ela terminar.")
+            return redirect(url_for("catalog.question_battery",bid=bid,manual=1))
+        bank=json.loads((Path(__file__).parent/"data"/"dcn_ef_7_2010_ce.json").read_text(encoding="utf-8"))
+        existing=BatteryQuestion.query.filter_by(battery_id=bid).order_by(BatteryQuestion.position).all()
+        seen={normalized(q.statement) for q in existing}
+        pos=max((q.position for q in existing),default=0)
+        added=0
+        for q in bank["questions"]:
+            if pos>=TARGET:break
+            key=normalized(q["statement"])
+            if key in seen:continue
+            pos+=1;added+=1;seen.add(key)
+            db.session.add(BatteryQuestion(battery_id=bid,position=pos,statement=q["statement"],options="[]",answer=q["answer"],explanation=q["explanation"]+" Questão autoral do banco local. "+bank["note"]))
+        b.lease=None;b.lease_until=None
+        db.session.commit()
+        flash(str(added)+" questões do banco local adicionadas. Respostas e questões anteriores preservadas." if added else "Nenhuma questão adicional necessária ou disponível no banco local.")
+        return redirect(url_for("catalog.question_battery",bid=bid,manual=1))
+
     @bp.get("/questions/<int:bid>")
     def question_battery(bid):
         u=require();b=own(u,bid)
         initial=counts(bid)
-        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("manual")!="1" and (request.args.get("generate")=="1" or initial["generated"]==0),ai_enabled=learning.enabled(),batch_size=BATCH)
+        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,autostart=learning.enabled() and request.args.get("manual")!="1" and (request.args.get("generate")=="1" or initial["generated"]==0),ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b))
     @bp.post("/questions/<int:bid>/generate")
     def generate_questions(bid):
         u=require();b=own(u,bid,True)
