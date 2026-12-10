@@ -43,6 +43,12 @@ def install(app,db,require,now):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         page=db.Column(db.Integer,primary_key=True)
         content=db.Column(db.Text,nullable=False,default="[]")
+    class PDFPageNote(db.Model):
+        pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
+        page=db.Column(db.Integer,primary_key=True)
+        text=db.Column(db.Text,nullable=False,default="")
+        version=db.Column(db.Integer,nullable=False,default=0)
+        updated_at=db.Column(db.DateTime,nullable=False,default=now)
     class PDFTrash(db.Model):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         deleted_at=db.Column(db.DateTime,nullable=False,default=now)
@@ -160,6 +166,60 @@ def install(app,db,require,now):
         except Exception:
             db.session.rollback();app.logger.exception("Falha ao salvar anotações PDF");return jsonify(error="Falha de gravação no banco"),503
         return jsonify(ok=True)
+    def note_document(pid,lock=False):
+        u=require()
+        query=db.select(StudyPDF.id,StudyPDF.pages,StudyPDF.title).where(StudyPDF.id==pid,StudyPDF.user_id==u.id)
+        if lock:query=query.with_for_update()
+        d=db.session.execute(query).first()
+        if not d or db.session.get(PDFTrash,pid):abort(404)
+        return d
+
+    def note_payload(note):
+        return dict(text=note.text if note else "",version=note.version if note else 0)
+
+    @bp.route("/pdfs/<int:pid>/notes/<int:page>",methods=["GET","POST"])
+    def page_note(pid,page):
+        d=note_document(pid,lock=request.method=="POST")
+        if not 1<=page<=d.pages:abort(404)
+        note=db.session.get(PDFPageNote,(pid,page))
+        if request.method=="GET":
+            response=jsonify(**note_payload(note))
+            response.headers["Cache-Control"]="private, no-store"
+            return response
+        data=request.get_json(silent=True)
+        if not isinstance(data,dict):abort(400)
+        value=data.get("text")
+        version=data.get("version")
+        if not isinstance(value,str) or len(value)>20000 or "\x00" in value or type(version) is not int or version<0:abort(400)
+        current=note_payload(note)
+        if current["text"]==value:return jsonify(ok=True,**current)
+        if version!=current["version"]:
+            return jsonify(error="A folha foi alterada em outra aba ou dispositivo.",**current),409
+        if not note:
+            note=PDFPageNote(pdf_id=pid,page=page,version=0,text="")
+            db.session.add(note)
+        note.text=value
+        note.version+=1
+        note.updated_at=now()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Falha ao salvar folha lateral do PDF")
+            return jsonify(error="Falha de gravação no banco. O texto digitado foi mantido na tela."),503
+        return jsonify(ok=True,**note_payload(note))
+
+    @bp.get("/pdfs/<int:pid>/notes-export")
+    def export_notes(pid):
+        d=note_document(pid)
+        rows=PDFPageNote.query.filter_by(pdf_id=pid).order_by(PDFPageNote.page).all()
+        content=[d.title,"Anotações por página",""]
+        for note in rows:
+            if note.text.strip():content.extend(["Página "+str(note.page),note.text,""])
+        response=send_file(BytesIO(("\n".join(content)+"\n").encode("utf-8-sig")),mimetype="text/plain",as_attachment=True,download_name="anotacoes-do-pdf.txt",max_age=0)
+        response.headers["Cache-Control"]="private, no-store"
+        return response
+
     @bp.get("/pdfs/<int:pid>/export")
     def export(pid):
         d=owned(pid);writer=PdfWriter(clone_from=BytesIO(d.data))
