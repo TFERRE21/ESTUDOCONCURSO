@@ -18,13 +18,13 @@ class QuestionCenterTest(unittest.TestCase):
             response=self.client.post("/questions",data={"stage":1,"board":"Quadrix","fmt":"CE","level":"Misto","consent":"1"})
             self.assertEqual(response.status_code,302)
             path=response.headers["Location"].split("?")[0]
-            page=self.client.get(path)
+            page=self.client.get(path+"?generate=1")
             self.assertEqual(page.status_code,200)
-            self.assertIn("if(true&&stats.generated<50)generate()",page.get_data(as_text=True))
+            self.assertIn("if(true&&stats.generated<50",page.get_data(as_text=True))
             self.assertEqual(self.client.get(path+"/state").json["generated"],0)
             valid={"statement":"Na ortografia, a palavra micro-ondas tem hífen.","options":[],"answer":"C","explanation":"O prefixo termina na mesma vogal que inicia o segundo elemento, por isso emprega-se hífen."}
             with patch("learning._json",return_value={"questions":[valid,valid,{"answer":"X"}]}):
-                data=self.client.post(path+"/generate",json={}).json
+                data=self.client.post(path+"/generate",json={"consent":"1"}).json
             self.assertTrue(data["ok"])
             self.assertEqual(data["generated"],1)
             state=self.client.get(path+"/state").json
@@ -63,3 +63,20 @@ class QuestionCenterTest(unittest.TestCase):
         with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":"test-not-real","GROQ_MODEL":"openai/gpt-oss-120b","GROQ_FALLBACK_MODELS":"openai/gpt-oss-20b"}), patch("learning.urllib.request.urlopen",side_effect=HTTPError("https://api.groq.com/",401,"Unauthorized",{},BytesIO(b'{}'))) as call:
             with self.assertRaisesRegex(ValueError,"401"):learning._json("Teste",{})
             self.assertEqual(call.call_count,1)
+
+    def test_research_and_import_without_ai(self):
+        import json
+        with patch.dict(os.environ,{"AI_PROVIDER":"groq","GROQ_API_KEY":""}):
+            response=self.client.post("/questions",data={"stage":1,"board":"Quadrix","fmt":"CE","level":"Misto","mode":"research"})
+            self.assertEqual(response.status_code,302)
+            path=response.headers["Location"].split("?")[0]
+            self.assertIn("google.com/search",self.client.get(path).get_data(as_text=True))
+            items=[{"statement":"Enunciado autoral utilizado somente neste teste.","answer":"C","explanation":"Comentário de teste.","options":[]}]
+            self.assertEqual(self.client.post(path+"/import",data={"source":"https://example.org/prova","permission":"1","items":json.dumps(items)}).status_code,302)
+            state=self.client.get(path+"/state").json
+            self.assertEqual(state["generated"],1)
+            self.assertNotIn("answer",state["question"])
+            qid=state["question"]["id"]
+            self.assertIn("https://example.org/prova",self.client.post(path+"/answer",json={"id":qid,"choice":"C"}).json["question"]["explanation"])
+            self.client.post(path+"/import",data={"source":"https://example.org/prova","permission":"1","items":json.dumps(items)})
+            self.assertEqual(self.client.get(path+"/state").json["generated"],1)
