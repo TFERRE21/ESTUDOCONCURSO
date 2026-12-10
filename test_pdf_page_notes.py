@@ -37,7 +37,9 @@ class PDFPageNotesTest(unittest.TestCase):
         page=self.client.get(self.path)
         self.assertEqual(page.status_code,200)
         self.assertIn("pdf_page_notes.js",page.get_data(as_text=True))
-        self.assertEqual(self.client.get(self.path+"/notes/1").json,{"text":"","version":0})
+        initial=self.client.get(self.path+"/notes/1").json
+        self.assertEqual((initial["text"],initial["version"]),("",0))
+        self.assertEqual(initial["style"]["fontSize"],24)
         r=self.post_note(1,"Resumo da primeira página.\nMacete: atenção!",0)
         self.assertEqual(r.status_code,200)
         self.assertEqual(r.json["version"],1)
@@ -53,6 +55,24 @@ class PDFPageNotesTest(unittest.TestCase):
         self.assertEqual(self.post_note(3,"Página inexistente",0).status_code,404)
         self.assertEqual(self.post_note(1,"",1).json["version"],2)
         self.assertEqual(self.client.get(self.path+"/notes/2").json["text"],"Outra página")
+
+    def test_typography_preserves_existing_text_and_versions(self):
+        self.assertEqual(self.post_note(1,"Texto existente",0).status_code,200)
+        url=self.path+"/notes/1"
+        initial=self.client.get(url).json
+        style=dict(initial["style"],fontSize=38,font="serif",bold=True,italic=True,color="#b91c1c")
+        saved=self.client.post(url,json={"text":initial["text"],"version":1,"style":style})
+        self.assertEqual(saved.status_code,200)
+        self.assertEqual(saved.json["version"],2)
+        self.assertEqual(saved.json["text"],"Texto existente")
+        self.assertEqual(self.client.get(url).json["style"],style)
+        self.assertEqual(self.client.get(self.path+"/notes/2").json["style"]["fontSize"],24)
+        self.assertEqual(self.post_note(1,"Texto novo",1).status_code,409)
+        self.assertEqual(self.post_note(1,"Texto novo",2).status_code,200)
+        self.assertEqual(self.client.get(url).json["style"],style)
+        bad=self.client.post(url,json={"text":"Texto novo","version":3,"style":dict(style,fontSize=1000)})
+        self.assertEqual(bad.status_code,400)
+        self.assertEqual(self.client.get(url).json["version"],3)
 
     def test_access_and_restore(self):
         self.assertEqual(self.post_note(1,"Preservar",0).status_code,200)
