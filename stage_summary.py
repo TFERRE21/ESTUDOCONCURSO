@@ -2,21 +2,29 @@
 import hashlib
 import json
 from types import SimpleNamespace
+from calendar import monthrange
+
+def monthly_review(day):
+    if not day:return None
+    year=day.year+(day.month==12)
+    month=day.month%12+1
+    return day.replace(year=year,month=month,day=min(day.day,monthrange(year,month)[1]))
 
 def summarize_stages(stage_members,entries,overrides,reviewed):
     summaries={}
     for n,ids in stage_members.items():
         original=[entries[i] for i in ids if i in entries]
+        dates=[e.studied_on for e in original if e.studied_on]
+        latest=max(dates,default=None)
+        latest_rows=[e for e in original if e.studied_on==latest and latest is not None]
+        due=monthly_review(latest)
+        legacy_review_done=bool(due and latest_rows and all((e.activity_id,due) in reviewed for e in latest_rows))
         override=overrides.get(n)
         if override:
             s=SimpleNamespace(**{k:getattr(override,k) for k in ("status","studied_on","questions","correct","scored","minutes","notes","review_on","updated")})
             s.version="stage:"+override.updated.isoformat()
-            s.review_done=(ids[0],s.review_on) in reviewed
+            s.review_done=(ids[0],s.review_on) in reviewed or (s.review_on==due and legacy_review_done)
         else:
-            dates=[e.studied_on for e in original if e.studied_on]
-            latest=max(dates,default=None)
-            latest_rows=[e for e in original if e.studied_on==latest and latest is not None]
-            due=max((e.review_on for e in latest_rows if e.review_on),default=None)
             completed=sum(e.status=="Concluído" for e in original)
             touched=any(e.status!="Pendente" or e.studied_on or e.questions is not None or e.minutes is not None or e.notes for e in original)
             questions=sum(e.questions or 0 for e in original) if any(e.questions is not None for e in original) else None
@@ -30,7 +38,7 @@ def summarize_stages(stage_members,entries,overrides,reviewed):
                 review_on=due,updated=max((e.updated for e in original if e.updated),default=None))
             revision=[(e.activity_id,e.updated.isoformat() if e.updated else "",e.status,str(e.studied_on),e.questions,e.correct,e.minutes,e.notes) for e in original]
             s.version="legacy:"+hashlib.sha256(json.dumps(revision,ensure_ascii=False).encode()).hexdigest()
-            s.review_done=(ids[0],due) in reviewed or bool(due and latest_rows and all((e.activity_id,due) in reviewed for e in latest_rows))
+            s.review_done=(ids[0],due) in reviewed or legacy_review_done
         s.activity_id=ids[0]
         s.stage=n
         s.has_override=bool(override)
