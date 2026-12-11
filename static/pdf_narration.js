@@ -7,16 +7,19 @@ export function voiceRank(v){
   return (lang==='pt-br'?300:lang.startsWith('pt')?30:0)+(natural?120:0)+(google?70:0)+(v.localService===false?15:0)+(female?10:0)+(v.default?1:0);
 }
 const ord=['','primeiro','segundo','terceiro','quarto','quinto','sexto','sétimo','oitavo','nono'];
-export function prepareNarration(text,clarity=true){
+export function prepareNarration(text,clarity=true,pageNumber=null){
   if(!clarity)return text.trim();
-  return text
+  const roman=s=>{const values={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let total=0;for(let i=0;i<s.length;i++)total+=(values[s[i]]<(values[s[i+1]]||0)?-1:1)*values[s[i]];return total};
+  let raw=text.replace(/\r\n?/g,'\n');
+  if(pageNumber!==null){const lines=raw.trimEnd().split('\n');if(lines.at(-1).trim()===String(pageNumber))lines.pop();raw=lines.join('\n')}
+  return raw
     .replace(/\u00ad/g,'').replace(/\r\n?/g,'\n')
-    .replace(/^[ \t]*\d{1,3}[ \t]*$/gm,'')
     .replace(/^[ \t]*(?:SEEDF|SEDF)\s*\/[^\n]*$/gim,'')
     .replace(/\bArts?\.\s*(\d+)(?:[º°o])?/gi,(m,n)=>'Artigo '+(Number(n)<10&&Number(n)>0?ord[Number(n)]:n))
     .replace(/§\s*(\d+)(?:[º°o])?/g,(m,n)=>'Parágrafo '+(Number(n)<10&&Number(n)>0?ord[Number(n)]:n))
     .replace(/\b(?:n[º°]|n\.)\s*/gi,'número ')
-    .replace(/(^|[;\n]\s*|\.\s+)([IVXLCDM]{1,7})\s*[-–—.:)]\s*/gm,'$1Inciso $2, ')
+    .replace(/(^|[;\n]\s*|\.\s+)([IVXLCDM]{1,7})(?:\s*[-–—.:)]\s*|\s+(?=[a-zà-ú]))/gm,(m,p,n)=>p+'Inciso '+roman(n)+', ')
+    .replace(/\b([Ii]ncisos?)\s+([IVXLCDM]{1,7})\b/g,(m,p,n)=>p+' '+roman(n))
     .replace(/\bLDB\b/g,'L D B').replace(/\bPPP\b/g,'P P P').replace(/\bCF\/88\b/g,'Constituição Federal de 1988')
     .replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n')
     .split('\n').filter(Boolean).join('\n').trim();
@@ -24,7 +27,8 @@ export function prepareNarration(text,clarity=true){
 export function splitNarration(text,limit=240){
   const chunks=[];
   // Preserve paragraph boundaries and split at punctuation whenever possible.
-  for(const paragraph of text.split(/\n+/)){
+  const paragraphs=text.split(/\n+/).reduce((out,line)=>{line=line.trim();if(!line)return out;const prev=out.at(-1);if(prev&&!/[.!?;:]$/.test(prev)&&prev.length>55&&!/^(Artigo|Parágrafo|Inciso|Exemplo|Atenção|Entenda|Macete)\b/i.test(line)){out[out.length-1]=prev+' '+line}else out.push(line);return out},[]);
+  for(const paragraph of paragraphs){
     let rest=paragraph.replace(/\s+/g,' ').trim();
     while(rest){
       if(rest.length<=limit){chunks.push({text:rest,pause:240});break}
