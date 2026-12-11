@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 from study_sheet import build_study_sequence
 from sqlalchemy.orm import defer
+import pdf_video_search
 
 def install(app,db,require,now):
     bp=Blueprint("pdf_workspace",__name__)
@@ -122,7 +123,7 @@ def install(app,db,require,now):
     @bp.get("/pdfs/<int:pid>")
     def editor(pid):
         d=owned(pid);link=db.session.get(PDFStudyLink,pid)
-        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,stage=link_stage(link),stage_names=stage_names)
+        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,stage=link_stage(link),stage_names=stage_names,video_search_enabled=pdf_video_search.configured())
     @bp.post("/pdfs/<int:pid>/assign")
     def assign(pid):
         owned(pid)
@@ -178,6 +179,21 @@ def install(app,db,require,now):
         d=db.session.execute(query).first()
         if not d or db.session.get(PDFTrash,pid):abort(404)
         return d
+
+    @bp.post("/pdfs/<int:pid>/video-search")
+    def video_search(pid):
+        note_document(pid)
+        data=request.get_json(silent=True)
+        if not isinstance(data,dict) or data.get("consent") is not True:abort(400)
+        query=data.get("query")
+        if not isinstance(query,str) or not 3<=len(query.strip())<=300 or any(ord(ch)<32 for ch in query):abort(400)
+        try:
+            results=pdf_video_search.search(query.strip())
+        except ValueError as exc:
+            return jsonify(error=str(exc)),503
+        response=jsonify(videos=results)
+        response.headers["Cache-Control"]="private, no-store"
+        return response
 
     default_note_style=dict(fontSize=24,font="sans-serif",bold=False,italic=False,color="#183049")
     def valid_note_style(value):
