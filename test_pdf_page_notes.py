@@ -74,6 +74,23 @@ class PDFPageNotesTest(unittest.TestCase):
         self.assertEqual(bad.status_code,400)
         self.assertEqual(self.client.get(url).json["version"],3)
 
+    def test_video_panel_and_authorized_search(self):
+        from unittest.mock import patch
+        html=self.client.get(self.path).get_data(as_text=True)
+        self.assertIn('id="pdf-video-panel"',html)
+        self.assertIn('pdf_video_panel.js',html)
+        endpoint=self.path+"/video-search"
+        self.assertEqual(self.client.post(endpoint,json={"query":"Direito Constitucional"}).status_code,400)
+        results=[{"id":"C3AE9hbSYUU","title":"Aula de teste","channel":"Canal teste"}]
+        with patch("pdf_video_search.search",return_value=results) as search:
+            response=self.client.post(endpoint,json={"query":"Direito Constitucional","consent":True})
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.json["videos"],results)
+            search.assert_called_once_with("Direito Constitucional")
+            self.assertEqual(self.client.post(endpoint,json={"query":"x"*301,"consent":True}).status_code,400)
+            self.client.post("/logout")
+            self.assertEqual(self.client.post(endpoint,json={"query":"Direito Constitucional","consent":True}).status_code,401)
+
     def test_access_and_restore(self):
         self.assertEqual(self.post_note(1,"Preservar",0).status_code,200)
         self.assertEqual(self.client.post(self.path+"/delete").status_code,302)
