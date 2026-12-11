@@ -9,7 +9,7 @@ from pypdf import PdfReader
 def normalize(value):
     return " ".join(re.findall(r"[a-z0-9]+",unicodedata.normalize("NFKD",value.casefold()).encode("ascii","ignore").decode()))
 
-def install(bp,db,require,SheetEntry,plan,now):
+def install(bp,db,require,SheetEntry,plan,now,stage_data=None,sequence=None):
     class NoticeVersion(db.Model):
         id=db.Column(db.Integer,primary_key=True)
         user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False,index=True)
@@ -67,7 +67,10 @@ def install(bp,db,require,SheetEntry,plan,now):
             if not NoticeTopic.query.filter_by(version_id=vid,subject=subject,topic=topic).first():
                 db.session.add(NoticeTopic(version_id=vid,subject=subject,topic=topic));db.session.commit()
             return redirect(url_for("catalog.notice_version",vid=vid))
-        entries={e.activity_id:e for e in SheetEntry.query.filter_by(user_id=u.id).all()}
+        if stage_data:
+            summaries,_=stage_data(u.id)
+            entries={aid:summaries[n] for aid,n in sequence.items()}
+        else:entries={e.activity_id:e for e in SheetEntry.query.filter_by(user_id=u.id).all()}
         rows=[]
         for t in NoticeTopic.query.filter_by(version_id=vid).order_by(NoticeTopic.id).all():
             words=set(normalize(t.topic).split())-{"de","da","do","das","dos","e","a","o","em","no","na"}
@@ -82,7 +85,7 @@ def install(bp,db,require,SheetEntry,plan,now):
             linked=[(by_id[i],entries.get(i)) for i in confirmed if i in by_id]
             if not linked:status="Sem vínculo confirmado"
             elif any(not e or e.status!="Concluído" for a,e in linked):status="Estudo pendente ou parcial"
-            elif any(e.questions and e.correct is not None and e.correct/e.questions<.95 for a,e in linked):status="Reforçar"
+            elif any(getattr(e,"scored",e.questions) and e.correct is not None and e.correct/getattr(e,"scored",e.questions)<.95 for a,e in linked):status="Reforçar"
             else:status="Estudado — validar com questões"
             rows.append(dict(t=t,candidates=[a for score,a in candidates[:20]],linked=linked,status=status,confirmed=confirmed))
         active=db.session.get(ActiveNotice,u.id)
