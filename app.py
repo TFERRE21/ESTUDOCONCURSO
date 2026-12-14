@@ -2,7 +2,7 @@ import os
 import hashlib
 import hmac
 from datetime import datetime, timezone, timedelta
-from flask import Flask, request, session, redirect, url_for, render_template, abort, flash
+from flask import Flask, request, session, redirect, url_for, render_template, abort, flash, g
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -14,6 +14,12 @@ from storage import database_path
 import learning
 
 app=Flask(__name__)
+PERSONAL_CHATGPT=learning.provider()=="chatgpt_plan"
+if PERSONAL_CHATGPT and (os.getenv("ESTUDOCONCURSO_PERSONAL_LOCAL")!="1" or not os.getenv("ESTUDOCONCURSO_OWNER_EMAIL")):
+    raise RuntimeError("Modo ChatGPT pessoal: execute somente pelo run_chatgpt_local.py serve.")
+@app.before_request
+def restrict_personal_runtime():
+    if PERSONAL_CHATGPT and (request.remote_addr!="127.0.0.1" or request.host!="127.0.0.1:5000" or any(request.headers.get(h) for h in ("X-Forwarded-For","X-Forwarded-Host","X-Forwarded-Proto","Forwarded"))):abort(403)
 # Deployment behind the VPS reverse proxy (one trusted hop).
 app.wsgi_app=ProxyFix(app.wsgi_app,x_proto=1)
 def configured_database():
@@ -107,6 +113,9 @@ def user():
         session.clear()
         flash("Sua sessão anterior não é mais válida. Entre com a conta original. Se ela não existir, confira o banco de dados antes de criar outra.")
         return None
+    if PERSONAL_CHATGPT and u.email.casefold()!=os.environ["ESTUDOCONCURSO_OWNER_EMAIL"].casefold():
+        session.clear()
+        return None
     return u
 @app.errorhandler(401)
 def login_required(error):
@@ -124,6 +133,7 @@ def signed_in(u):
 def require():
     u=user()
     if not u: abort(401)
+    if PERSONAL_CHATGPT:g.siwc_owner=True
     return u
 def progress(u,t):
     p=db.session.get(Progress,(u.id,t.id))
@@ -150,6 +160,7 @@ def auth():
     if request.method=="GET" and user():return redirect("/")
     if request.method=="POST":
         email=request.form.get("email","").strip().lower()
+        if PERSONAL_CHATGPT and email!=os.environ["ESTUDOCONCURSO_OWNER_EMAIL"].casefold():abort(403)
         pw=request.form.get("password","")
         u=User.query.filter_by(email=email).first()
         if request.form.get("mode")=="register":
@@ -304,4 +315,5 @@ with app.app_context():
         raise
 
 if __name__ == "__main__":
+    if PERSONAL_CHATGPT:raise SystemExit("Use run_chatgpt_local.py serve para garantir o cofre e a execução pessoal.")
     app.run(host="0.0.0.0", port=5000)
