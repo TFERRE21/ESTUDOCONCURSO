@@ -1,0 +1,5 @@
+-r requirements.txt
+PyJWT[crypto]>=2.10,<3
+keyring>=25,<27
+cryptography>=44,<49
+filelock>=3.16,<4
