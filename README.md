@@ -85,3 +85,49 @@ Validação após redeploy: entre com a conta existente (não cadastre novamente
 DATA_DIR, REQUIRE_PERSISTENT_STORAGE e ALLOW_NEW_DATABASE deixaram de controlar a escolha do banco SQLite. O aplicativo prioriza DB_HOST (PostgreSQL) ou DATABASE_URL; sem ambos, utiliza o caminho original /app/instance/estudo.sqlite3. Um DATA_DIR inexistente não impede mais a inicialização. A mudança não migra bancos nem apaga arquivos. Um banco padrão ausente poderá ser criado automaticamente; se os registros anteriores desaparecerem, interrompa novos cadastros e procure o banco original ou backups.
 
 Para persistência real, configure DATABASE_URL com o banco existente em armazenamento durável (SQLite com caminho absoluto efetivamente montado, ou PostgreSQL após migração validada). Preserve SECRET_KEY. O diretório padrão da aplicação pode ser substituído pelo painel, portanto não garante durabilidade. O endpoint /health informa o modo efetivamente escolhido, sem expor credenciais.
+
+
+## EstudoConcurso pessoal — usar sua franquia ChatGPT
+
+Integração experimental Sign in with ChatGPT, exclusiva da instalação local do
+proprietário. O site compartilhado da VPS continua com a configuração existente.
+Não configure AI_PROVIDER=chatgpt_plan no deploy público. A integração de sites
+remotos depende da elegibilidade e autorização da OpenAI.
+
+Documentação oficial:
+- https://developers.openai.com/siwc/token-sharing-open-source
+- https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference
+- https://openai.com/policies/sign-in-with-chatgpt-terms/
+
+### Windows
+
+1. Instale Python 3.12 ou 3.13. Baixe o código do repositório em uma pasta pessoal.
+2. Execute EstudoConcurso-ChatGPT.bat. Escolha 1 (Conectar conta ChatGPT).
+3. Autorize no navegador oficial e selecione um modelo oferecido à conta.
+   Configure os limites da aplicação em https://chatgpt.com/settings/usage antes
+   de gerar conteúdo. Para não consumir créditos extras, desabilite seu uso
+   nas configurações do ChatGPT. O aplicativo não compra créditos, não usa
+   chave de API e não troca para provedor pago ao atingir limites.
+4. Escolha 2 (Abrir plataforma pessoal), informe seu e-mail de proprietário
+   e acesse http://127.0.0.1:5000. Cadastre a conta local, se ainda não existir.
+5. Use o Professor IA e os recursos de geração de aula e exercícios já disponíveis
+   no catálogo. A Central de Questões continua desativada.
+
+Alternativamente, instale requirements-chatgpt-local.txt em ambiente virtual e
+execute python run_chatgpt_local.py connect e python run_chatgpt_local.py serve.
+Para encerrar a conexão, pare a plataforma e execute
+python run_chatgpt_local.py disconnect. Para reautorizar uma conta registrada,
+consulte accounts e use connect --account ID.
+
+O armazenamento de autorização fica criptografado na pasta pessoal
+~/.estudoconcurso-personal, com a chave guardada pelo cofre do sistema operacional.
+A edição local só aceita loopback e o proprietário configurado. O banco local
+local-study.sqlite3 é separado do PostgreSQL da VPS. Não existe sincronização
+automática ou migração neste ajuste. Não copie credenciais para o GitHub,
+não publique a porta local e não compartilhe a assinatura com outros usuários.
+Se o cofre seguro não estiver disponível, a conexão é recusada.
+
+O login real, o catálogo de modelos e a geração dependem da autorização da
+OpenAI e precisam ser testados na conta do proprietário. O fluxo não permite
+transcrição por áudio. O gerador automático completo de apostilas por edital
+não faz parte deste ajuste: o novo provedor atende às funções de IA já existentes.
