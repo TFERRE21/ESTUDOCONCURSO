@@ -3,3 +3,8 @@ __pycache__/
 instance/
 *.sqlite3
 .pytest_cache/
+
+.venv-chatgpt/
+*.enc
+local-session.key
+.estudoconcurso-personal/
