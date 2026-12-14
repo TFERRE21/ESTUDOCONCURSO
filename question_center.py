@@ -57,7 +57,7 @@ def install(bp,app,db,require,reserve_ai,now):
     plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
     by_id={a["id"]:a for a in plan}
     subjects,ordered,sequence,stage_names,stage_members,ranges=build_study_sequence(plan)
-    stage_options=[dict(number=n,label=stage_names[n],subject=by_id[ids[0]]["subject"]) for n,ids in stage_members.items() if by_id[ids[0]]["subject"]!="Revisão e questões"]
+    stage_options=[dict(number=n,label=stage_names[n],subject=by_id[ids[0]]["subject"]) for n,ids in stage_members.items()]
     allowed={x["number"]:x for x in stage_options}
     class QuestionBattery(db.Model):
         id=db.Column(db.Integer,primary_key=True)
@@ -104,8 +104,8 @@ def install(bp,app,db,require,reserve_ai,now):
         question_id=db.Column(db.Integer,db.ForeignKey("battery_question.id"),primary_key=True)
         code=db.Column(db.String(16),nullable=False)
         source=db.Column(db.Text,nullable=False)
-    # Retain the models and saved answers for historical dashboard metrics,
-    # but disable the question centre and all its API calls in production.
+    # Keep the existing history and allow the configurable generator by default.
+    # An explicit application config can still disable the module.
     @bp.before_request
     def disabled_question_center():
         if app.config.get("QUESTION_CENTER_ENABLED",True):return None
@@ -176,7 +176,7 @@ def install(bp,app,db,require,reserve_ai,now):
             db.session.commit()
             return redirect(url_for("catalog.question_battery",bid=b.id,**({"generate":1} if mode=="ai" else {"manual":1})))
         history=QuestionBattery.query.filter_by(user_id=u.id).order_by(QuestionBattery.id.desc()).all()
-        return render_template("question_center.html",b=None,stages=stage_options,subjects=[s for s in subjects if s!="Revisão e questões"],boards=BOARDS,formats=FORMATS,levels=LEVELS,educations=EDUCATIONS,provider=learning.provider(),history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled(),real_enabled=real_access(u),real_setup_error=real_status(u),real_ids={x.battery_id for x in RealBattery.query.join(QuestionBattery,QuestionBattery.id==RealBattery.battery_id).filter(QuestionBattery.user_id==u.id).all()})
+        return render_template("question_center.html",b=None,stages=stage_options,subjects=subjects,boards=BOARDS,formats=FORMATS,levels=LEVELS,educations=EDUCATIONS,provider=learning.provider(),history=[(b,counts(b.id),sequence.get(b.anchor_id)) for b in history],selected_stage=request.args.get("stage",type=int),ai_enabled=learning.enabled(),real_enabled=real_access(u),real_setup_error=real_status(u),real_ids={x.battery_id for x in RealBattery.query.join(QuestionBattery,QuestionBattery.id==RealBattery.battery_id).filter(QuestionBattery.user_id==u.id).all()})
     def search_links(b):
         base=b.board+" "+b.subject+" "+b.topic
         queries=[("Questões sobre o assunto",base+" questões gabarito"),("Provas anteriores SEEDF",base+" SEEDF prova gabarito definitivo"),("Provas e gabaritos em PDF",base+" prova gabarito filetype:pdf")]
@@ -363,7 +363,7 @@ def install(bp,app,db,require,reserve_ai,now):
     def question_battery(bid):
         u=require();b=own(u,bid)
         initial=counts(bid)
-        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,settings=db.session.get(BatterySettings,bid),provider=learning.provider(),autostart=learning.enabled() and request.args.get("generate")=="1" and request.args.get("manual")!="1",ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b),search_links=search_links(b),real=db.session.get(RealBattery,bid),real_enabled=real_access(u),real_setup_error=real_status(u))
+        return render_template("question_center.html",b=b,stage=sequence.get(b.anchor_id),formats=FORMATS,initial=initial,settings=db.session.get(BatterySettings,bid),provider=learning.provider(),autostart=learning.enabled() and request.args.get("generate")=="1" and request.args.get("manual")!="1",ai_enabled=learning.enabled(),batch_size=BATCH,local_available=local_available(b) and db.session.get(BatterySettings,bid) is None,search_links=search_links(b),real=db.session.get(RealBattery,bid),real_enabled=real_access(u),real_setup_error=real_status(u))
     @bp.post("/questions/<int:bid>/generate")
     def generate_questions(bid):
         u=require();b=own(u,bid,True)
