@@ -59,7 +59,7 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False,index=True)
         created=db.Column(db.DateTime,default=now,index=True)
     def reserve_ai(u):
-        if not learning.enabled():raise ValueError("Configure GROQ_API_KEY (ou a chave do provedor selecionado) na VPS para ativar o professor IA.")
+        if not learning.enabled():raise ValueError("Conecte seu ChatGPT pelo modo pessoal (run_chatgpt_local.py connect) e selecione um modelo." if learning.provider()=="chatgpt_plan" else "Configure GROQ_API_KEY (ou a chave do provedor selecionado) na VPS para ativar o professor IA.")
         since=now().replace(hour=0,minute=0,second=0,microsecond=0)
         daily=AIUsage.query.filter(AIUsage.created>=since)
         if daily.filter(AIUsage.user_id==u.id).count()>=int(os.getenv("AI_DAILY_USER_LIMIT","15")) or daily.count()>=int(os.getenv("AI_DAILY_GLOBAL_LIMIT","50")):raise ValueError("Limite diário de solicitações de IA atingido.")
