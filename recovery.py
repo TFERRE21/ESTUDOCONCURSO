@@ -4,6 +4,7 @@ from sqlalchemy import func
 from pathlib import Path
 import json
 from datetime import timedelta, timezone
+from study_sheet import build_study_sequence
 from zoneinfo import ZoneInfo
 
 def priority(official=None,incidence=None,difficulty=None,pending=None,review=None):
@@ -14,7 +15,10 @@ def priority(official=None,incidence=None,difficulty=None,pending=None,review=No
 def install(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,now):
     bp=Blueprint("recovery",__name__)
     plan=json.loads((Path(__file__).parent/"data"/"sedf_plan.json").read_text(encoding="utf-8"))
-    subjects=list(dict.fromkeys(a["subject"] for a in plan if a["subject"]!="Revisão e questões"))
+    subjects,ordered,sequence,stage_names,stage_members,ranges=build_study_sequence(plan)
+    activity_map={a["id"]:a for a in plan}
+    stages=[dict(number=n,id=ids[0],subject=activity_map[ids[0]]["subject"],title=stage_names[n]) for n,ids in stage_members.items()]
+    stage_by_number={s["number"]:s for s in stages}
     preferred=["Língua Portuguesa","Temas Educacionais e Pedagogicos","Legislação","Noções de Administração","Noções de Direito Administrativo","Lei Complementar nº 840/2011","Noções de Informática"]
     subjects.sort(key=lambda s:preferred.index(s) if s in preferred else len(preferred))
     class Difficulty(db.Model):
@@ -48,17 +52,26 @@ def install(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,now):
     @bp.route("/recovery",methods=["GET","POST"])
     def index():
         u=require()
+        topics=owned_topics(u)
+        available_subjects=list(dict.fromkeys(subjects+[t.subject for t in topics]))
         if request.method=="POST":
             title=request.form.get("title","").strip()
             subject=request.form.get("subject","")
-            if not title or len(title)>200 or subject not in subjects:abort(400)
+            if not title or len(title)>200 or subject not in available_subjects:abort(400)
             link=request.form.get("link","").strip()
             if link:
                 parsed=urlsplit(link)
                 if parsed.scheme not in ("http","https") or not parsed.hostname or parsed.username or parsed.password or len(link)>1000:abort(400)
             tid=request.form.get("topic_id",type=int)
             aid=request.form.get("activity_id",type=int)
-            activity=next((a for a in plan if a["id"]==aid and a["subject"]==subject),None) if aid else None
+            raw_stage=request.form.get("stage","").strip()
+            if raw_stage:
+                if not raw_stage.isdigit() or int(raw_stage) not in stage_by_number:abort(400)
+                chosen_stage=stage_by_number[int(raw_stage)]
+                if chosen_stage["subject"]!=subject or (aid and sequence.get(aid)!=chosen_stage["number"]):abort(400)
+                aid=chosen_stage["id"]
+            activity=activity_map.get(aid) if aid else None
+            if activity and activity["subject"]!=subject:abort(400)
             if aid and not activity:abort(400)
             if tid:
                 allowed_topic(tid);t=db.get_or_404(Topic,tid)
@@ -70,11 +83,16 @@ def install(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,now):
             db.session.commit();flash("Dificuldade salva no seu histórico.")
             return redirect(url_for("recovery.index",subject=subject))
         selected=request.args.get("subject","")
-        if selected and selected not in subjects:abort(400)
-        topics=owned_topics(u)
+        selected_stage=request.args.get("stage",type=int)
+        requested_activity=request.args.get("activity",type=int)
+        if selected_stage is None and requested_activity in sequence:selected_stage=sequence[requested_activity]
+        preselected=stage_by_number.get(selected_stage)
+        if preselected and (not selected or selected==preselected["subject"]):selected=preselected["subject"]
+        else:preselected=None
+        if selected and selected not in available_subjects:abort(400)
         rows=db.session.query(Difficulty,RecoveryDetail).outerjoin(RecoveryDetail,RecoveryDetail.difficulty_id==Difficulty.id).filter(Difficulty.user_id==u.id).order_by(Difficulty.id.desc()).all()
         attempts=db.session.query(Attempt,Question,Topic).join(Question,Attempt.question_id==Question.id).join(Topic,Question.topic_id==Topic.id).filter(Attempt.user_id==u.id).order_by(Attempt.created.desc(),Attempt.id.desc()).all()
-        metrics={s:dict(total=0,correct=0,errors=0,open=0) for s in subjects}
+        metrics={s:dict(total=0,correct=0,errors=0,open=0) for s in available_subjects}
         for a,q,t in attempts:
             g=metrics.setdefault(t.subject,dict(total=0,correct=0,errors=0,open=0));g["total"]+=1;g["correct"]+=int(a.correct);g["errors"]+=int(not a.correct)
         topicmap={t.id:t for t in topics}
@@ -102,9 +120,8 @@ def install(app,db,require,Topic,Question,Attempt,Progress,allowed_topic,now):
         recent=attempts[0][2] if attempts else None
         totals=dict(total=sum(g["total"] for g in metrics.values()),correct=sum(g["correct"] for g in metrics.values()),open=sum(g["open"] for g in metrics.values()))
         progress_rows={p.topic_id:p for p in Progress.query.filter_by(user_id=u.id).all()}
-        activity_map={a["id"]:a for a in plan}
         page=max(1,request.args.get("page",1,type=int))
-        return render_template("recovery.html",u=u,rows=visible,subjects=subjects,selected=selected,metrics=metrics,topics=topics,plan=[a for a in plan if a["type"] in ("Aula","Exercícios Gran")],activity_map=activity_map,timeline=timeline[(page-1)*40:page*40],page=page,has_next=len(timeline)>page*40,totals=totals,recent=recent,progress_rows=progress_rows,statuses=statuses)
+        return render_template("recovery.html",u=u,rows=visible,subjects=available_subjects,selected=selected,metrics=metrics,topics=topics,stages=stages,preselected=preselected,sequence=sequence,stage_names=stage_names,activity_map=activity_map,timeline=timeline[(page-1)*40:page*40],page=page,has_next=len(timeline)>page*40,totals=totals,recent=recent,progress_rows=progress_rows,statuses=statuses)
     @bp.post("/recovery/<int:did>")
     def update(did):
         u=require();d=db.get_or_404(Difficulty,did)
