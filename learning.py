@@ -12,6 +12,9 @@ def provider():
 
 def enabled():
     p=provider()
+    if p=="chatgpt_plan":
+        import chatgpt_plan
+        return chatgpt_plan.ready()
     return bool(os.getenv({"groq":"GROQ_API_KEY","openai":"OPENAI_API_KEY"}.get(p,"AI_DISABLED"),"").strip()) if p in ("groq","openai") else False
 
 def format_for(board):
@@ -79,13 +82,21 @@ def _groq(prompt,context=None,structured=True):
     raise ValueError("Modelos Groq indisponíveis (404). Confira GROQ_MODEL e GROQ_FALLBACK_MODELS.")
 
 def test_connection():
+    if provider()=="chatgpt_plan":
+        import chatgpt_plan
+        return bool(chatgpt_plan.generate("Responda apenas OK.","Teste de conexão.").strip())
     if provider()=="groq":return bool(_groq("Responda apenas OK.",structured=False))
     parts=_call({"model":os.getenv("OPENAI_MODEL","gpt-4.1-mini"),"input":"Responda apenas OK.","max_output_tokens":32,"store":False})
     if not any(p.get("text","").strip() for p in parts):raise ValueError("A API não retornou texto.")
     return True
 
 def _json(prompt,context):
-    if provider()=="groq":
+    if provider()=="chatgpt_plan":
+        import chatgpt_plan
+        raw=chatgpt_plan.generate(prompt+" Responda exclusivamente com um objeto JSON válido, sem blocos Markdown.",json.dumps(context,ensure_ascii=False))
+        raw=raw.strip()
+        if raw.startswith("```json") and raw.endswith("```"):raw=raw[7:-3].strip()
+    elif provider()=="groq":
         raw=_groq(prompt+" Responda exclusivamente com um objeto JSON válido.",context)
     else:
         parts=_call({"model":os.getenv("OPENAI_MODEL","gpt-4.1-mini"),"instructions":prompt,"input":json.dumps(context,ensure_ascii=False),"text":{"format":{"type":"json_object"}},"max_output_tokens":4000,"store":False})
