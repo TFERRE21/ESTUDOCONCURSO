@@ -120,6 +120,43 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
     ses=json.loads((Path(__file__).parent/"data"/"ses_df_2026.json").read_text(encoding="utf-8"))
     cargos={int(k):v[0] for k,v in ses.items() if k!="0"}
 
+    lessons=json.loads((Path(__file__).parent/"data"/"ses_lessons.json").read_text(encoding="utf-8"))
+
+    class SesLessonAnswer(db.Model):
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
+        cargo=db.Column(db.Integer,primary_key=True)
+        stage=db.Column(db.Integer,primary_key=True)
+        item=db.Column(db.Integer,primary_key=True)
+        answer=db.Column(db.Text,nullable=False)
+        updated=db.Column(db.DateTime,nullable=False,default=now)
+
+    @bp.route("/study-sheet/ses/<int:cargo>/lesson/<int:n>",methods=["GET","POST"])
+    def ses_lesson(cargo,n):
+        u=require()
+        if cargo not in cargos or (cargo!=2 and n>25) or str(n) not in lessons:
+            abort(404)
+        card=lessons[str(n)]
+        answers=SesLessonAnswer.query.filter_by(user_id=u.id,cargo=cargo,stage=n)
+        if request.method=="POST":
+            data=request.get_json(silent=True)
+            if not isinstance(data,dict):abort(400)
+            i=data.get("item")
+            value=data.get("answer")
+            if type(i) is not int or i not in (0,1) or not isinstance(value,str):abort(400)
+            if n==15:
+                if len(value)>10000 or chr(0) in value or len(value.splitlines())>30:
+                    return jsonify(error="Use até 30 linhas e 10 mil caracteres."),400
+            elif value not in ("C","E","B"):abort(400)
+            db.session.execute(db.select(db.metadata.tables["user"].c.id).where(db.metadata.tables["user"].c.id==u.id).with_for_update()).first()
+            entry=answers.filter_by(item=i).first()
+            if not entry:
+                entry=SesLessonAnswer(user_id=u.id,cargo=cargo,stage=n,item=i)
+                db.session.add(entry)
+            entry.answer=value
+            entry.updated=now()
+            db.session.commit()
+        return jsonify(card=card,answers={a.item:a.answer for a in answers})
+
     def ses_plan(cargo):
         if cargo not in cargos:abort(404)
         rows={}

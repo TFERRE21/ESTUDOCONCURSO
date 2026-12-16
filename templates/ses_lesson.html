@@ -1,0 +1,110 @@
+<style>
+#sesLesson{border:0;border-radius:16px;color:#172b45;width:min(700px,96vw);padding:22px;max-height:92dvh;overflow:auto;font:16px/1.55 system-ui}
+#sesLesson::backdrop{background:#061b36a8}
+#sesLesson h2{margin:5px 0 12px;font-size:24px}
+#sesLesson header,#sesLesson footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#sesLesson article{border-top:1px solid #d3dfeb;margin:16px 0;padding-top:14px}
+#sesLesson button{margin:4px 6px 4px 0;padding:10px 14px}
+#sesLesson button:disabled{opacity:.6}
+#sesLesson .guide{padding:12px 18px;background:#eef5fc;border-radius:10px}
+#sesLesson textarea{display:block;width:100%;min-height:230px;font:16px/1.5 system-ui;padding:10px}
+#sesLesson small{color:#415775}
+#sesLesson [role=alert]{color:#9a3219}
+#sesLesson li+li{margin-top:10px}
+</style>
+<dialog id="sesLesson" aria-labelledby="sesHeading">
+<header><small id="sesNumber"></small><button type="button" class="secondary" id="sesClose">Fechar ×</button></header>
+<h2 id="sesHeading" tabindex="-1"></h2>
+<div id="sesContent"></div><div role="alert"></div>
+<footer><button id="sesPrev" type="button" class="secondary">← Anterior</button><button id="sesNext" type="button">Próximo assunto →</button></footer>
+</dialog>
+<script>
+(()=>{
+const modal=document.getElementById('sesLesson'),find=id=>modal.querySelector('#ses'+id),
+body=find('Content'),error=modal.querySelector('[role=alert]'),limit={{60 if cargo==2 else 25}};
+let n,card,answers,busy=false;
+const dirty=new Set();
+function add(parent,tag,txt,cls){
+ const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;parent.append(el);return el;
+}
+function button(parent,txt,action,cls){
+ const el=add(parent,'button',txt,cls);el.type='button';el.onclick=action;return el;
+}
+function leave(){return !busy&&(!dirty.size||confirm('Há texto sem salvar. Descartar as alterações?'))}
+window.addEventListener('beforeunload',e=>{if(dirty.size||busy){e.preventDefault();e.returnValue=''}});
+modal.oncancel=e=>{if(!leave())e.preventDefault();else dirty.clear()};
+find('Close').onclick=()=>{if(leave()){dirty.clear();modal.close()}};
+find('Next').onclick=()=>openLesson(n+1);
+find('Prev').onclick=()=>openLesson(n-1);
+async function sync(data){
+ if(busy)return false;
+ busy=true;error.textContent='';modal.setAttribute('aria-busy','true');
+ try{
+  const r=await fetch('{{sheet_path}}/lesson/'+n,data?{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name=csrf-token]').content},body:JSON.stringify(data)}:{cache:'no-store'});
+  const result=await r.json().catch(()=>({}));
+  if(!r.ok||!result.card)throw Error(result.error||'Confira sua sessão e tente novamente.');
+  card=result.card;answers=result.answers;return true;
+ }catch(e){error.textContent='Não foi possível '+(data?'salvar. ':'abrir. ')+e.message;error.scrollIntoView({block:'nearest'});return false}
+ finally{busy=false;modal.removeAttribute('aria-busy')}
+}
+async function openLesson(number){
+ if(!leave()||number<1||number>limit)return;
+ n=number;dirty.clear();body.replaceChildren();find('Heading').textContent='Carregando…';
+ find('Number').textContent='SES-DF · Etapa '+n+' de '+limit;
+ find('Prev').disabled=n===1;find('Next').disabled=n===limit;
+ if(!modal.open)modal.showModal();
+ if(await sync()){draw();find('Heading').focus();modal.scrollTop=0}
+ else find('Heading').textContent='Material indisponível';
+}
+function draw(){
+ body.replaceChildren();find('Heading').textContent=card.title;
+ const guide=add(body,'div','','guide');add(guide,'strong',card.summary);
+ const list=add(guide,'ol','');card.points.forEach(point=>add(list,'li',point));
+ if(n===15){
+  add(body,'h3','Redação · até 30 linhas');
+  add(body,'small','Propostas autorais para treino. Cada rascunho é salvo separadamente, sem nota automática. Conte as linhas pela tecla Enter.');
+  card.items.forEach(({text},i)=>{
+   const box=add(body,'article','');add(box,'strong',text);
+   const field=add(box,'textarea','');field.value=answers[i]||'';field.maxLength=10000;field.setAttribute('aria-label','Redação '+(i+1));
+   const state=add(box,'small','');
+   field.oninput=()=>{dirty.add(i);state.textContent=(field.value?field.value.split(/\r?\n/).length:0)+'/30 linhas · pendente '};
+   button(box,'Salvar rascunho',async()=>{
+    const value=field.value;
+    if(await sync({item:i,answer:value})&&field.value===value){dirty.delete(i);state.textContent='Salvo ✓ '}
+   });
+  });return;
+ }
+ add(body,'h3','Julgue os itens · estilo Cebraspe');
+ add(body,'small','Questões autorais • +1 acerto, −1 erro, 0 em branco. A última resposta fica salva à parte dos lançamentos manuais.');
+ const score=add(body,'p','');score.setAttribute('aria-live','polite');
+ function update(){
+  const keys=Object.keys(answers);
+  score.textContent=keys.length+'/2 respondidos · Pontos líquidos: '+keys.reduce((v,i)=>v+(answers[i]==='B'?0:answers[i]===card.items[i].key?1:-1),0);
+ }
+ update();
+ card.items.forEach(({text,key},i)=>{
+  const box=add(body,'article','');add(box,'strong',(i+1)+'. '+text);const controls=add(box,'div','');
+  const result=add(box,'div','');result.setAttribute('aria-live','polite');
+  function show(){
+   controls.replaceChildren();result.replaceChildren();
+   const value=answers[i],label={C:'Certo',E:'Errado',B:'Em branco'};
+   if(value){
+    const msg=add(result,'strong',(value==='B'?'Em branco':value===key?'Acertou':'Errou')+' · Sua resposta: '+label[value]+' · Gabarito: '+label[key]);
+    msg.style.color=value===key?'#12604c':'#973b14';
+    add(result,'p',card.items[i].reason||card.points[i]);
+    button(result,'Refazer item',ask,'secondary');
+   }else ask();
+  }
+  function ask(){
+   if(busy)return;
+   result.replaceChildren();controls.replaceChildren();
+   for(const [answer,label] of [['C','Certo'],['E','Errado'],['B','Em branco']]){
+    button(controls,label,async()=>{if(await sync({item:i,answer})){update();show()}},answer==='B'?'secondary':'');
+   }
+  }
+  show();
+ });
+}
+document.querySelectorAll('[data-lesson]').forEach(el=>el.onclick=()=>openLesson(Number(el.dataset.lesson)));
+})();
+</script>

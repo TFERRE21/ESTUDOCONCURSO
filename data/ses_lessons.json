@@ -1,0 +1,1098 @@
+{
+  "1": {
+    "title": "Interpretação",
+    "summary": "Separe a informação escrita da conclusão que ela permite tirar.",
+    "points": [
+      "“Algumas unidades ampliaram o horário” garante pelo menos uma ampliação, sem afirmar que foram todas.",
+      "Relatório é gênero textual. Narração e descrição são tipos que podem coexistir nele."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A frase citada permite concluir que as demais unidades mantiveram seus horários."
+      },
+      {
+        "key": "C",
+        "text": "Um relatório pode descrever o local e narrar os fatos da vistoria."
+      }
+    ]
+  },
+  "2": {
+    "title": "Ortografia",
+    "summary": "Observe o prefixo antes de decidir se há hífen.",
+    "points": [
+      "Em antissocial, a vogal final do prefixo vem antes de s, que se duplica.",
+      "Em micro-ondas, a mesma vogal encerra o prefixo e inicia o segundo elemento."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A grafia “antissocial” segue a mesma regra de “antirreligioso” quanto à duplicação da consoante."
+      },
+      {
+        "key": "E",
+        "text": "A grafia “microondas” está de acordo com a ortografia oficial."
+      }
+    ]
+  },
+  "3": {
+    "title": "Coesão",
+    "summary": "Identifique o termo retomado e a relação entre as frases.",
+    "points": [
+      "Em “A equipe revisou a ficha e a enviou”, o segundo “a” retoma ficha.",
+      "“Embora” indica concessão. “Portanto” introduz conclusão."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Em “A equipe revisou a ficha e a enviou”, o segundo “a” retoma equipe."
+      },
+      {
+        "key": "E",
+        "text": "Trocar “embora” por “portanto” mantém a relação de concessão."
+      }
+    ]
+  },
+  "4": {
+    "title": "Concordância e crase",
+    "summary": "Localize o núcleo do sujeito e confira a regência antes de olhar as palavras próximas.",
+    "points": [
+      "Em “A lista de exames chegou”, o núcleo é lista, no singular.",
+      "Quem se refere a algo exige preposição a. Com o artigo de “a unidade”, forma-se “à unidade”."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Em “Chegaram os resultados do exame”, o sujeito está depois do verbo.",
+        "reason": "O núcleo do sujeito é “resultados”. O verbo fica no plural mesmo vindo antes do sujeito."
+      },
+      {
+        "key": "C",
+        "text": "Em “Referiu-se à unidade”, o acento indica a fusão da preposição com o artigo."
+      }
+    ]
+  },
+  "5": {
+    "title": "Reescrita",
+    "summary": "Confira se a nova frase conserva o agente, o tempo e o alcance das palavras.",
+    "points": [
+      "Na voz passiva, “A equipe validou o laudo” vira “O laudo foi validado pela equipe”.",
+      "Mudar a posição de “só” pode alterar o foco da restrição."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A passagem de “O setor arquivou as fichas” para “As fichas foram arquivadas pelo setor” preserva o agente."
+      },
+      {
+        "key": "E",
+        "text": "“Só Ana revisou o texto” equivale necessariamente a “Ana revisou só o texto”.",
+        "reason": "Na primeira frase a restrição recai sobre Ana. Na segunda, pode recair sobre o que ela revisou."
+      }
+    ]
+  },
+  "6": {
+    "title": "Autonomia do DF",
+    "summary": "O Distrito Federal tem autonomia política dentro da Federação.",
+    "points": [
+      "A Lei Orgânica organiza o DF sob os limites da Constituição Federal.",
+      "A soberania pertence à República Federativa do Brasil. Autonomia permite autogoverno dentro da Constituição."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A Lei Orgânica pode afastar as limitações expressas da Constituição Federal."
+      },
+      {
+        "key": "E",
+        "text": "A autonomia do DF confere a ele soberania internacional."
+      }
+    ]
+  },
+  "7": {
+    "title": "Regiões administrativas",
+    "summary": "A divisão em regiões aproxima a administração dos moradores.",
+    "points": [
+      "A Constituição, art. 32, veda dividir o DF em municípios.",
+      "Brazlândia é uma região administrativa. A administração regional integra a estrutura distrital."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A criação de uma região administrativa é compatível com a vedação de criar municípios no DF."
+      },
+      {
+        "key": "E",
+        "text": "Cada região administrativa tem autonomia política equivalente à de um município."
+      }
+    ]
+  },
+  "8": {
+    "title": "Poderes distritais",
+    "summary": "Associe cada órgão à sua função típica.",
+    "points": [
+      "A Câmara Legislativa legisla e fiscaliza. O governador dirige o Executivo distrital.",
+      "Compete à União organizar e manter o Judiciário do DF e dos Territórios, conforme a Constituição, art. 21, XIII."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A fiscalização do Executivo está fora das funções da Câmara Legislativa."
+      },
+      {
+        "key": "C",
+        "text": "A manutenção do Judiciário do DF compete à União."
+      }
+    ]
+  },
+  "9": {
+    "title": "Tributos e orçamento",
+    "summary": "Diferencie competência para cobrar tributos dos instrumentos de planejamento.",
+    "points": [
+      "O DF acumula competências tributárias estaduais e municipais. IPTU e IPVA são exemplos.",
+      "O PPA organiza o planejamento plurianual, a LDO orienta a LOA e a LOA estima receitas e fixa despesas."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "O DF pode instituir IPTU mesmo sem divisão em municípios."
+      },
+      {
+        "key": "E",
+        "text": "A função de estimar a receita e fixar a despesa anual é própria do PPA."
+      }
+    ]
+  },
+  "10": {
+    "title": "Ordem econômica",
+    "summary": "Leia os objetivos sociais junto com as regras sobre atividade econômica.",
+    "points": [
+      "A valorização do trabalho humano convive com a livre iniciativa.",
+      "O poder público pode atuar como regulador. Fiscalização e planejamento são exemplos dessa função."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A valorização do trabalho humano é compatível com a liberdade de iniciativa."
+      },
+      {
+        "key": "E",
+        "text": "Livre iniciativa impede que o poder público fiscalize a atividade econômica."
+      }
+    ]
+  },
+  "11": {
+    "title": "Realidade do DF",
+    "summary": "Compare território, população e deslocamentos sem misturar os recortes geográficos.",
+    "points": [
+      "A RIDE do Distrito Federal e Entorno inclui o DF e municípios de Goiás e Minas Gerais.",
+      "Deslocamento pendular ocorre quando alguém viaja regularmente para trabalhar ou estudar e retorna à residência."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Todo município da RIDE pertence administrativamente ao DF."
+      },
+      {
+        "key": "C",
+        "text": "Uma pessoa que mora em Goiás e trabalha diariamente no DF pode realizar deslocamento pendular."
+      }
+    ]
+  },
+  "12": {
+    "title": "Políticas para mulheres",
+    "summary": "O II PDPM organiza ações públicas para mulheres em diferentes áreas.",
+    "points": [
+      "O Decreto distrital nº 42.590/2021 é a referência indicada para o plano. Estude os eixos e suas metas separadamente.",
+      "Autonomia econômica e enfrentamento da violência exigem articulação de serviços, como qualificação e atendimento especializado."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O II PDPM se resume a medidas de repressão penal.",
+        "reason": "O II PDPM (2021–2030) abrange diferentes eixos. Distinga-o do PDCV-Mulher (2025–2034), indicado no edital para combate à violência e proteção."
+      },
+      {
+        "key": "C",
+        "text": "Iniciativas de qualificação profissional podem contribuir para a autonomia econômica das mulheres."
+      }
+    ]
+  },
+  "13": {
+    "title": "Lei Maria da Penha",
+    "summary": "Reconheça a forma de violência a partir da conduta descrita no caso.",
+    "points": [
+      "O art. 7º inclui a violência patrimonial, como retenção de documentos pessoais ou destruição de instrumentos de trabalho.",
+      "O art. 5º alcança relação íntima de afeto independentemente de coabitação."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Reter documentos da mulher em contexto de violência doméstica pode caracterizar violência patrimonial."
+      },
+      {
+        "key": "E",
+        "text": "A aplicação da lei em relação íntima de afeto exige residência comum."
+      }
+    ]
+  },
+  "14": {
+    "title": "Primeiros socorros",
+    "summary": "Na prova, identifique a situação de emergência e o serviço adequado.",
+    "points": [
+      "A segurança do local deve ser avaliada antes da aproximação para evitar novas vítimas.",
+      "O SAMU atende pelo 192. Informar localização e situação observada ajuda a central a orientar o atendimento."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A urgência dispensa avaliar se o local oferece risco ao socorrista."
+      },
+      {
+        "key": "C",
+        "text": "Ao solicitar o SAMU, informar um ponto de referência pode facilitar a localização da vítima."
+      }
+    ]
+  },
+  "15": {
+    "title": "Atualidades e redação",
+    "summary": "Pratique um texto dissertativo de até 30 linhas, conforme o item 10.1 do edital.",
+    "points": [
+      "Introdução → apresente o problema e sua tese. Desenvolvimento → explique uma consequência e dê um exemplo concreto.",
+      "Conclusão → retome a tese e responda à proposta. Revise a ligação entre parágrafos e evite estatísticas sem fonte."
+    ],
+    "items": [
+      {
+        "key": "D",
+        "text": "Como ampliar o acesso digital aos serviços públicos de saúde sem excluir pessoas com baixa familiaridade tecnológica?"
+      },
+      {
+        "key": "D",
+        "text": "Discuta os benefícios da integração de prontuários e os desafios da proteção da privacidade dos pacientes."
+      }
+    ]
+  },
+  "16": {
+    "title": "Construção do SUS",
+    "summary": "A reforma sanitária defendeu a saúde como direito universal.",
+    "points": [
+      "A 8ª Conferência Nacional de Saúde, em 1986, antecedeu a Constituição de 1988.",
+      "A Lei 8.080/1990 trata da organização do SUS. A Lei 8.142/1990 disciplina participação social e transferências de recursos."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A 8ª Conferência Nacional de Saúde ocorreu após a criação das leis orgânicas de 1990."
+      },
+      {
+        "key": "C",
+        "text": "A participação da comunidade na gestão do SUS é objeto da Lei 8.142/1990."
+      }
+    ]
+  },
+  "17": {
+    "title": "Saúde na Constituição",
+    "summary": "A seguridade reúne saúde, previdência e assistência social.",
+    "points": [
+      "O art. 196 garante acesso universal e igualitário. A saúde pública independe de contribuição previdenciária prévia.",
+      "O art. 198 prevê descentralização, atendimento integral e participação da comunidade."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Uma pessoa sem vínculo previdenciário mantém o direito de acesso ao SUS."
+      },
+      {
+        "key": "C",
+        "text": "A participação comunitária é diretriz constitucional do SUS."
+      }
+    ]
+  },
+  "18": {
+    "title": "Servidores da Saúde do DF",
+    "summary": "Identifique se o enunciado fala de regime geral, de carreira ou da organização da saúde.",
+    "points": [
+      "A LC distrital 840/2011 rege o regime jurídico dos servidores civis abrangidos por ela.",
+      "A Lei 6.903/2021 reestrutura a carreira de Especialista em Saúde Pública. A Lei 7.216/2023 acrescenta especialidades."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A LC 840/2011 trata exclusivamente da carreira de Especialista em Saúde Pública."
+      },
+      {
+        "key": "C",
+        "text": "A legislação específica de carreira e o regime jurídico geral podem ser aplicados ao mesmo servidor."
+      }
+    ]
+  },
+  "19": {
+    "title": "Atenção primária",
+    "summary": "A APS acompanha pessoas ao longo do tempo e coordena o percurso na rede.",
+    "points": [
+      "Longitudinalidade é o vínculo continuado com a equipe, inclusive entre episódios de doença.",
+      "Coordenação envolve articular informações e cuidados recebidos em diferentes serviços."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "O acompanhamento regular de uma família pela mesma equipe exemplifica longitudinalidade."
+      },
+      {
+        "key": "E",
+        "text": "O encaminhamento ao especialista encerra necessariamente a responsabilidade de coordenação da APS."
+      }
+    ]
+  },
+  "20": {
+    "title": "Políticas de saúde",
+    "summary": "Associe cada política à finalidade apresentada no caso.",
+    "points": [
+      "A promoção da saúde considera condições de vida e ações entre setores, como mobilidade e espaços de lazer.",
+      "A humanização inclui acolhimento, participação dos trabalhadores e gestão compartilhada."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Ações envolvendo urbanismo ficam fora da promoção da saúde por ocorrerem fora da UBS."
+      },
+      {
+        "key": "E",
+        "text": "A humanização limita-se à cordialidade da recepção."
+      }
+    ]
+  },
+  "21": {
+    "title": "Vigilância em saúde",
+    "summary": "Observe se o foco está no comportamento de doenças ou no controle de riscos de produtos e serviços.",
+    "points": [
+      "A vigilância epidemiológica acompanha a ocorrência de agravos e orienta medidas de prevenção.",
+      "A vigilância sanitária atua sobre riscos relacionados, por exemplo, a alimentos e serviços de saúde."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Investigar aumento de casos de uma doença é atividade de vigilância epidemiológica."
+      },
+      {
+        "key": "C",
+        "text": "A inspeção sanitária de um serviço de saúde integra o campo da vigilância sanitária."
+      }
+    ]
+  },
+  "22": {
+    "title": "Planejamento do SUS",
+    "summary": "Relacione plano, execução anual e prestação de contas.",
+    "points": [
+      "O Plano de Saúde estabelece diretrizes e metas para quatro anos. A Programação Anual detalha o que se pretende executar no ano.",
+      "O Relatório Anual de Gestão apresenta resultados e permite comparar o realizado com o planejado."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O Relatório Anual de Gestão é o instrumento que substitui o planejamento quadrienal."
+      },
+      {
+        "key": "C",
+        "text": "A programação anual ajuda a transformar metas do plano em ações para o exercício.",
+        "reason": "A Programação Anual de Saúde detalha para cada ano ações e metas do plano quadrienal."
+      }
+    ]
+  },
+  "23": {
+    "title": "Ética pública",
+    "summary": "Use os princípios do art. 37 para interpretar decisões administrativas.",
+    "points": [
+      "A impessoalidade exige critérios públicos e evita favorecimento pessoal.",
+      "Publicidade convive com sigilo legal. Transparência da gestão não autoriza divulgar prontuários indiscriminadamente."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Priorizar um conhecido sem critério de atendimento viola a impessoalidade."
+      },
+      {
+        "key": "E",
+        "text": "A publicidade administrativa permite publicar diagnósticos identificados de todos os usuários."
+      }
+    ]
+  },
+  "24": {
+    "title": "Segurança do paciente",
+    "summary": "Classifique o incidente observando se ele alcançou o paciente e se causou dano.",
+    "points": [
+      "Um incidente interceptado antes de atingir o paciente é chamado de quase erro ou near miss.",
+      "Um evento adverso é um incidente com dano. Um incidente pode atingir o paciente sem provocar dano."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Uma troca de identificação detectada antes de atingir o paciente pode ser um quase erro."
+      },
+      {
+        "key": "E",
+        "text": "Todo incidente que chega ao paciente constitui evento adverso, mesmo sem dano."
+      }
+    ]
+  },
+  "25": {
+    "title": "LGPD na saúde",
+    "summary": "Identifique o dado, a finalidade do uso e a hipótese legal aplicável.",
+    "points": [
+      "Informação sobre a saúde de pessoa identificada é dado pessoal sensível, conforme o art. 5º, II.",
+      "O art. 11 prevê hipóteses de tratamento sem consentimento. A necessidade limita o uso aos dados pertinentes à finalidade."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A retirada do nome garante anonimização mesmo quando a pessoa continua identificável pelos demais dados.",
+        "reason": "Se ainda for possível identificar a pessoa com meios razoáveis, retirar o nome não basta para anonimizar os dados."
+      },
+      {
+        "key": "E",
+        "text": "O consentimento é a única hipótese de tratamento de dados sensíveis prevista no art. 11."
+      }
+    ]
+  },
+  "26": {
+    "title": "Processos e métodos ágeis",
+    "summary": "Separe melhoria de processos, organização do trabalho e automação das entregas.",
+    "points": [
+      "O CMMI orienta melhoria de processos. No Scrum, o Product Owner ordena o backlog e os Developers planejam como realizar o trabalho da Sprint.",
+      "Na integração contínua, mudanças frequentes passam por verificações automatizadas. A entrega contínua pode manter aprovação manual para produção."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "No Scrum, cabe ao Scrum Master ordenar o Product Backlog em lugar do Product Owner."
+      },
+      {
+        "key": "C",
+        "text": "Uma equipe pode integrar código continuamente e ainda exigir aprovação para publicar em produção."
+      }
+    ]
+  },
+  "27": {
+    "title": "Orientação a objetos",
+    "summary": "Um objeto reúne estado e comportamentos. Uma classe define como seus objetos são estruturados.",
+    "points": [
+      "Encapsular é proteger regras internas. Uma consulta pode oferecer cancelar() sem expor diretamente seu estado.",
+      "Polimorfismo permite tratar diferentes implementações pelo mesmo contrato, como notificações por e-mail e SMS."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Encapsular uma classe exige tornar públicos todos os seus atributos."
+      },
+      {
+        "key": "C",
+        "text": "Um serviço pode acionar diferentes notificadores por uma interface comum."
+      }
+    ]
+  },
+  "28": {
+    "title": "Requisitos e UML",
+    "summary": "Diferencie o serviço pedido da qualidade esperada para esse serviço.",
+    "points": [
+      "“Emitir laudo” é função. “Emitir em até dois segundos para 95% das solicitações” acrescenta um requisito mensurável de desempenho.",
+      "Casos de uso mostram interações com atores. Diagramas de sequência destacam mensagens trocadas ao longo do tempo."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Uma meta de latência pode ser requisito não funcional."
+      },
+      {
+        "key": "C",
+        "text": "Um diagrama de sequência pode representar chamadas entre o portal e o serviço de exames."
+      }
+    ]
+  },
+  "29": {
+    "title": "Testes de software",
+    "summary": "Classifique o teste pelo que ele verifica e pela finalidade da verificação.",
+    "points": [
+      "Teste unitário verifica uma unidade isolada. Teste de integração verifica a colaboração entre componentes.",
+      "Regressão procura efeitos indesejados em funções existentes após uma mudança. Pode ser manual ou automatizada."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Um teste automatizado que verifica a integração com o banco é necessariamente unitário."
+      },
+      {
+        "key": "E",
+        "text": "Testes de regressão se restringem à funcionalidade recém-criada."
+      }
+    ]
+  },
+  "30": {
+    "title": "Java, Python e C#",
+    "summary": "Compare a verificação dos tipos e o comportamento das coleções nas três linguagens.",
+    "points": [
+      "Java e C# permitem inferência local com var sem abandonar a tipagem estática.",
+      "No Python, nomes podem ser associados a objetos de tipos diferentes. Anotações de tipo, por si sós, não impõem validação em execução."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Em Java, inferir o tipo de uma variável local com var mantém a verificação estática."
+      },
+      {
+        "key": "E",
+        "text": "Uma anotação de parâmetro int no Python impede automaticamente chamadas com uma string."
+      }
+    ]
+  },
+  "31": {
+    "title": "Arquitetura e serviços",
+    "summary": "Distinga divisão de responsabilidades, comunicação e implantação.",
+    "points": [
+      "No MVC, a visão apresenta dados e o controlador lida com entradas. Uma API define um contrato para interação.",
+      "Docker pode executar contêineres. Kubernetes coordena cargas em contêineres e pode substituir réplicas com falha."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Adotar MVC exige implantar cada camada como um microsserviço independente.",
+        "reason": "MVC distribui responsabilidades lógicas. Uma aplicação implantada em um único processo também pode usar MVC."
+      },
+      {
+        "key": "C",
+        "text": "Manter várias réplicas de uma aplicação pode contribuir para a disponibilidade."
+      }
+    ]
+  },
+  "32": {
+    "title": "Computação em nuvem",
+    "summary": "Identifique qual camada fica sob responsabilidade do cliente.",
+    "points": [
+      "Em IaaS, o cliente costuma administrar o sistema operacional da máquina virtual. Em PaaS, a plataforma abstrai parte dessa gestão.",
+      "Em SaaS, o usuário consome uma aplicação pronta. Ainda deve administrar permissões e uso adequado dos dados."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Um órgão pode consumir um sistema pronto por navegador em modelo SaaS.",
+        "reason": "Usar uma aplicação pronta como serviço é um exemplo de SaaS. O navegador é apenas o meio de acesso."
+      },
+      {
+        "key": "E",
+        "text": "Contratar SaaS transfere automaticamente ao fornecedor todas as decisões de acesso dos usuários."
+      }
+    ]
+  },
+  "33": {
+    "title": "IA aplicada à saúde",
+    "summary": "Um modelo precisa funcionar em casos novos e em populações relevantes para o serviço.",
+    "points": [
+      "Treinar e testar com registros do mesmo paciente pode inflar artificialmente o resultado por vazamento de informação.",
+      "Sensibilidade mede a proporção de positivos reais identificados. Especificidade mede a proporção de negativos reais identificados."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Separar pacientes entre treino e teste ajuda a reduzir vazamento de informação."
+      },
+      {
+        "key": "E",
+        "text": "Identificar 90 de 100 pacientes realmente positivos demonstra especificidade de 90%.",
+        "reason": "A razão 90/100 entre os positivos reais é sensibilidade. Para calcular a especificidade faltam os resultados dos negativos reais."
+      }
+    ]
+  },
+  "34": {
+    "title": "Interoperabilidade",
+    "summary": "Trocar dados exige estrutura compatível e entendimento comum dos termos.",
+    "points": [
+      "FHIR é um padrão da HL7 que representa informações em recursos como Patient e Observation.",
+      "Interoperabilidade semântica exige preservar significado. Dois sistemas podem ler o mesmo JSON e interpretar códigos de formas diferentes."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Uma medida clínica pode ser representada por um recurso Observation."
+      },
+      {
+        "key": "E",
+        "text": "Compartilhar o formato JSON garante, sozinho, equivalência semântica."
+      }
+    ]
+  },
+  "35": {
+    "title": "Sistemas do SUS",
+    "summary": "Escolha o sistema conforme o objeto do registro.",
+    "points": [
+      "CNES cadastra estabelecimentos. O e-SUS APS apoia registros da atenção primária.",
+      "SIA/SUS trata da produção ambulatorial e SIH/SUS das internações hospitalares. Regulação organiza o acesso a serviços."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O SIH/SUS é o cadastro nacional de estabelecimentos de saúde."
+      },
+      {
+        "key": "E",
+        "text": "A produção ambulatorial é o objeto exclusivo do SIH/SUS."
+      }
+    ]
+  },
+  "36": {
+    "title": "Acessibilidade e UX",
+    "summary": "Verifique se pessoas com diferentes necessidades conseguem concluir a tarefa.",
+    "points": [
+      "Um formulário acessível associa rótulos aos campos e identifica erros por texto, além de cores.",
+      "A navegação por teclado precisa permitir acesso às ações e indicar visualmente qual elemento tem foco."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Usar texto junto à cor para indicar erro auxilia quem não distingue as cores."
+      },
+      {
+        "key": "C",
+        "text": "Uma interface que exige mouse para confirmar o agendamento pode criar uma barreira de acessibilidade."
+      }
+    ]
+  },
+  "37": {
+    "title": "Gestão de serviços",
+    "summary": "Identifique se a prioridade é restaurar o serviço, investigar causas ou controlar mudanças.",
+    "points": [
+      "Gestão de incidentes busca restaurar o funcionamento. Gestão de problemas investiga causas de incidentes reais ou potenciais.",
+      "O SLA define níveis de serviço acordados, como disponibilidade e tempo de resposta, com critérios mensuráveis."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A restauração de um sistema deve sempre esperar a conclusão da análise de causa raiz."
+      },
+      {
+        "key": "C",
+        "text": "O prazo de resposta a incidentes pode constar de um SLA."
+      }
+    ]
+  },
+  "38": {
+    "title": "Projetos e governança",
+    "summary": "Governança define direção e acompanha valor. Gestão organiza a execução.",
+    "points": [
+      "No COBIT, avaliar, direcionar e monitorar são atividades de governança. A gestão planeja e executa conforme a direção definida.",
+      "Um projeto é temporário e cria resultado único. A operação cotidiana do sistema costuma continuar depois do projeto."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "No COBIT, governança e gestão têm funções idênticas."
+      },
+      {
+        "key": "C",
+        "text": "A implantação inicial de um prontuário pode ser gerida como projeto."
+      }
+    ]
+  },
+  "39": {
+    "title": "Modelo relacional",
+    "summary": "Chaves identificam registros e ligam tabelas.",
+    "points": [
+      "Uma chave primária identifica cada linha e pode combinar várias colunas. Seus componentes não aceitam nulos.",
+      "Uma chave estrangeira pode se repetir. Várias consultas podem apontar para o mesmo paciente."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Uma chave primária pode ser composta por mais de uma coluna."
+      },
+      {
+        "key": "C",
+        "text": "Repetir o identificador de paciente em consultas distintas é compatível com a integridade referencial."
+      }
+    ]
+  },
+  "40": {
+    "title": "Modelagem e normalização",
+    "summary": "O modelo conceitual descreve o negócio, o lógico organiza relações e o físico detalha implementação.",
+    "points": [
+      "Normalização reduz redundância e anomalias de atualização ao organizar dependências entre atributos.",
+      "Em um esquema estrela, fatos registram medidas e dimensões fornecem contexto, como unidade e data."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A escolha do tipo de índice físico é indispensável para definir as entidades conceituais.",
+        "reason": "Índices pertencem ao projeto físico. O modelo conceitual representa entidades e relações do negócio."
+      },
+      {
+        "key": "C",
+        "text": "A quantidade de atendimentos pode ser medida de uma tabela de fatos."
+      }
+    ]
+  },
+  "41": {
+    "title": "SQL",
+    "summary": "Diferencie operações sobre a estrutura das operações sobre as linhas.",
+    "points": [
+      "CREATE e ALTER definem ou modificam estruturas. INSERT, UPDATE e DELETE manipulam registros.",
+      "WHERE filtra linhas antes do agrupamento. HAVING filtra grupos, como unidades com mais de cem atendimentos."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "DELETE remove a definição da tabela junto com as linhas."
+      },
+      {
+        "key": "E",
+        "text": "Em uma mesma consulta agrupada, WHERE é aplicado depois de HAVING."
+      }
+    ]
+  },
+  "42": {
+    "title": "Administração de bancos",
+    "summary": "Compare o ganho de leitura com o custo de escrita e a capacidade de recuperação.",
+    "points": [
+      "Índices podem acelerar buscas seletivas, mas ocupam espaço e precisam ser mantidos em alterações de dados.",
+      "Um backup precisa ser restaurável. Testes de restauração ajudam a verificar integridade e tempo de recuperação."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Um novo índice pode aumentar o custo de inserções."
+      },
+      {
+        "key": "E",
+        "text": "O sucesso da cópia garante, por si só, que a restauração ocorrerá no prazo exigido."
+      }
+    ]
+  },
+  "43": {
+    "title": "Oracle, MySQL e PostgreSQL",
+    "summary": "O padrão SQL facilita a portabilidade, mas cada sistema tem extensões próprias.",
+    "points": [
+      "LIMIT é aceito em PostgreSQL e MySQL. Oracle também oferece limitação de linhas com FETCH FIRST em versões modernas.",
+      "Sem ORDER BY, selecionar as primeiras linhas não garante uma ordem de resultado estável."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Uma migração pode exigir adaptação de funções e tipos específicos do fornecedor."
+      },
+      {
+        "key": "E",
+        "text": "Uma consulta sem ORDER BY sempre retorna as linhas na ordem de inserção nos três bancos.",
+        "reason": "Recursos específicos como LIMIT e diferenças de tipos podem exigir ajustes na migração."
+      }
+    ]
+  },
+  "44": {
+    "title": "NoSQL e integração",
+    "summary": "Escolha o armazenamento pela forma de acesso e pela estrutura dos dados.",
+    "points": [
+      "Bancos documentais aceitam estruturas flexíveis. Um data lake pode reunir arquivos brutos de diferentes origens.",
+      "Em ETL, transforma-se antes da carga no destino. Em ELT, a carga no destino precede a transformação."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Todo banco NoSQL exige que cada documento tenha exatamente os mesmos campos."
+      },
+      {
+        "key": "C",
+        "text": "Um fluxo que carrega dados brutos no destino e depois os transforma segue a ordem ELT."
+      }
+    ]
+  },
+  "45": {
+    "title": "Governança de dados",
+    "summary": "Atribua responsabilidade pelos dados e defina critérios de qualidade e acesso.",
+    "points": [
+      "Completude pergunta se os campos necessários foram preenchidos. Exatidão pergunta se os valores correspondem à realidade.",
+      "Dados de saúde exigem proteção. Antes de abrir uma base, avalie a possibilidade de identificar pessoas por combinações de atributos."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Uma ficha com todos os campos preenchidos é necessariamente exata."
+      },
+      {
+        "key": "C",
+        "text": "Uma base sem nomes ainda pode apresentar risco de reidentificação."
+      }
+    ]
+  },
+  "46": {
+    "title": "Propriedades de segurança",
+    "summary": "Classifique o impacto de cada ocorrência.",
+    "points": [
+      "Confidencialidade limita a leitura. Integridade protege contra alteração indevida. Disponibilidade permite acesso quando necessário.",
+      "Autenticidade ajuda a verificar a origem. Não repúdio fornece evidências contra a negação de autoria."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Alterar sem autorização o resultado de um exame compromete sua integridade."
+      },
+      {
+        "key": "E",
+        "text": "A indisponibilidade de um sistema comprova que houve divulgação do conteúdo.",
+        "reason": "A falta de acesso indica impacto na disponibilidade. É preciso outra evidência para afirmar quebra de confidencialidade."
+      }
+    ]
+  },
+  "47": {
+    "title": "Gestão de riscos",
+    "summary": "Associe a norma à pergunta que ela ajuda a responder.",
+    "points": [
+      "A ISO 27001 estabelece requisitos de um sistema de gestão de segurança. A 27002 orienta controles de segurança.",
+      "A 27005 orienta gestão de riscos. Selecionar controles depende do contexto e dos riscos avaliados."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A ISO 27002 é a norma de requisitos para certificação do sistema de gestão no lugar da 27001."
+      },
+      {
+        "key": "C",
+        "text": "A ISO 27005 pode apoiar a análise de riscos de informação."
+      }
+    ]
+  },
+  "48": {
+    "title": "Identidade e autenticação",
+    "summary": "Autenticar é verificar a identidade. Autorizar é decidir o acesso permitido.",
+    "points": [
+      "Senha e PIN são do mesmo fator, conhecimento. Senha e token físico combinam conhecimento e posse.",
+      "OAuth 2.0 trata de autorização delegada. OpenID Connect acrescenta identidade. JWT é um formato de representação de informações."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Duas senhas distintas constituem dois fatores de autenticação."
+      },
+      {
+        "key": "E",
+        "text": "Um JWT assinado tem necessariamente seu conteúdo criptografado."
+      }
+    ]
+  },
+  "49": {
+    "title": "Segurança de aplicações",
+    "summary": "Reconheça o risco descrito e a medida preventiva correspondente.",
+    "points": [
+      "Consultas parametrizadas separam valores da estrutura SQL. A codificação de saída adequada ao contexto ajuda a prevenir XSS.",
+      "CSRF envolve solicitações indesejadas em uma sessão autenticada. Tokens de proteção ajudam a validar a solicitação."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Parametrizar consultas ajuda a prevenir injeção SQL nos valores tratados."
+      },
+      {
+        "key": "C",
+        "text": "Uma aplicação autenticada por cookies pode precisar de proteção contra CSRF."
+      }
+    ]
+  },
+  "50": {
+    "title": "Criptografia",
+    "summary": "Separe sigilo, verificação de autoria e integridade.",
+    "points": [
+      "Criptografia simétrica usa segredo compartilhado. Criptografia assimétrica usa um par de chaves relacionadas.",
+      "Assinaturas digitais permitem verificar origem e integridade. O conteúdo pode permanecer legível. TLS protege dados em trânsito."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Um documento assinado digitalmente pode ser lido sem descriptografia se não tiver sido cifrado.",
+        "reason": "Assinar permite verificar autoria e integridade. A confidencialidade exige proteção adicional, como cifragem."
+      },
+      {
+        "key": "E",
+        "text": "Proteger o transporte com TLS garante que o arquivo permaneça cifrado no disco do destino.",
+        "reason": "TLS protege o canal. A proteção dos arquivos no destino depende de controles de armazenamento."
+      }
+    ]
+  },
+  "51": {
+    "title": "Continuidade e recuperação",
+    "summary": "Identifique o que precisa ser recuperado e em quanto tempo.",
+    "points": [
+      "RTO expressa a meta de tempo para retomar o serviço. RPO indica o ponto de recuperação desejado em relação à perda de dados tolerada.",
+      "O plano de continuidade abrange a operação do negócio. A recuperação de desastres se concentra em restabelecer recursos após interrupções graves."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "RPO de uma hora significa que o serviço deve voltar em uma hora."
+      },
+      {
+        "key": "C",
+        "text": "Um procedimento temporário de atendimento durante indisponibilidade pode integrar a continuidade do negócio."
+      }
+    ]
+  },
+  "52": {
+    "title": "Proteção de prontuários",
+    "summary": "Controle quem acessa cada informação clínica e mantenha rastreabilidade.",
+    "points": [
+      "Menor privilégio limita permissões às tarefas de cada função. Contas individuais ajudam a atribuir ações.",
+      "A resposta a incidentes inclui avaliar impacto e preservar informações para apuração. Um alerta isolado exige análise antes de concluir o que ocorreu."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Contas compartilhadas dificultam identificar quem consultou um prontuário."
+      },
+      {
+        "key": "E",
+        "text": "O simples vínculo de trabalho com o hospital justifica acesso integral a todos os prontuários.",
+        "reason": "O acesso deve estar ligado à função e à necessidade de atendimento. Um vínculo institucional isolado não concede acesso irrestrito."
+      }
+    ]
+  },
+  "53": {
+    "title": "Protocolos e camadas",
+    "summary": "Localize a função na camada adequada antes de julgar a afirmação.",
+    "points": [
+      "IP trata de endereçamento e encaminhamento. TCP e UDP usam portas na camada de transporte.",
+      "IPv4 usa endereços de 32 bits e IPv6 de 128 bits. O STP ajuda a evitar ciclos de camada 2."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Portas TCP são campos do cabeçalho básico IPv4."
+      },
+      {
+        "key": "C",
+        "text": "O STP atua para evitar ciclos em redes comutadas com enlaces redundantes."
+      }
+    ]
+  },
+  "54": {
+    "title": "Equipamentos de rede",
+    "summary": "Observe qual endereço o equipamento consulta para encaminhar tráfego.",
+    "points": [
+      "Um switch de camada 2 aprende endereços MAC. Um roteador usa endereços IP para encaminhar pacotes entre redes.",
+      "Fibra óptica transmite sinais luminosos e é imune à interferência eletromagnética no meio óptico."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Um switch pode aprender o endereço MAC de origem de um quadro recebido."
+      },
+      {
+        "key": "C",
+        "text": "A fibra óptica é útil em ambientes com forte interferência eletromagnética."
+      }
+    ]
+  },
+  "55": {
+    "title": "Monitoramento",
+    "summary": "Diferencie coleta de métricas, armazenamento de registros e visualização.",
+    "points": [
+      "No SNMP, o gerente consulta agentes. A MIB organiza definições dos objetos gerenciados.",
+      "Zabbix pode coletar métricas e alertar. Grafana visualiza dados de diversas fontes. Elasticsearch permite pesquisar registros indexados."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A MIB é o equipamento físico que executa o gerenciamento de toda a rede."
+      },
+      {
+        "key": "E",
+        "text": "Um painel Grafana exige que toda a coleta seja realizada pelo próprio Grafana."
+      }
+    ]
+  },
+  "56": {
+    "title": "Controle de acesso à rede",
+    "summary": "Separe proteção de tráfego, gestão de identidade e controle de dispositivos.",
+    "points": [
+      "VPN cria conectividade privada sobre outra rede. O firewall aplica regras de tráfego.",
+      "IAM gerencia identidades e acessos. PAM trata de acessos privilegiados. NAC controla a admissão de dispositivos na rede."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O uso de uma VPN elimina a necessidade de verificar permissões na aplicação.",
+        "reason": "A VPN protege a conexão. A aplicação continua responsável por verificar o que cada usuário pode fazer."
+      },
+      {
+        "key": "C",
+        "text": "Uma política que restringe a entrada de dispositivos sem requisitos mínimos é compatível com NAC."
+      }
+    ]
+  },
+  "57": {
+    "title": "Virtualização",
+    "summary": "Diferencie o ambiente que executa a aplicação do sistema que o hospeda.",
+    "points": [
+      "Máquinas virtuais podem ter kernel próprio sobre um hipervisor. Contêineres Linux usuais compartilham o kernel do hospedeiro Linux.",
+      "Debian, Ubuntu e Red Hat Enterprise Linux são distribuições Linux. Windows Server é outra família de sistemas."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Cada contêiner Linux convencional precisa iniciar um kernel Linux exclusivo."
+      },
+      {
+        "key": "C",
+        "text": "Um hipervisor pode executar máquinas virtuais com sistemas convidados distintos.",
+        "reason": "O hipervisor isola máquinas virtuais e permite executar sistemas convidados compatíveis distintos."
+      }
+    ]
+  },
+  "58": {
+    "title": "Diretórios e armazenamento",
+    "summary": "Diretórios ajudam a localizar usuários e grupos. Armazenamento define como o dado é acessado.",
+    "points": [
+      "LDAP é um protocolo de acesso a diretórios. OpenLDAP o implementa e Active Directory também oferece acesso LDAP.",
+      "NAS fornece acesso a arquivos pela rede. SAN costuma apresentar blocos. DAS é ligado diretamente ao equipamento."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "O uso de LDAP não exige que o servidor seja exclusivamente OpenLDAP."
+      },
+      {
+        "key": "E",
+        "text": "NAS e SAN fornecem obrigatoriamente a mesma interface de arquivos ao cliente."
+      }
+    ]
+  },
+  "59": {
+    "title": "Planejamento de contratações",
+    "summary": "Parta da necessidade pública antes de definir a solução de TI.",
+    "points": [
+      "O estudo técnico preliminar caracteriza a necessidade e examina alternativas. O termo de referência detalha o objeto e os requisitos para contratação.",
+      "Critérios verificáveis de aceitação permitem conferir se a entrega atende ao que foi pedido. Consulte a Lei 14.133/2021, arts. 6º e 18."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O estudo técnico preliminar tem como finalidade principal atestar o recebimento definitivo do serviço."
+      },
+      {
+        "key": "C",
+        "text": "Definir os resultados esperados ajuda a comparar soluções durante o planejamento."
+      }
+    ]
+  },
+  "60": {
+    "title": "Fiscalização de TI",
+    "summary": "Verifique a unidade de pagamento e a evidência exigida para aceitar o serviço.",
+    "points": [
+      "Horas medem esforço. Entregas aceitas medem produtos conforme os critérios definidos. Uma métrica não garante automaticamente a outra.",
+      "Conforme o art. 117 da Lei 14.133/2021, o fiscal registra ocorrências e informa aos superiores o que ultrapassa sua competência."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Registrar horas trabalhadas não demonstra, por si só, que um produto cumpre os critérios de aceite."
+      },
+      {
+        "key": "E",
+        "text": "O fiscal deve decidir sozinho questões que excedam sua competência."
+      }
+    ]
+  }
+}
