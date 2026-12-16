@@ -90,6 +90,20 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         notes=db.Column(db.Text)
         review_on=db.Column(db.Date)
         updated=db.Column(db.DateTime,nullable=False,default=now)
+    class Ses2026Entry(db.Model):
+        reviewed=db.Column(db.Boolean,default=False)
+        cargo=db.Column(db.Integer,primary_key=True)
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
+        stage=db.Column(db.Integer,primary_key=True)
+        status=db.Column(db.String(30),nullable=False,default="Pendente")
+        studied_on=db.Column(db.Date)
+        questions=db.Column(db.Integer)
+        correct=db.Column(db.Integer)
+        scored=db.Column(db.Integer,nullable=False,default=0)
+        minutes=db.Column(db.Integer)
+        notes=db.Column(db.Text)
+        review_on=db.Column(db.Date)
+        updated=db.Column(db.DateTime,nullable=False,default=now)
     from stage_summary import summarize_stages,stage_metrics
     def stage_data(uid):
         entries={e.activity_id:e for e in SheetEntry.query.filter_by(user_id=uid).all()}
@@ -103,9 +117,37 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
     ActiveNotice,NoticeTopic=install_notice(bp,db,require,SheetEntry,plan,now,stage_data=stage_data,sequence=sequence)
     from dashboard import install as install_dashboard
     ReviewCompletion=install_dashboard(bp,db,require,SheetEntry,plan,study_today,next_review,effective_entries=effective_entries,stage_names=stage_names,stage_members=stage_members)
+    ses=json.loads((Path(__file__).parent/"data"/"ses_df_2026.json").read_text(encoding="utf-8"))
+    cargos={int(k):v[0] for k,v in ses.items() if k!="0"}
+
+    def ses_plan(cargo):
+        if cargo not in cargos:abort(404)
+        rows={}
+        spans={}
+        for key,section in (("0","Gerais · 17.2.2"),(str(cargo),"Específicos · 17.2.3")):
+            for subject,items in ses[key][1]:
+                start=len(rows)+1
+                for title in items:
+                    n=len(rows)+1
+                    rows[n]=dict(id=n,title=title,subject=subject,section=section)
+                spans[subject]=(start,len(rows))
+        members={n:[n] for n in rows}
+        def read(uid):
+            overrides={e.stage:e for e in Ses2026Entry.query.filter_by(user_id=uid,cargo=cargo)}
+            reviewed={(e.stage,e.review_on) for e in overrides.values() if e.reviewed}
+            return summarize_stages(members,{},overrides,reviewed),{}
+        return rows,{n:n for n in rows},{n:a["title"] for n,a in rows.items()},members,spans,list(spans),read
+
+    @bp.get("/study-sheet/ses/<int:cargo>")
+    def ses_sheet(cargo):
+        return render_sheet(require(),cargo,*ses_plan(cargo))
+
     @bp.get("/study-sheet")
     def study_sheet():
-        u=require()
+        return render_sheet(require(),0,by_id,sequence,stage_names,stage_members,ranges,subjects,stage_data)
+
+    def render_sheet(u,cargo,by_id,sequence,stage_names,stage_members,ranges,subjects,stage_data):
+        stage_count=len(stage_names)
         summaries,legacy=stage_data(u.id)
         today=study_today()
         metrics=stage_metrics(summaries,today)
@@ -118,11 +160,11 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         stage_end=request.args.get("stage_end",type=int)
         if stage is not None:stage=max(1,min(stage_count,stage))
         if stage_end is not None:stage_end=max(stage or 1,min(stage_count,stage_end))
-        active=db.session.get(ActiveNotice,u.id)
+        active=None if cargo else db.session.get(ActiveNotice,u.id)
         linked=set()
         if active:
             for topic in NoticeTopic.query.filter_by(version_id=active.version_id).all():linked.update(json.loads(topic.confirmed_ids))
-        official=request.args.get("official")=="1"
+        official=not cargo and request.args.get("official")=="1"
         def matches(n,ids):
             s=summaries[n];a=by_id[ids[0]]
             if stage is not None and stage_end is None and n!=stage:return False
@@ -142,22 +184,28 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         if not scroll_target and request.args.get("page",1,type=int)>1 and rows:
             scroll_target=rows[min((request.args.get("page",1,type=int)-1)*50,len(rows)-1)]["id"]
         sy=Syllabus.__table__;ro=db.metadata.tables["role"];co=db.metadata.tables["contest"]
-        owned=db.session.execute(db.select(sy.c.id,sy.c.original).select_from(sy.join(ro,sy.c.role_id==ro.c.id).join(co,ro.c.contest_id==co.c.id)).where(co.c.owner_id==u.id,co.c.organ=="SEDF — preparação pré-edital")).all()
+        owned=[] if cargo else db.session.execute(db.select(sy.c.id,sy.c.original).select_from(sy.join(ro,sy.c.role_id==ro.c.id).join(co,ro.c.contest_id==co.c.id)).where(co.c.owner_id==u.id,co.c.organ=="SEDF — preparação pré-edital")).all()
         links={}
         for iid,original in owned:
             prefix=original.split(" | ")[0]
             if prefix.startswith("Etapa ") and prefix[6:].isdigit():links[int(prefix[6:])]=iid
         history={n:[dict(activity=by_id[i],entry=legacy[i]) for i in ids if i in legacy] for n,ids in stage_members.items()}
-        return render_template("study_sheet.html",u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=metrics["completed"],ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=metrics["total"],correct=metrics["correct"],scored=metrics["scored"],completed=metrics["completed"],due=metrics["due"],count=stage_count,today=today,links=links,active=active,official=official,linked=linked,history=history,stage_members=stage_members)
+        return render_template("study_sheet.html",cargo=cargo,cargos=cargos,sheet_path=request.path,u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=metrics["completed"],ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=metrics["total"],correct=metrics["correct"],scored=metrics["scored"],completed=metrics["completed"],due=metrics["due"],count=stage_count,today=today,links=links,active=active,official=official,linked=linked,history=history,stage_members=stage_members)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         require()
         return jsonify(error="A planilha foi consolidada por etapa. Recarregue a página para salvar sem alterar o histórico.",conflict=True),409
 
     @bp.post("/study-sheet/stage/<int:n>")
-    def save_stage(n):
+    @bp.post("/study-sheet/ses/<int:cargo>/stage/<int:n>")
+    def save_stage(n,cargo=0):
+        if request.view_args.get("cargo")==0:abort(404)
+        members,read=stage_members,stage_data
+        if cargo:
+            _,_,_,members,_,_,read=ses_plan(cargo)
+
         u=require()
-        if n not in stage_members:abort(404)
+        if n not in members:abort(404)
         data=request.get_json(silent=True)
         if not isinstance(data,dict):return jsonify(error="Dados inválidos"),400
         def number(key):
@@ -182,20 +230,25 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         # Serialize edits per user; original rows remain untouched.
         user_table=db.metadata.tables["user"]
         db.session.execute(db.select(user_table.c.id).where(user_table.c.id==u.id).with_for_update()).first()
-        summaries,_=stage_data(u.id)
+        summaries,_=read(u.id)
         prior=summaries[n]
         if data.get("version")!=prior.version:
             db.session.rollback()
             return jsonify(error="Esta etapa foi alterada em outra aba. Copie seu texto e recarregue.",conflict=True),409
-        e=db.session.get(StudyStageEntry,(u.id,n),with_for_update=True)
-        if not e:e=StudyStageEntry(user_id=u.id,stage=n);db.session.add(e)
+        model=Ses2026Entry if cargo else StudyStageEntry
+        key=dict(user_id=u.id,stage=n)
+        if cargo:key["cargo"]=cargo
+        e=db.session.get(model,key,with_for_update=True)
+        if not e:e=model(**key);db.session.add(e)
         scored=prior.scored if questions==prior.questions and correct==prior.correct else (questions or 0 if correct is not None else 0)
+        if cargo:
+            e.reviewed=bool(review and data.get("reviewed") is True)
         e.status=status;e.questions=questions;e.correct=correct;e.scored=scored;e.minutes=minutes;e.studied_on=studied;e.review_on=review;e.notes=notes;e.updated=now()
         try:db.session.commit()
         except IntegrityError:
             db.session.rollback();return jsonify(error="Conflito ao salvar. Tente novamente."),409
         except Exception:
             db.session.rollback();return jsonify(error="Não foi possível salvar no banco. Tente novamente."),503
-        summaries,_=stage_data(u.id)
+        summaries,_=read(u.id)
         metrics=stage_metrics(summaries,study_today())
         return jsonify(ok=True,version=summaries[n].version,studied_on=studied.isoformat() if studied else "",review_on=review.isoformat() if review else "",percent=round(100*correct/scored,1) if scored and correct is not None else None,metrics=metrics)
