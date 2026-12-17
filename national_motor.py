@@ -1,0 +1,436 @@
+"""Persistent nationwide content queue, independent of personal study records."""
+import hashlib
+import json
+import os
+import threading
+from datetime import timedelta, datetime
+from zoneinfo import ZoneInfo
+from io import BytesIO
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from sqlalchemy import text
+from sqlalchemy.orm import defer
+from pypdf import PdfReader
+import learning
+import nutrition_library
+import pdf_catalog
+import national_sources as sources
+import national_content as content
+
+def setting(name,default,low,high):
+    try:return max(low,min(high,int(os.getenv(name,str(default)))))
+    except ValueError:return default
+
+def install(app,db,require,now,StudyPDF,PDFTrash):
+    bp=Blueprint("national_motor",__name__)
+
+    class NationalSource(db.Model):
+        key=db.Column(db.String(120),primary_key=True)
+        url=db.Column(db.String(900),nullable=False)
+        last_check=db.Column(db.DateTime)
+        status=db.Column(db.String(240),default="Aguardando coleta")
+        total=db.Column(db.Integer,default=0)
+    class NationalLead(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        key=db.Column(db.String(64),unique=True,nullable=False)
+        url=db.Column(db.String(900),nullable=False)
+        title=db.Column(db.String(260),nullable=False)
+        board=db.Column(db.String(120),nullable=False)
+        state=db.Column(db.String(40),default="pendente",index=True)
+        checked=db.Column(db.DateTime,index=True)
+        error=db.Column(db.String(500))
+    class NationalExam(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        key=db.Column(db.String(64),unique=True,nullable=False)
+        lead_id=db.Column(db.Integer,db.ForeignKey("national_lead.id"),index=True)
+        title=db.Column(db.String(260),nullable=False)
+        board=db.Column(db.String(120),nullable=False)
+        url=db.Column(db.String(900),nullable=False)
+        official_pdf=db.Column(db.String(900),nullable=False)
+        fingerprint=db.Column(db.String(64),nullable=False)
+        started=db.Column(db.String(10))
+        deadline=db.Column(db.String(10))
+        state=db.Column(db.String(40),nullable=False,index=True)
+        created=db.Column(db.DateTime,default=now)
+        updated=db.Column(db.DateTime,default=now)
+        detail=db.Column(db.String(500))
+    class NationalChunk(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        exam_id=db.Column(db.Integer,db.ForeignKey("national_exam.id"),index=True,nullable=False)
+        ordinal=db.Column(db.Integer,nullable=False)
+        body=db.Column(db.Text,nullable=False)
+        result=db.Column(db.Text)
+        state=db.Column(db.String(30),default="pendente",index=True)
+        tries=db.Column(db.Integer,default=0)
+        retry=db.Column(db.DateTime)
+        error=db.Column(db.String(500))
+        __table_args__=(db.UniqueConstraint("exam_id","ordinal"),)
+    class NationalRole(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        exam_id=db.Column(db.Integer,db.ForeignKey("national_exam.id"),index=True,nullable=False)
+        key=db.Column(db.String(64),nullable=False)
+        name=db.Column(db.String(180),nullable=False)
+        ses_code=db.Column(db.Integer,index=True)
+        __table_args__=(db.UniqueConstraint("exam_id","key"),)
+    class NationalMaterial(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        key=db.Column(db.String(64),unique=True,nullable=False)
+        exam_id=db.Column(db.Integer,db.ForeignKey("national_exam.id"),index=True,nullable=False)
+        subject=db.Column(db.String(200),nullable=False)
+        scope=db.Column(db.Text,nullable=False)
+        state=db.Column(db.String(30),default="pendente",index=True)
+        data=db.Column(db.LargeBinary)
+        pages=db.Column(db.Integer)
+        bundle_stage=db.Column(db.Integer)
+        tries=db.Column(db.Integer,default=0)
+        retry=db.Column(db.DateTime)
+        error=db.Column(db.String(500))
+        created=db.Column(db.DateTime,default=now)
+    class NationalStep(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        role_id=db.Column(db.Integer,db.ForeignKey("national_role.id"),nullable=False,index=True)
+        material_id=db.Column(db.Integer,db.ForeignKey("national_material.id"),nullable=False,index=True)
+        ordinal=db.Column(db.Integer,nullable=False)
+        section=db.Column(db.String(140),nullable=False)
+        __table_args__=(db.UniqueConstraint("role_id","ordinal"),)
+    class NationalCopy(db.Model):
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
+        step_id=db.Column(db.Integer,db.ForeignKey("national_step.id"),primary_key=True)
+        pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),unique=True,nullable=False)
+    class NationalCall(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        created=db.Column(db.DateTime,default=now,index=True)
+        purpose=db.Column(db.String(25),nullable=False)
+    class NationalMotorState(db.Model):
+        id=db.Column(db.Integer,primary_key=True)
+        last_scan=db.Column(db.DateTime)
+        last_cycle=db.Column(db.DateTime)
+        ai_pause=db.Column(db.DateTime)
+        detail=db.Column(db.String(500))
+        turn=db.Column(db.Integer,default=0)
+
+    calls_limit=lambda:setting("AUTO_CONTENT_DAILY_LIMIT",12,0,50)
+    def enabled():
+        return os.getenv("AUTO_CONTENT_ENABLED","1")=="1"
+    def ai_enabled():
+        return enabled() and os.getenv("AUTO_CONTENT_GROQ_ENABLED","1")=="1" and learning.provider()=="groq" and learning.enabled() and calls_limit()>0
+    def br_today():
+        return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+    def state():
+        s=db.session.get(NationalMotorState,1)
+        if not s:
+            s=NationalMotorState(id=1);db.session.add(s);db.session.flush()
+        return s
+    def error_text(exc):
+        # No API response bodies, URL tokens or credentials in the UI.
+        if isinstance(exc,ValueError):return str(exc)[:400]
+        return "Falha temporária de coleta ou processamento ("+type(exc).__name__+")."
+    def role_key(name):return hashlib.sha256(sources.norm(name).encode()).hexdigest()
+    def add_role(exam,name,code=None):
+        key=role_key(name);r=NationalRole.query.filter_by(exam_id=exam.id,key=key).first()
+        if not r:r=NationalRole(exam_id=exam.id,key=key,name=name[:180],ses_code=code);db.session.add(r);db.session.flush()
+        return r
+    def material(exam,subject,scope,bundle=None):
+        key=content.material_key(exam.key,subject,scope,exam.board)
+        m=NationalMaterial.query.filter_by(key=key).options(defer(NationalMaterial.data)).first()
+        if not m:
+            m=NationalMaterial(key=key,exam_id=exam.id,subject=subject,scope=scope,state="pronto" if bundle else "pendente",bundle_stage=bundle)
+            db.session.add(m);db.session.flush()
+        elif bundle and not m.bundle_stage:
+            m.bundle_stage=bundle;m.state="pronto"
+        return m
+    def seed_ses():
+        # The official-program plan is already versioned in the project. Match the
+        # 48 authored PDFs by literal subject/scope; never copy another user's marks.
+        key=hashlib.sha256(b"ses-df-edital-2026-12-15").hexdigest()
+        if NationalExam.query.filter_by(key=key).first():return
+        e=NationalExam(key=key,title="SES-DF — Edital de 15/12/2026",board="Cebraspe",url="/study-sheet/ses/20",official_pdf="Programa SES-DF já cadastrado na plataforma",fingerprint=key,state="programa cadastrado",detail="Datas de inscrição não verificadas pelo motor; consultar edital.")
+        db.session.add(e);db.session.flush()
+        bundled={(sources.norm(x["subject"]),sources.norm(x["scope"])):n for n,x in nutrition_library.catalog().items()}
+        material_ids={}
+        for role in pdf_catalog.ses_roles():
+            r=add_role(e,role["name"],role["id"])
+            for n,row in pdf_catalog.ses_stages(role["id"]).items():
+                subject,scope=row["subject"],row["title"]
+                k=content.material_key(e.key,subject,scope,e.board)
+                if k not in material_ids:
+                    m=material(e,subject,scope,bundled.get((sources.norm(subject),sources.norm(scope))));material_ids[k]=m.id
+                db.session.add(NationalStep(role_id=r.id,material_id=material_ids[k],ordinal=n,section=row["section"]))
+        db.session.commit()
+    def add_lead(url,title,board):
+        if len(url)>900:return False
+        key=hashlib.sha256(url.encode()).hexdigest()
+        l=NationalLead.query.filter_by(key=key).first()
+        if l:return False
+        db.session.add(NationalLead(key=key,url=url,title=(title or "Edital localizado")[:260],board=board,state="pendente"));return True
+    def discover_one():
+        # Rotate sources, instead of issuing hundreds of requests simultaneously.
+        existing={x.key:x for x in NationalSource.query.all()}
+        chosen=min(sources.SOURCES,key=lambda x:existing[x[0]].last_check if x[0] in existing and existing[x[0]].last_check else datetime.min)
+        board,url,_=chosen;row=existing.get(board)
+        if row and row.last_check and row.last_check>now()-timedelta(hours=3):return
+        if not row:row=NationalSource(key=board,url=url);db.session.add(row)
+        try:
+            links=sources.discover(chosen);added=0
+            # The complete index is saved as lightweight leads; requests are queued.
+            for href,title in links[:1500]:
+                if add_lead(href,title,board):added+=1
+            row.total=len(links);row.status=f"{len(links)} links identificados; {added} novos. Abertura não presumida."
+        except Exception as exc:
+            db.session.rollback()
+            row=db.session.get(NationalSource,board)
+            if not row:row=NationalSource(key=board,url=url);db.session.add(row)
+            row.status=error_text(exc)
+        row.last_check=now();state().last_scan=now();db.session.commit()
+
+    def check_lead():
+        # Prefer official leads. Revisit checked sources once daily for changes.
+        cutoff=now()-timedelta(hours=24)
+        q=NationalLead.query.filter(db.or_(NationalLead.checked.is_(None),NationalLead.checked<cutoff))
+        lead=q.order_by(db.case((NationalLead.checked.is_(None),0),else_=1),
+                        db.case((NationalLead.board=="PCI (pistas)",1),else_=0),
+                        NationalLead.checked.asc().nullsfirst(),NationalLead.id).first()
+        if not lead:return
+        lid=lead.id
+        try:
+            if lead.board=="PCI (pistas)" and not sources.official(lead.url):
+                p=sources.page(lead.url);matches=sources.official_links(p)
+                for url,label in matches:add_lead(url,label,"Fonte oficial")
+                lead.state="pista";lead.error=f"{len(matches)} links oficiais identificados; notícia não comprova inscrições."
+            else:
+                if not sources.official(lead.url):raise ValueError("Aguardando link oficial.")
+                from urllib.parse import urlsplit
+                direct=urlsplit(lead.url).path.lower().endswith(".pdf")
+                prepared=None
+                if direct:
+                    prepared=sources.read_notice(lead.url)
+                    dates=sources.open_evidence(" ".join(t for _,t in prepared[2]),br_today())
+                    title=lead.title
+                else:
+                    p=sources.page(lead.url);dates=sources.open_evidence(p.body,br_today());title=p.title or lead.title
+                if not dates:
+                    lead.state="a conferir";lead.error="Não foi possível confirmar inscrições abertas pelas datas e status da página oficial."
+                    for e in NationalExam.query.filter_by(lead_id=lead.id).filter(NationalExam.state.notin_(("encerrado","conferir"))).all():
+                        e.detail="A situação atual não foi confirmada na fonte; geração suspensa até nova confirmação."
+                        # Keep previously generated PDFs and extracted state, but prevent new generation.
+
+                else:
+                    candidates=[(lead.url,lead.title,1)] if direct else sources.pdf_links(p)
+                    if not candidates:raise ValueError("Edital de abertura em PDF não identificado na página oficial.")
+                    errors=[];found=False
+                    # Process every opening document available (some boards publish by cargo/nível).
+                    for href,label,_ in candidates[:3]:
+                        try:
+                            final,digest,pages=prepared if direct else sources.read_notice(href)
+                            key=hashlib.sha256(("official:"+digest).encode()).hexdigest()
+                            e=NationalExam.query.filter_by(key=key).first()
+                            if not e:
+                                # Same official URL with changed bytes: keep old notes but stop generating from superseded program.
+                                for previous in NationalExam.query.filter_by(official_pdf=final).filter(NationalExam.fingerprint!=digest,NationalExam.state!="substituído").all():
+                                    previous.state="substituído";previous.detail="Uma nova versão foi identificada na mesma URL oficial. As cópias antigas foram preservadas."
+                                e=NationalExam(key=key,lead_id=lead.id,title=title[:260],board=lead.board if lead.board!="Fonte oficial" else "Não identificada",url=lead.url,official_pdf=final,fingerprint=digest,started=dates[0],deadline=dates[1],state="extraindo")
+                                db.session.add(e);db.session.flush()
+                                for n,chunk in enumerate(sources.chunks(pages),1):
+                                    db.session.add(NationalChunk(exam_id=e.id,ordinal=n,body=chunk))
+                            else:
+                                e.started,e.deadline=dates;e.updated=now()
+                                prior=db.session.get(NationalLead,e.lead_id) if e.lead_id else None
+                                if prior and prior.state!="aberto":e.lead_id=lead.id
+                            found=True
+                        except Exception as exc:errors.append(error_text(exc))
+                    if not found:raise ValueError(errors[0] if errors else "Nenhum edital legível.")
+                    lead.state="aberto";lead.error="Edital oficial localizado; extração por etapas." if not errors else "Alguns documentos requerem conferência."
+        except Exception as exc:
+            db.session.rollback();lead=db.session.get(NationalLead,lid)
+            lead.state="a conferir";lead.error=error_text(exc)
+        lead.checked=now();db.session.commit()
+    def age_status():
+        today=br_today()
+        for e in NationalExam.query.filter(NationalExam.deadline.isnot(None)).all():
+            try:
+                expired=datetime.strptime(e.deadline,"%d/%m/%Y").date()<today
+            except ValueError:continue
+            if expired and e.state not in ("encerrado","substituído"):
+                e.state="encerrado";e.updated=now()
+        db.session.commit()
+    def count_calls():
+        since=now().replace(hour=0,minute=0,second=0,microsecond=0)
+        return NationalCall.query.filter(NationalCall.created>=since).count()
+    def budget(purpose):
+        if not ai_enabled():return False
+        s=state()
+        if s.ai_pause and s.ai_pause>now():return False
+        if count_calls()>=calls_limit():return False
+        # Respect the existing app-wide allowance as well as background cap.
+        since=now().replace(hour=0,minute=0,second=0,microsecond=0)
+        usage=db.metadata.tables.get("ai_usage")
+        interactive=db.session.execute(db.select(db.func.count()).select_from(usage).where(usage.c.created>=since)).scalar() if usage is not None else 0
+        if interactive+count_calls()>=setting("AI_DAILY_GLOBAL_LIMIT",50,1,500):return False
+        db.session.add(NationalCall(purpose=purpose));db.session.commit();return True
+    def retry_item(item,exc):
+        item.tries=(item.tries or 0)+1;item.error=error_text(exc)
+        # Quota interruptions are not a permanent content failure.
+        quota=re_search_quota(item.error)
+        if quota:
+            item.tries=max(0,item.tries-1);item.retry=now()+timedelta(hours=24);state().ai_pause=item.retry;item.state="pendente"
+        elif item.tries>=3:item.state="conferir";item.retry=None
+        else:item.state="pendente";item.retry=now()+timedelta(minutes=30*item.tries)
+        db.session.commit()
+    def re_search_quota(value):
+        return any(x in value.casefold() for x in ("429","cota","limite","saldo","401","403","chave groq","modelo"))
+    def finalize_exam(eid):
+        e=db.session.get(NationalExam,eid)
+        chunks=NationalChunk.query.filter_by(exam_id=eid).order_by(NationalChunk.ordinal).all()
+        if any(c.state=="pendente" for c in chunks):return
+        roles={};topics=[];incomplete=any(c.state!="pronto" for c in chunks)
+        for c in chunks:
+            if c.state!="pronto":continue
+            parsed=json.loads(c.result)
+            for r in parsed["roles"]:roles.setdefault(sources.norm(r),r)
+            for row in parsed["topics"]:
+                for r in row["roles"]:
+                    if r!="*":roles.setdefault(sources.norm(r),r)
+                topics.append(row)
+        if not roles or not topics:
+            e.state="conferir";e.detail="Não foi possível identificar cargos e programa com evidência literal.";db.session.commit();return
+        mapping={k:add_role(e,r) for k,r in roles.items()}
+        for key,r in mapping.items():
+            seen=set();ordinal=0
+            for t in topics:
+                if "*" not in t["roles"] and key not in {sources.norm(x) for x in t["roles"]}:continue
+                m=material(e,t["subject"],t["scope"])
+                if m.id in seen:continue
+                seen.add(m.id);ordinal+=1
+                if not NationalStep.query.filter_by(role_id=r.id,ordinal=ordinal).first():db.session.add(NationalStep(role_id=r.id,material_id=m.id,ordinal=ordinal,section=t["section"]))
+        e.state="parcial" if incomplete else "programa extraído"
+        e.detail="Extração parcial: há trechos para conferência." if incomplete else "Extração automática com evidência literal; confira eventuais omissões e retificações."
+        e.updated=now();db.session.commit()
+    def extract_one():
+        c=NationalChunk.query.join(NationalExam,NationalExam.id==NationalChunk.exam_id).filter(NationalExam.state=="extraindo",NationalExam.lead_id.in_(db.select(NationalLead.id).where(NationalLead.state=="aberto")),NationalChunk.state=="pendente",db.or_(NationalChunk.retry.is_(None),NationalChunk.retry<=now())).options(defer(NationalChunk.result)).order_by(NationalChunk.exam_id,NationalChunk.ordinal).first()
+        if not c or not budget("extracao"):return False
+        cid=c.id;eid=c.exam_id
+        try:
+            # Groq only. No provider fallback to a paid API.
+            raw=content.groq_json(content.EXTRACT_PROMPT,{"trecho":c.body})
+            parsed=content.parse_chunk(raw,c.body)
+            c.result=json.dumps(parsed,ensure_ascii=False);c.state="pronto";c.error=None;db.session.commit()
+        except Exception as exc:
+            db.session.rollback();retry_item(db.session.get(NationalChunk,cid),exc)
+        finalize_exam(eid);return True
+    def generate_one():
+        q=NationalMaterial.query.join(NationalExam,NationalExam.id==NationalMaterial.exam_id).filter(NationalExam.state.in_(("programa cadastrado","programa extraído","parcial")),db.or_(NationalExam.lead_id.is_(None),NationalExam.lead_id.in_(db.select(NationalLead.id).where(NationalLead.state=="aberto"))),NationalMaterial.state=="pendente",db.or_(NationalMaterial.retry.is_(None),NationalMaterial.retry<=now())).options(defer(NationalMaterial.data))
+        prefer_new=(state().turn or 0)%4<2
+        prefer=NationalExam.lead_id.isnot(None) if prefer_new else NationalExam.lead_id.is_(None)
+        m=q.filter(prefer).order_by(NationalMaterial.tries,NationalMaterial.id).first() or q.order_by(NationalMaterial.tries,NationalMaterial.id).first()
+        if not m or not budget("apostila"):return False
+        mid=m.id
+        try:
+            e=db.session.get(NationalExam,m.exam_id)
+            fmt=learning.format_for(e.board)
+            ctx=dict(contest=e.title,board=e.board,subject=m.subject,topic=m.scope,scope=m.scope,source=e.official_pdf,format=fmt)
+            raw=content.groq_json(content.LESSON_PROMPT,ctx)
+            data=content.validate_lesson(raw,fmt);pdf=content.pdf_bytes(ctx,data)
+            reader=pdf_catalog.validate_pdf(pdf)
+            m.data=pdf;m.pages=len(reader.pages);m.state="pronto";m.error=None;db.session.commit()
+        except Exception as exc:
+            db.session.rollback();retry_item(db.session.get(NationalMaterial,mid),exc)
+        return True
+    def cycle():
+        seed_ses()
+        discover_one();check_lead();age_status()
+        s=state();s.turn=(s.turn or 0)+1;turn=s.turn;db.session.commit()
+        # Alternate extraction and lesson generation so new notices do not starve content.
+        if turn%2:
+            if not extract_one():generate_one()
+        else:
+            if not generate_one():extract_one()
+        s=state();s.last_cycle=now();s.detail="Ciclo concluído. Materiais e marcações pessoais preservados.";db.session.commit()
+    started=False
+    def start():
+        nonlocal started
+        if started or not enabled() or learning.provider()=="chatgpt_plan" or db.engine.dialect.name!="postgresql":return
+        started=True
+        def loop():
+            import time
+            # One worker across processes and deployments; connection-scoped lock
+            # is released automatically if a process stops.
+            while True:
+                try:
+                    with app.app_context():
+                        with db.engine.connect() as gate:
+                            locked=gate.execute(text("SELECT pg_try_advisory_lock(892612170331)")).scalar()
+                            if locked:
+                                try:cycle()
+                                except Exception:
+                                    db.session.rollback();app.logger.exception("Motor nacional: falha em ciclo")
+                                    try:s=state();s.last_cycle=now();s.detail="Ciclo interrompido; nova tentativa automática.";db.session.commit()
+                                    except Exception:db.session.rollback()
+                                finally:gate.execute(text("SELECT pg_advisory_unlock(892612170331)"))
+                except Exception:app.logger.exception("Motor nacional indisponível; nova tentativa")
+                time.sleep(setting("AUTO_CONTENT_INTERVAL_SECONDS",180,120,3600))
+        threading.Thread(target=loop,name="estudo-motor-nacional",daemon=True).start()
+
+    def back_for_step(step):
+        role=db.session.get(NationalRole,step.role_id)
+        if role.ses_code:return url_for("pdf_workspace.ses_cargo",cargo=role.ses_code,stage=step.ordinal)
+        return url_for("national_motor.role_page",rid=role.id)+"#etapa-"+str(step.ordinal)
+    def link_for_pdf(pid):
+        cp=NationalCopy.query.filter_by(pdf_id=pid).first()
+        if not cp:return None
+        st=db.session.get(NationalStep,cp.step_id)
+        return back_for_step(st) if st else None
+    def personal_pdf_ids():return db.select(NationalCopy.pdf_id)
+    def ses_counts():
+        return {code:ready for code,ready in db.session.query(NationalRole.ses_code,db.func.count(NationalStep.id)).join(NationalStep,NationalStep.role_id==NationalRole.id).join(NationalMaterial,NationalStep.material_id==NationalMaterial.id).filter(NationalRole.ses_code.isnot(None),NationalMaterial.state=="pronto").group_by(NationalRole.ses_code)}
+    def ses_rows(cargo,u):
+        r=NationalRole.query.filter_by(ses_code=cargo).first()
+        if not r:return {}
+        return rows_for_role(r,u)
+    def rows_for_role(r,u):
+        rows=db.session.query(NationalStep,NationalMaterial).join(NationalMaterial,NationalStep.material_id==NationalMaterial.id).filter(NationalStep.role_id==r.id).options(defer(NationalMaterial.data)).order_by(NationalStep.ordinal).all()
+        cps={x.step_id:x.pdf_id for x in NationalCopy.query.filter_by(user_id=u.id).all()}
+        trashed={n for n, in db.session.execute(db.select(PDFTrash.pdf_id).where(PDFTrash.pdf_id.in_(list(cps.values())))).all()} if cps else set()
+        return {s.ordinal:dict(step=s,material=m,pdf_id=cps.get(s.id),trashed=cps.get(s.id) in trashed) for s,m in rows}
+    @bp.get("/pdfs/nacional")
+    def home():
+        require()
+        # Display real status, never mock counts or unverified vacancies.
+        exams=NationalExam.query.order_by(NationalExam.created.desc()).all()
+        counts={r[0]:dict(total=r[1],ready=r[2] or 0) for r in db.session.query(NationalRole.exam_id,db.func.count(NationalStep.id),db.func.sum(db.case((NationalMaterial.state=="pronto",1),else_=0))).join(NationalStep,NationalStep.role_id==NationalRole.id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id).group_by(NationalRole.exam_id)}
+        leads=NationalLead.query.filter(NationalLead.state!="aberto").order_by(NationalLead.checked.desc().nullslast(),NationalLead.id.desc()).limit(30).all()
+        stats={"ready":NationalMaterial.query.filter_by(state="pronto").count(),"pending":NationalMaterial.query.filter_by(state="pendente").count(),"review":NationalMaterial.query.filter_by(state="conferir").count(),"leads":NationalLead.query.count(),"calls":count_calls(),"limit":calls_limit()}
+        return render_template("national_motor.html",page="home",exams=exams,counts=counts,leads=leads,stats=stats,sources=NationalSource.query.order_by(NationalSource.key).all(),motor=db.session.get(NationalMotorState,1),enabled=enabled(),ai_enabled=ai_enabled())
+    @bp.get("/pdfs/nacional/concurso/<int:eid>")
+    def exam_page(eid):
+        require();e=db.get_or_404(NationalExam,eid)
+        roles=NationalRole.query.filter_by(exam_id=eid).order_by(NationalRole.name).all()
+        counts={r[0]:dict(total=r[1],ready=r[2] or 0) for r in db.session.query(NationalStep.role_id,db.func.count(NationalStep.id),db.func.sum(db.case((NationalMaterial.state=="pronto",1),else_=0))).join(NationalRole,NationalRole.id==NationalStep.role_id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id).filter(NationalRole.exam_id==eid).group_by(NationalStep.role_id)}
+        chunks=NationalChunk.query.filter_by(exam_id=eid).count();done=NationalChunk.query.filter_by(exam_id=eid,state="pronto").count()
+        return render_template("national_motor.html",page="exam",exam=e,roles=roles,counts=counts,chunks=chunks,done=done)
+    @bp.get("/pdfs/nacional/cargo/<int:rid>")
+    def role_page(rid):
+        u=require();r=db.get_or_404(NationalRole,rid)
+        if r.ses_code:return redirect(url_for("pdf_workspace.ses_cargo",cargo=r.ses_code))
+        e=db.session.get(NationalExam,r.exam_id);rows=rows_for_role(r,u)
+        return render_template("national_motor.html",page="role",exam=e,role=r,rows=rows)
+    @bp.post("/pdfs/nacional/etapa/<int:sid>/abrir")
+    def open_step(sid):
+        u=require();s=db.get_or_404(NationalStep,sid);m=db.session.get(NationalMaterial,s.material_id)
+        if not m or m.state!="pronto":abort(404)
+        # The existing Nutricionista collection retains its original personal copy.
+        role=db.session.get(NationalRole,s.role_id)
+        if role.ses_code==20 and m.bundle_stage==s.ordinal:
+            return redirect(url_for("pdf_workspace.nutrition_collection",stage=s.ordinal))
+        db.session.execute(db.select(db.metadata.tables["user"].c.id).where(db.metadata.tables["user"].c.id==u.id).with_for_update()).first()
+        copy=db.session.get(NationalCopy,(u.id,sid))
+        if copy:
+            if db.session.get(PDFTrash,copy.pdf_id):flash("Restaure sua cópia para recuperar suas marcações.");return redirect(back_for_step(s))
+            return redirect(url_for("pdf_workspace.editor",pid=copy.pdf_id))
+        raw=nutrition_library.pdf_for(m.bundle_stage) if m.bundle_stage else m.data
+        if not raw:abort(404)
+        pages=len(PdfReader(BytesIO(raw)).pages)
+        doc=StudyPDF(user_id=u.id,title=(f"{role.name} • Etapa {s.ordinal}: {m.subject} — {m.scope}")[:200],data=raw,pages=pages)
+        db.session.add(doc);db.session.flush();db.session.add(NationalCopy(user_id=u.id,step_id=sid,pdf_id=doc.id));db.session.commit()
+        return redirect(url_for("pdf_workspace.editor",pid=doc.id))
+
+    app.register_blueprint(bp)
+    return {"start":start,"seed_ses":seed_ses,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids}

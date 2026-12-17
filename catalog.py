@@ -62,7 +62,9 @@ def install(app,db,User,Topic,Question,Progress,require,user,stats,progress,now)
         if not learning.enabled():raise ValueError("Conecte seu ChatGPT pelo modo pessoal (run_chatgpt_local.py connect) e selecione um modelo." if learning.provider()=="chatgpt_plan" else "Configure GROQ_API_KEY (ou a chave do provedor selecionado) na VPS para ativar o professor IA.")
         since=now().replace(hour=0,minute=0,second=0,microsecond=0)
         daily=AIUsage.query.filter(AIUsage.created>=since)
-        if daily.filter(AIUsage.user_id==u.id).count()>=int(os.getenv("AI_DAILY_USER_LIMIT","15")) or daily.count()>=int(os.getenv("AI_DAILY_GLOBAL_LIMIT","50")):raise ValueError("Limite diário de solicitações de IA atingido.")
+        motor_calls=db.metadata.tables.get("national_call")
+        background=db.session.execute(db.select(db.func.count()).select_from(motor_calls).where(motor_calls.c.created>=since)).scalar() if motor_calls is not None else 0
+        if daily.filter(AIUsage.user_id==u.id).count()>=int(os.getenv("AI_DAILY_USER_LIMIT","15")) or daily.count()+background>=int(os.getenv("AI_DAILY_GLOBAL_LIMIT","50")):raise ValueError("Limite diário de solicitações de IA atingido.")
         if AIUsage.query.filter(AIUsage.user_id==u.id,AIUsage.created>=now()-timedelta(seconds=15)).first():raise ValueError("Aguarde alguns segundos antes de solicitar outra geração.")
         db.session.add(AIUsage(user_id=u.id));db.session.commit()
     def context_for(i,t):
