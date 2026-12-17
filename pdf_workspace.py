@@ -94,6 +94,9 @@ def install(app,db,require,now):
     class PDFTrash(db.Model):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         deleted_at=db.Column(db.DateTime,nullable=False,default=now)
+    from national_motor import install as install_national_motor
+    motor=install_national_motor(app,db,require,now,StudyPDF,PDFTrash)
+    app.extensions["national_motor"]=motor
     def owned(pid):
         u=require();d=db.get_or_404(StudyPDF,pid)
         if d.user_id!=u.id or db.session.get(PDFTrash,pid):abort(404)
@@ -115,6 +118,8 @@ def install(app,db,require,now):
     def active_shared_copies():
         return db.select(PublishedStudyCopy.pdf_id).join(PublishedStudyPDF,PublishedStudyPDF.id==PublishedStudyCopy.material_id).where(PublishedStudyPDF.active.is_(True))
     def material_back(pid):
+        motor_back=motor["link_for_pdf"](pid)
+        if motor_back:return motor_back
         ses_link=db.session.get(PDFSesLink,pid)
         role_link=db.session.get(PDFRoleLink,pid)
         if ses_link:return url_for("pdf_workspace.nutrition_collection",stage=ses_link.stage)
@@ -138,7 +143,7 @@ def install(app,db,require,now):
         if request.form.get("authorized")!="1":abort(400)
         lock_owner(u)
         d=owned(pid)
-        if db.session.get(PDFSesLink,pid) or PublishedStudyCopy.query.filter_by(pdf_id=pid).first():abort(400)
+        if motor["link_for_pdf"](pid) or db.session.get(PDFSesLink,pid) or PublishedStudyCopy.query.filter_by(pdf_id=pid).first():abort(400)
         if PublishedStudyPDF.query.filter_by(source_pdf_id=pid).first():abort(409)
         try:
             location=shared_location(d)
@@ -208,7 +213,7 @@ def install(app,db,require,now):
                                seedf_count=shared.filter_by(contest="seedf").count(),
                                personal_count=StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFTrash.pdf_id)),
                                     ~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id)),~StudyPDF.id.in_(db.select(PDFRoleLink.pdf_id)),
-                                    ~StudyPDF.id.in_(active_shared_copies())).count())
+                                    ~StudyPDF.id.in_(active_shared_copies()),~StudyPDF.id.in_(motor["personal_pdf_ids"]())).count())
 
     @bp.get("/pdfs/seedf")
     def seedf_contest():
@@ -220,7 +225,8 @@ def install(app,db,require,now):
         require()
         counts={cargo:n for cargo,n in db.session.execute(db.select(PublishedStudyPDF.cargo,db.func.count(PublishedStudyPDF.id)).where(PublishedStudyPDF.active.is_(True),PublishedStudyPDF.contest=="ses").group_by(PublishedStudyPDF.cargo))}
         roles=pdf_catalog.ses_roles()
-        for role in roles:role["available"]=counts.get(role["id"],0)+(48 if role["id"]==20 else 0)
+        motor_counts=motor["ses_counts"]()
+        for role in roles:role["available"]=counts.get(role["id"],0)+(48 if role["id"]==20 else motor_counts.get(role["id"],0))
         return render_template("pdf_portal.html",page="ses",roles=roles)
 
     @bp.route("/pdfs/ses/<int:cargo>",methods=["GET","POST"])
@@ -261,7 +267,7 @@ def install(app,db,require,now):
         personal_trash=db.session.execute(db.select(StudyPDF.id,StudyPDF.title,PDFRoleLink.stage).join(PDFRoleLink,PDFRoleLink.pdf_id==StudyPDF.id).join(PDFTrash,PDFTrash.pdf_id==StudyPDF.id).where(StudyPDF.user_id==u.id,PDFRoleLink.cargo==cargo,
             ~StudyPDF.id.in_(active_shared_copies()))).all()
         return render_template("nutrition_library.html",rows=entries,all_rows=list(rows.values()),subjects=subjects,subject=subject,stage=stage,saved=saved,trashed=trashed,total=len(rows),
-            cargo=cargo,cargo_name=pdf_catalog.ses_plan()[str(cargo)][0],bundled=cargo==20,shared=shared,copies=copies,removed=removed,personal=personal,personal_trash=personal_trash,
+            cargo=cargo,cargo_name=pdf_catalog.ses_plan()[str(cargo)][0],bundled=cargo==20,shared=shared,copies=copies,removed=removed,personal=personal,personal_trash=personal_trash,engine_rows=motor["ses_rows"](cargo,u) if cargo!=20 else {},
             can_publish=administrator(u),user_id=u.id,used_copy_ids={v for v, in db.session.execute(db.select(PublishedStudyCopy.pdf_id).where(PublishedStudyCopy.user_id==u.id)).all()})
 
     @bp.post("/pdfs/<int:pid>/delete")
@@ -347,23 +353,23 @@ def install(app,db,require,now):
             db.session.add(PDFStudyLink(pdf_id=d.id,subject=subject,activity_id=anchor))
             db.session.commit()
             return redirect(url_for("pdf_workspace.editor",pid=d.id))
-        query=StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFTrash.pdf_id)),~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id)),~StudyPDF.id.in_(db.select(PDFRoleLink.pdf_id)),~StudyPDF.id.in_(active_shared_copies()))
+        query=StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFTrash.pdf_id)),~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id)),~StudyPDF.id.in_(db.select(PDFRoleLink.pdf_id)),~StudyPDF.id.in_(active_shared_copies()),~StudyPDF.id.in_(motor["personal_pdf_ids"]()))
         if subject:
             query=query.join(PDFStudyLink,PDFStudyLink.pdf_id==StudyPDF.id).filter(PDFStudyLink.subject==subject)
             if stage is not None:query=query.filter(db.or_(PDFStudyLink.activity_id.in_(stage_members[stage]),PDFStudyLink.activity_id.is_(None)))
         docs=query.options(defer(StudyPDF.data)).order_by(StudyPDF.id.desc()).all()
         links={l.pdf_id:l for l in PDFStudyLink.query.join(StudyPDF,StudyPDF.id==PDFStudyLink.pdf_id).filter(StudyPDF.user_id==u.id).all()}
-        trash=[] if readonly else StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id)),~StudyPDF.id.in_(db.select(PDFRoleLink.pdf_id)),~StudyPDF.id.in_(active_shared_copies())).join(PDFTrash,PDFTrash.pdf_id==StudyPDF.id).options(defer(StudyPDF.data)).order_by(PDFTrash.deleted_at.desc()).all()
+        trash=[] if readonly else StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id)),~StudyPDF.id.in_(db.select(PDFRoleLink.pdf_id)),~StudyPDF.id.in_(active_shared_copies()),~StudyPDF.id.in_(motor["personal_pdf_ids"]())).join(PDFTrash,PDFTrash.pdf_id==StudyPDF.id).options(defer(StudyPDF.data)).order_by(PDFTrash.deleted_at.desc()).all()
         shared,copies,removed=shared_rows(u,"seedf",0,subject,stage)
         return render_template("pdf_workspace.html",trash=trash,docs=docs,doc=None,subject=subject,stage=stage,readonly=readonly,subjects=subjects,links=links,stage_options=stage_options,stage_names=stage_names,sequence=sequence,shared=shared,copies=copies,removed=removed,can_publish=administrator(u),user_id=u.id,used_copy_ids={v for v, in db.session.execute(db.select(PublishedStudyCopy.pdf_id).where(PublishedStudyCopy.user_id==u.id)).all()},used_sources={x.source_pdf_id for x in PublishedStudyPDF.query.filter_by(publisher_id=u.id).options(defer(PublishedStudyPDF.data)).all()})
     @bp.get("/pdfs/<int:pid>")
     def editor(pid):
         d=owned(pid);link=db.session.get(PDFStudyLink,pid)
-        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,stage=link_stage(link),stage_names=stage_names,ses_link=db.session.get(PDFSesLink,pid),role_link=db.session.get(PDFRoleLink,pid),video_search_enabled=pdf_video_search.configured())
+        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,stage=link_stage(link),stage_names=stage_names,ses_link=db.session.get(PDFSesLink,pid),role_link=db.session.get(PDFRoleLink,pid),motor_back=motor["link_for_pdf"](pid),video_search_enabled=pdf_video_search.configured())
     @bp.post("/pdfs/<int:pid>/assign")
     def assign(pid):
         owned(pid)
-        if db.session.get(PDFSesLink,pid) or db.session.get(PDFRoleLink,pid) or PublishedStudyCopy.query.filter_by(pdf_id=pid).first():abort(400)
+        if motor["link_for_pdf"](pid) or db.session.get(PDFSesLink,pid) or db.session.get(PDFRoleLink,pid) or PublishedStudyCopy.query.filter_by(pdf_id=pid).first():abort(400)
         subject,stage,anchor=selected_stage(request.form)
         if not subject or stage is None:
             flash("Escolha uma disciplina e uma etapa para vincular o material.")

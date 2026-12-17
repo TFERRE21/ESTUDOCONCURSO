@@ -306,6 +306,7 @@ with app.app_context():
     try:
         db.create_all()
         seed()
+        app.extensions["national_motor"]["start"]()
     except SQLAlchemyError as exc:
         original=getattr(exc,"orig",None)
         state=getattr(original,"sqlstate",None)
