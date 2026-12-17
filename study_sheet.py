@@ -200,16 +200,17 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         if exams is not None and roles is not None:
             # The already-versioned SES plan keeps its original routes/progress.
             # Only independent motor notices appear as additional competitions.
-            records=db.session.execute(db.select(exams.c.id,exams.c.title,exams.c.board,exams.c.state,roles.c.id.label("rid"),roles.c.name)
+            records=db.session.execute(db.select(exams.c.id,exams.c.lead_id,exams.c.title,exams.c.board,exams.c.state,roles.c.id.label("rid"),roles.c.name)
                 .select_from(exams.outerjoin(roles,db.and_(roles.c.exam_id==exams.c.id,roles.c.ses_code.is_(None))))
                 .where(exams.c.lead_id.isnot(None)).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
             grouped={}
             for row in records:
-                key=f"national:{row['id']}"
-                if key not in grouped:
-                    grouped[key]={"id":key,"label":row["title"]+" · "+row["board"]+" · "+row["state"],"roles":[]}
+                archived=row["state"] in ("encerrado","substituído")
+                grouping=("archive",row["id"]) if archived else ("lead",row["lead_id"])
+                if grouping not in grouped:
+                    grouped[grouping]={"id":f"national:{row['id']}","label":row["title"]+" · "+row["board"]+(" · "+row["state"] if archived else ""),"roles":[]}
                 if row["rid"] is not None:
-                    grouped[key]["roles"].append({"id":str(row["rid"]),"label":row["name"],"path":url_for("catalog.national_sheet",rid=row["rid"])})
+                    grouped[grouping]["roles"].append({"id":str(row["rid"]),"label":row["name"],"path":url_for("catalog.national_sheet",rid=row["rid"])})
             choices.extend(grouped.values())
         return choices
 
@@ -260,6 +261,15 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         return render_sheet(require(),cargo,*ses_plan(cargo))
 
     @bp.get("/study-sheet")
+    def study_sheet_home():
+        u=require()
+        # Historical links to an exact SEEDF filter keep working. The menu
+        # itself opens the chooser without loading any user's study results.
+        legacy={k:request.args[k] for k in ("subject","stage","stage_end","status","q","activity","official","next","page") if k in request.args}
+        if legacy:return redirect(url_for("catalog.study_sheet",**legacy))
+        return render_template("study_sheet.html",u=u,selection_only=True,cargo=0,national=None,selector_catalog=selector_catalog(),selected_contest="",selected_role="")
+
+    @bp.get("/study-sheet/seedf")
     def study_sheet():
         return render_sheet(require(),0,by_id,sequence,stage_names,stage_members,ranges,subjects,stage_data)
 
@@ -307,16 +317,18 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             prefix=original.split(" | ")[0]
             if prefix.startswith("Etapa ") and prefix[6:].isdigit():links[int(prefix[6:])]=iid
         history={n:[dict(activity=by_id[i],entry=legacy[i]) for i in ids if i in legacy] for n,ids in stage_members.items()}
-        selected_contest=f"national:{national['exam_id']}" if national else ("ses" if cargo else "seedf")
+        choices=selector_catalog()
+        selected_contest=next((c["id"] for c in choices if c["id"].startswith("national:") and any(r["id"]==str(national["rid"]) for r in c["roles"])),f"national:{national['exam_id']}") if national else ("ses" if cargo else "seedf")
         selected_role=str(national["rid"]) if national else (str(cargo) if cargo else "monitor")
         stage_choices=[dict(number=n,subject=by_id[ids[0]]["subject"],title=stage_names[n]) for n,ids in stage_members.items()]
-        return render_template("study_sheet.html",cargo=cargo,cargos=cargos,national=national,selector_catalog=selector_catalog(),selected_contest=selected_contest,selected_role=selected_role,stage_choices=stage_choices,sheet_path=request.path,u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=metrics["completed"],ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=metrics["total"],correct=metrics["correct"],scored=metrics["scored"],completed=metrics["completed"],due=metrics["due"],count=stage_count,today=today,links=links,active=active,official=official,linked=linked,history=history,stage_members=stage_members)
+        return render_template("study_sheet.html",cargo=cargo,cargos=cargos,national=national,selector_catalog=choices,selected_contest=selected_contest,selected_role=selected_role,stage_choices=stage_choices,sheet_path=request.path,u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=metrics["completed"],ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=metrics["total"],correct=metrics["correct"],scored=metrics["scored"],completed=metrics["completed"],due=metrics["due"],count=stage_count,today=today,links=links,active=active,official=official,linked=linked,history=history,stage_members=stage_members)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         require()
         return jsonify(error="A planilha foi consolidada por etapa. Recarregue a página para salvar sem alterar o histórico.",conflict=True),409
 
     @bp.post("/study-sheet/stage/<int:n>")
+    @bp.post("/study-sheet/seedf/stage/<int:n>")
     @bp.post("/study-sheet/ses/<int:cargo>/stage/<int:n>")
     @bp.post("/study-sheet/national/<int:rid>/stage/<int:n>")
     def save_stage(n,cargo=0,rid=None):

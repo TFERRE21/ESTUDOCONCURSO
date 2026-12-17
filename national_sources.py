@@ -21,10 +21,29 @@ SOURCES=(
     ("Instituto AOCP","https://www.institutoaocp.org.br/concursos/status/inscricoes-abertas",r"/concursos/\d+/?$"),
     ("IBFC","https://concursos.ibfc.org.br/index/abertos/",r"/informacoes/|/concurso/|/concurso\b"),
     ("Vunesp","https://www.vunesp.com.br/?b=CONCURSOS+ABERTOS",r"/[A-Z]{2,8}\d{4,8}/?$"),
+    ("Instituto ACCESS","https://access.selecao.net.br/index/abertos/",r"/informacoes/\d+/?$"),
+    ("FAPETEC","https://fapetec.selecao.net.br/",r"/informacoes/\d+/?$"),
+    ("Selecon","https://concursos.selecon.org.br/",r"/informacoes/\d+/?$"),
+    ("FCC","https://www.concursosfcc.com.br/concursoInscricaoAberta.html",r"/concursos/[\w-]+/(?:index\.html)?$"),
+    ("IDECAN","https://portal.concursos.idecan.org.br/edital",r"/edital/ver/\d+/?$"),
     ("PCI (pistas)","https://www.pciconcursos.com.br/concursos/",r"/noticias/[^/]+"),
 )
-BOARD_HOSTS=("quadrix.org.br","cebraspe.org.br","fgv.br","institutoaocp.org.br","ibfc.org.br","vunesp.com.br","institutoavalia.org.br","institutoconsulplan.org.br","consulplan.net","cesgranrio.org.br","selecon.org.br","objetivas.com.br","fundatec.org.br","institutoaccess.org.br","idib.org.br","igeduc.org.br","ibgpconcursos.com.br","anexos-r2.selecao.net.br")
+BOARD_HOSTS=("access.selecao.net.br","fapetec.selecao.net.br","fapetec.org","access.org.br","avalia.org.br","concursosfcc.com.br","idecan.org.br","quadrix.org.br","cebraspe.org.br","fgv.br","institutoaocp.org.br","ibfc.org.br","vunesp.com.br","institutoavalia.org.br","institutoconsulplan.org.br","consulplan.net","cesgranrio.org.br","selecon.org.br","objetivas.com.br","fundatec.org.br","institutoaccess.org.br","idib.org.br","igeduc.org.br","ibgpconcursos.com.br","anexos-r2.selecao.net.br")
 PUBLIC_SUFFIX=("gov.br","leg.br","jus.br","mp.br","edu.br")
+# Official direct links located during rollout on 17/12/2026, not permanent
+# assertions of opening status. The worker rechecks every source before import.
+INITIAL_LEADS=(
+    ("https://access.selecao.net.br/informacoes/172/","Defensoria Pública do Distrito Federal — Edital 1/2026","Instituto ACCESS"),
+    ("https://access.selecao.net.br/informacoes/194/","Prefeitura de Santa Teresa (ES) — Edital 1/2026","Instituto ACCESS"),
+    ("https://access.selecao.net.br/informacoes/191/","Prefeitura de Birigui (SP) — Edital 220/2026","Instituto ACCESS"),
+    ("https://concursos.selecon.org.br/informacoes/109/","Prefeitura de Lucas do Rio Verde (MT) — Edital 001/2026","Selecon"),
+    ("https://concursos.selecon.org.br/informacoes/107/","Prefeitura de Guiratinga (MT) — Educação — Edital 001/2026","Selecon"),
+    ("https://concursos.selecon.org.br/informacoes/108/","Prefeitura de Guiratinga (MT) — Demais secretarias — Edital 002/2026","Selecon"),
+    ("https://www.concursosfcc.com.br/concursos/cetes126/index.html","CETESB — São Paulo","FCC"),
+    ("https://www.concursosfcc.com.br/concursos/dpepb126/index.html","Defensoria Pública da Paraíba","FCC"),
+    ("https://www.concursosfcc.com.br/concursos/dpesp126/index.html","Defensoria Pública de São Paulo","FCC"),
+    ("https://www.concursosfcc.com.br/concursos/dpeam124/index.html","Defensoria Pública do Amazonas","FCC"),
+)
 def norm(s):
     import unicodedata
     return " ".join(unicodedata.normalize("NFKC",s).split()).casefold()
@@ -79,30 +98,35 @@ def fetch(url,limit=2_000_000):
     check_robots(safe_url(url));return _fetch(url,limit)
 class Page(HTMLParser):
     def __init__(self,raw,base):
-        super().__init__(convert_charrefs=True);self.base=base;self.links=[];self.text=[];self.h1=[];self._anchor=None;self._h1=False;self._skip=0
+        super().__init__(convert_charrefs=True);self.base=base;self.links=[];self.text=[];self.headings=[];self._heading=None;self._anchor=None;self._skip=0
         self.feed(raw.decode("utf-8",errors="replace"))
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag in ("script","style","noscript"):self._skip+=1
         if self._skip:return
-        if tag=="h1":self._h1=True
+        if tag in ("h1","h2","h3"):self._heading=[tag,[]]
         if tag=="a" and a.get("href"):self._anchor=[urljoin(self.base,a["href"]),[]]
     def handle_endtag(self,tag):
         if tag in ("script","style","noscript") and self._skip:self._skip-=1;return
         if self._skip:return
-        if tag=="h1":self._h1=False
+        if self._heading and tag==self._heading[0]:
+            self.headings.append((tag," ".join(self._heading[1])));self._heading=None
         if tag=="a" and self._anchor:
             href,parts=self._anchor;self.links.append((href," ".join(" ".join(parts).split())));self._anchor=None
     def handle_data(self,data):
         if self._skip:return
         if data.strip():
             self.text.append(data.strip())
-            if self._h1:self.h1.append(data.strip())
+            if self._heading:self._heading[1].append(data.strip())
             if self._anchor:self._anchor[1].append(data)
     @property
     def body(self):return " ".join(self.text)
     @property
-    def title(self):return " ".join(self.h1)[:260]
+    def title(self):
+        # Prefer named notices, not generic headings like "Concurso Público".
+        for _,label in self.headings:
+            if re.search(r"concurso|edital|processo seletivo",label,re.I) and len(label)>35:return label[:260]
+        return next((label[:260] for tag,label in self.headings if tag=="h1" and len(label)>35),"")
 def page(url):
     raw,final,_=fetch(url)
     if raw.startswith(b"%PDF"):raise ValueError("Esperava uma página de índice.")
@@ -113,11 +137,12 @@ def listing_links(raw,base,pattern,board):
         u=urlsplit(link);path=u.path
         if not label or len(link)>900 or u.scheme!="https" or u.username or u.password or not re.search(pattern,path,re.I):continue
         if u.hostname!=h and not (official(link) and board!="PCI (pistas)"):continue
-        if ascii_norm(label) in ("inscricoes abertas","em andamento","encerrados","novos","todos","voltar","iniciar inscricao"):continue
+        if ascii_norm(label) in ("inscricoes abertas","inscricoes abertas!","em andamento","encerrados","novos","todos","voltar","iniciar inscricao"):continue
+        if re.search(r"^\d[\d.,]*\s+quantidade de vagas",ascii_norm(label)):continue
         if re.search(r"/(?:novos|inscricoes-abertas|em-andamento|encerrados|status|finalizados)/?$",path,re.I):continue
         k=urlunsplit((u.scheme,u.netloc,u.path,u.query,""))
         if k!=base and (k not in out or len(label)>len(out[k])):out[k]=label[:260]
-    return list(out.items())
+    return sorted(out.items(),key=lambda item:not bool(open_evidence(item[1])))
 def discover(source):
     board,url,pattern=source
     raw,base,_=fetch(url,4_000_000)
@@ -131,22 +156,47 @@ def official_links(p):
         if ("edital" in h or "inscri" in h or "concurso" in h or "site oficial" in h or re.search(r"/concurs",path)) and not any(x in h for x in ("apostila","gabarito","resultado","recurso","prova anterior")):
             out[link]=label[:260]
     return list(out.items())[:5]
+def closed_evidence(text):
+    s=ascii_norm(text)
+    return bool(re.search(r"situacao\s*[:–-]?\s*(?:suspens[oa]|cancelad[oa]|encerrad[oa]|homologad[oa]|finalizad[oa])|concurso (?:suspenso|cancelado)|inscricoes (?:encerradas|suspensas|canceladas)",s))
+
 def open_evidence(text,today=None):
-    """Explicit status plus an observed date interval. Never trust a news headline."""
+    """Explicit registration-specific dates, including an announced extension.
+    Never infer openings from a news headline, exemption or payment window."""
     today=today or date.today()
     s=ascii_norm(text)
-    # Use registration-specific windows, not exemption or payment dates.
-    pattern=r"inscri(?:cao|coes)(?:\s+abertas)?[^.;]{0,90}?(\d{1,2}/\d{1,2}/\d{4})\s*(?:a|ate|[-–]|as\s+\d{1,2}h\d{0,2}\s+(?:do dia\s+)?(?:a|ate))\s*(?:as\s+\d{1,2}h\d{0,2}\s+(?:do dia\s+)?)?(\d{1,2}/\d{1,2}/\d{4})"
-    if not re.search(r"inscricoes abertas|inscricoes (?:vao |estao )?de|periodo de inscricoes",s):return None
-    if re.search(r"situacao\s*[:–-]?\s*(?:suspenso|cancelado|encerrado)|concurso (?:suspenso|cancelado)",s):return None
+    if closed_evidence(s):return None
+    d=r"(\d{1,2}/\d{1,2}/\d{4})"
+    sep=r"\s*(?:\d{1,2}:\d{2}\s*)?(?:a|ate|as|[-–])\s*(?:(?:as\s+)?\d{1,2}(?:h\d{0,2}(?:min)?|:\d{2})\s*(?:do dia\s+)?)?"
+    pattern=r"inscri(?:cao|coes)\b[^.;]{0,130}?"+d+sep+d
+    windows=[]
     for match in re.finditer(pattern,s):
         if re.search(r"isencao|pagamento|recurso",match.group(0)):continue
+        before=s[max(0,match.start()-55):match.start()]
+        if re.search(r"(?:isencao|pagamento|recurso)[^.;:]{0,40}(?:taxa|valor)\s+(?:de|da)\s*$",before):continue
         a,b=match.groups()
         try:
             start=datetime.strptime(a,"%d/%m/%Y").date();end=datetime.strptime(b,"%d/%m/%Y").date()
         except ValueError:continue
+        if start<=end:windows.append((start,end,a,b))
+    # Permit an explicit extension only with an original registration interval
+    # and an unambiguous current status on the official page.
+    if "inscricoes abertas" in s and windows:
+        ext=re.search(r"inscricoes\s+prorrogadas\s+(?:ate|para)\b[^.;]{0,90}?"+d,s)
+        if ext:
+            try:
+                end=datetime.strptime(ext.group(1),"%d/%m/%Y").date()
+                prior=max(windows,key=lambda row:row[1])
+                if prior[0]<=today<=end and end>=prior[1]:return prior[2],ext.group(1)
+            except ValueError:pass
+    for start,end,a,b in windows:
         if start<=today<=end:return a,b
     return None
+
+def notice_number(label):
+    m=re.search(r"edital\s*(?:n[ºªo°.]?\s*)?(\d+)(?:\s*/\s*\d{4})?",ascii_norm(label))
+    return str(int(m.group(1))) if m else None
+
 def pdf_links(p):
     found=[]
     for href,label in p.links:
@@ -157,10 +207,24 @@ def pdf_links(p):
         if re.search(r"resultado|gabarito|convocacao|homologacao|isen[cç]|deferimento|recurso|locais de prova|cronograma|resposta|classificac",s):continue
         if "retifica" in s and "edital" not in s:continue
         score=3 if "abertura" in s or "edital de concurso" in s else 2 if re.search(r"edital\s*(?:n[ºo°.]|\()",s) else 1
-        if "retificado" in s or "consolidado" in s:score+=4
-        if "retificacao" in s and "retificado" not in s:continue
+        consolidated="retificado" in s or "consolidado" in s
+        if consolidated:score+=5
+        if "retificacao" in s and not consolidated:continue
+        if re.search(r"publicado (?:em d\.o\.|no amm|no diario oficial)|\b(?:d odf|dodf|diario oficial)\b",s):score-=1
         found.append((href,label,score))
-    return sorted(found,key=lambda x:-x[2])[:6]
+    # Avoid generating a second collection from the pre-retification version
+    # if the same numbered notice has an explicitly consolidated document.
+    ranked=sorted(found,key=lambda x:-x[2])
+    consolidated={notice_number(label) for _,label,score in ranked if score>=6 and notice_number(label)}
+    ordinary={notice_number(label) for _,label,score in ranked if score>=2 and not re.search(r"publicado (?:em d\.o\.|no amm|no diario oficial)|\bdodf\b",ascii_norm(label)) and notice_number(label)}
+    seen=set();out=[]
+    for href,label,score in ranked:
+        number=notice_number(label)
+        if number in consolidated and score<6:continue
+        if number in ordinary and re.search(r"publicado (?:em d\.o\.|no amm|no diario oficial)|\bdodf\b",ascii_norm(label)) and score<6:continue
+        if href in seen:continue
+        seen.add(href);out.append((href,label,score))
+    return out[:6]
 def read_notice(url):
     raw,final,_=fetch(url,18_000_000)
     if not official(final) or not raw.startswith(b"%PDF"):raise ValueError("Edital PDF oficial indisponível.")
