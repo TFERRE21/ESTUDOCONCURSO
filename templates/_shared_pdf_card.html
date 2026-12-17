@@ -1,0 +1,7 @@
+{# Requires m (published original), copies, removed, user_id and can_publish. #}
+<div class="pdf-entry"><div><strong>{{m.title}}</strong><p class="muted">{{m.pages}} páginas · Compartilhada{% if m.id in copies and copies[m.id] not in removed %} · Minha cópia{% endif %}</p></div><div class="pdf-actions">
+{% if m.id in copies and copies[m.id] in removed %}<form method="post" action="{{url_for('pdf_workspace.restore_pdf',pid=copies[m.id])}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button type="submit">Restaurar minha cópia</button></form>
+{% elif m.id in copies %}<a class="btn" href="{{url_for('pdf_workspace.editor',pid=copies[m.id])}}">Abrir PDF</a><form method="post" action="{{url_for('pdf_workspace.delete_pdf',pid=copies[m.id])}}" class="delete-pdf-form"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="library-delete" type="submit">Remover minha cópia</button></form>
+{% else %}<form method="post" action="{{url_for('pdf_workspace.open_shared',mid=m.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button type="submit">Abrir PDF</button></form>{% endif %}
+{% if can_publish and m.publisher_id==user_id %}<form method="post" action="{{url_for('pdf_workspace.unpublish_pdf',mid=m.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button type="submit" class="secondary" onclick="return confirm('Retirar esta apostila da coleção compartilhada? As cópias e as anotações existentes serão preservadas.')">Retirar da coleção</button></form>{% endif %}
+</div></div>
