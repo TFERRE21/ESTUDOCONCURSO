@@ -162,6 +162,11 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         l=NationalLead.query.filter_by(key=key).first()
         if l:return False
         db.session.add(NationalLead(key=key,url=url,title=(title or "Edital localizado")[:260],board=board,state="pendente"));return True
+    def seed_official_leads():
+        added=0
+        for url,title,board in sources.INITIAL_LEADS:
+            if add_lead(url,title,board):added+=1
+        if added:db.session.commit()
     def discover_one():
         # Rotate sources, instead of issuing hundreds of requests simultaneously.
         existing={x.key:x for x in NationalSource.query.all()}
@@ -183,14 +188,18 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         row.last_check=now();state().last_scan=now();db.session.commit()
 
     def check_lead():
-        # Prefer official leads. Revisit checked sources once daily for changes.
+        # Recheck the official sources daily. Prioritize identified current
+        # pages and never consume Groq for simple registration discovery.
         cutoff=now()-timedelta(hours=24)
         q=NationalLead.query.filter(db.or_(NationalLead.checked.is_(None),NationalLead.checked<cutoff))
-        lead=q.order_by(db.case((NationalLead.checked.is_(None),0),else_=1),
+        priority=[url for url,_,_ in sources.INITIAL_LEADS]
+        lead=q.order_by(db.case((db.and_(NationalLead.checked.is_(None),NationalLead.url.in_(priority)),0),
+                                (NationalLead.state.in_(("aberto","aberto sem edital")),1),
+                                (NationalLead.checked.is_(None),2),else_=3),
                         db.case((NationalLead.board=="PCI (pistas)",1),else_=0),
                         NationalLead.checked.asc().nullsfirst(),NationalLead.id).first()
-        if not lead:return
-        lid=lead.id
+        if not lead:return False
+        lid=lead.id;verified_dates=None
         try:
             if lead.board=="PCI (pistas)" and not sources.official(lead.url):
                 p=sources.page(lead.url);matches=sources.official_links(p)
@@ -199,50 +208,61 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             else:
                 if not sources.official(lead.url):raise ValueError("Aguardando link oficial.")
                 from urllib.parse import urlsplit
+                if lead.board=="Cebraspe" and urlsplit(lead.url).path.rstrip("/").lower().endswith("/ses_df_26_especialista"):
+                    lead.state="já cadastrado";lead.error="Programa SES-DF Especialista já cadastrado na coleção própria."
+                    lead.checked=now();db.session.commit();return True
                 direct=urlsplit(lead.url).path.lower().endswith(".pdf")
                 prepared=None
                 if direct:
                     prepared=sources.read_notice(lead.url)
-                    dates=sources.open_evidence(" ".join(t for _,t in prepared[2]),br_today())
-                    title=lead.title
+                    body=" ".join(t for _,t in prepared[2]);title=lead.title
+                    candidates=[(lead.url,lead.title,1)]
                 else:
-                    p=sources.page(lead.url);dates=sources.open_evidence(p.body,br_today());title=p.title or lead.title
-                if not dates:
-                    lead.state="a conferir";lead.error="Não foi possível confirmar inscrições abertas pelas datas e status da página oficial."
-                    for e in NationalExam.query.filter_by(lead_id=lead.id).filter(NationalExam.state.notin_(("encerrado","conferir"))).all():
-                        e.detail="A situação atual não foi confirmada na fonte; geração suspensa até nova confirmação."
-                        # Keep previously generated PDFs and extracted state, but prevent new generation.
-
-                else:
-                    candidates=[(lead.url,lead.title,1)] if direct else sources.pdf_links(p)
-                    if not candidates:raise ValueError("Edital de abertura em PDF não identificado na página oficial.")
-                    errors=[];found=False
-                    # Process every opening document available (some boards publish by cargo/nível).
-                    for href,label,_ in candidates[:3]:
-                        try:
-                            final,digest,pages=prepared if direct else sources.read_notice(href)
-                            key=hashlib.sha256(("official:"+digest).encode()).hexdigest()
-                            e=NationalExam.query.filter_by(key=key).first()
-                            if not e:
-                                # Same official URL with changed bytes: keep old notes but stop generating from superseded program.
-                                for previous in NationalExam.query.filter_by(official_pdf=final).filter(NationalExam.fingerprint!=digest,NationalExam.state!="substituído").all():
-                                    previous.state="substituído";previous.detail="Uma nova versão foi identificada na mesma URL oficial. As cópias antigas foram preservadas."
-                                e=NationalExam(key=key,lead_id=lead.id,title=title[:260],board=lead.board if lead.board!="Fonte oficial" else "Não identificada",url=lead.url,official_pdf=final,fingerprint=digest,started=dates[0],deadline=dates[1],state="extraindo")
-                                db.session.add(e);db.session.flush()
-                                for n,chunk in enumerate(sources.chunks(pages),1):
-                                    db.session.add(NationalChunk(exam_id=e.id,ordinal=n,body=chunk))
-                            else:
-                                e.started,e.deadline=dates;e.updated=now()
-                                prior=db.session.get(NationalLead,e.lead_id) if e.lead_id else None
-                                if prior and prior.state!="aberto":e.lead_id=lead.id
-                            found=True
-                        except Exception as exc:errors.append(error_text(exc))
-                    if not found:raise ValueError(errors[0] if errors else "Nenhum edital legível.")
-                    lead.state="aberto";lead.error="Edital oficial localizado; extração por etapas." if not errors else "Alguns documentos requerem conferência."
+                    p=sources.page(lead.url);body=p.body;title=p.title or lead.title
+                    candidates=sources.pdf_links(p)
+                if sources.closed_evidence(body):
+                    raise ValueError("A fonte indica suspensão, encerramento ou cancelamento; geração suspensa.")
+                verified_dates=sources.open_evidence(body,br_today())
+                errors=[];found=False
+                # Some boards show dates only inside the opening notice. Check
+                # each official PDF, but never override an explicit closure.
+                if not candidates:raise ValueError("Edital de abertura em PDF não identificado na página oficial.")
+                for href,label,_ in candidates:
+                    try:
+                        final,digest,pages=prepared if direct else sources.read_notice(href)
+                        dates=verified_dates or sources.open_evidence(" ".join(t for _,t in pages),br_today())
+                        if not dates:raise ValueError("Inscrições abertas não confirmadas na página ou edital oficial.")
+                        key=hashlib.sha256(("official:"+digest).encode()).hexdigest()
+                        e=NationalExam.query.filter_by(key=key).first()
+                        if not e:
+                            # Same document URL, changed bytes: preserve prior
+                            # progress/copies but do not generate outdated PDFs.
+                            for previous in NationalExam.query.filter_by(official_pdf=final).filter(NationalExam.fingerprint!=digest,NationalExam.state!="substituído").all():
+                                previous.state="substituído";previous.detail="Uma nova versão foi identificada na mesma URL oficial. As cópias antigas foram preservadas."
+                            e=NationalExam(key=key,lead_id=lead.id,title=title[:260],board=lead.board if lead.board!="Fonte oficial" else "Não identificada",url=lead.url,official_pdf=final,fingerprint=digest,started=dates[0],deadline=dates[1],state="extraindo")
+                            db.session.add(e);db.session.flush()
+                            for n,chunk in enumerate(sources.chunks(pages),1):
+                                db.session.add(NationalChunk(exam_id=e.id,ordinal=n,body=chunk))
+                        else:
+                            e.started,e.deadline=dates;e.updated=now()
+                            prior=db.session.get(NationalLead,e.lead_id) if e.lead_id else None
+                            if prior and prior.state!="aberto":e.lead_id=lead.id
+                            if e.state=="encerrado":
+                                pending=NationalChunk.query.filter_by(exam_id=e.id,state="pendente").first()
+                                has_steps=NationalStep.query.join(NationalRole).filter(NationalRole.exam_id==e.id).first()
+                                e.state="extraindo" if pending else "parcial" if has_steps else "conferir"
+                        found=True
+                    except Exception as exc:errors.append(error_text(exc))
+                if not found:raise ValueError(errors[0] if errors else "Nenhum edital legível.")
+                lead.title=title[:260];lead.state="aberto";lead.error="Edital oficial localizado; extração por etapas." if not errors else "Alguns documentos requerem conferência."
         except Exception as exc:
             db.session.rollback();lead=db.session.get(NationalLead,lid)
-            lead.state="a conferir";lead.error=error_text(exc)
+            lead.state="aberto sem edital" if verified_dates else "a conferir";lead.error=error_text(exc)
+            if verified_dates:lead.title=title[:260]
+            for e in NationalExam.query.filter_by(lead_id=lid).filter(NationalExam.state.notin_(("encerrado","substituído","conferir"))).all():
+                e.detail="A fonte ou o documento requer nova conferência; geração suspensa até confirmação."
         lead.checked=now();db.session.commit()
+        return True
     def age_status():
         today=br_today()
         for e in NationalExam.query.filter(NationalExam.deadline.isnot(None)).all():
@@ -312,6 +332,9 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             # Groq only. No provider fallback to a paid API.
             raw=content.groq_json(content.EXTRACT_PROMPT,{"trecho":c.body})
             parsed=content.parse_chunk(raw,c.body)
+            exam=db.session.get(NationalExam,eid)
+            for name in dict.fromkeys(parsed["roles"]+[r for item in parsed["topics"] for r in item["roles"] if r!="*"]):
+                add_role(exam,name)
             c.result=json.dumps(parsed,ensure_ascii=False);c.state="pronto";c.error=None;db.session.commit()
         except Exception as exc:
             db.session.rollback();retry_item(db.session.get(NationalChunk,cid),exc)
@@ -336,7 +359,13 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         return True
     def cycle():
         seed_ses()
-        discover_one();check_lead();age_status()
+        seed_official_leads()
+        discover_one()
+        import time
+        started_at=time.monotonic()
+        for _ in range(setting("AUTO_CONTENT_DISCOVERY_BATCH",5,1,10)):
+            if not check_lead() or time.monotonic()-started_at>=95:break
+        age_status()
         s=state();s.turn=(s.turn or 0)+1;turn=s.turn;db.session.commit()
         # Alternate extraction and lesson generation so new notices do not starve content.
         if turn%2:
@@ -390,6 +419,50 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         cps={x.step_id:x.pdf_id for x in NationalCopy.query.filter_by(user_id=u.id).all()}
         trashed={n for n, in db.session.execute(db.select(PDFTrash.pdf_id).where(PDFTrash.pdf_id.in_(list(cps.values())))).all()} if cps else set()
         return {s.ordinal:dict(step=s,material=m,pdf_id=cps.get(s.id),trashed=cps.get(s.id) in trashed) for s,m in rows}
+    def catalog_groups():
+        # One card per official competition page, even when the organizer
+        # publishes separate opening notices for multiple education levels.
+        records=db.session.execute(db.select(NationalExam.id,NationalExam.lead_id,NationalExam.title,
+            NationalExam.board,NationalExam.deadline,NationalExam.state,
+            db.func.count(db.distinct(NationalRole.id)).label("roles"),
+            db.func.count(NationalStep.id).label("steps"),
+            db.func.count(db.distinct(db.case((NationalMaterial.state=="pronto",NationalStep.id),else_=None))).label("ready"))
+            .select_from(NationalExam).join(NationalLead,NationalLead.id==NationalExam.lead_id)
+            .outerjoin(NationalRole,NationalRole.exam_id==NationalExam.id)
+            .outerjoin(NationalStep,NationalStep.role_id==NationalRole.id)
+            .outerjoin(NationalMaterial,NationalMaterial.id==NationalStep.material_id)
+            .where(NationalLead.state=="aberto",NationalExam.state.notin_(("encerrado","substituído")))
+            .group_by(NationalExam.id,NationalExam.lead_id,NationalExam.title,NationalExam.board,NationalExam.deadline,NationalExam.state)
+            .order_by(NationalExam.title,NationalExam.id)).mappings().all()
+        groups={}
+        for row in records:
+            try:
+                if row["deadline"] and datetime.strptime(row["deadline"],"%d/%m/%Y").date()<br_today():continue
+            except ValueError:continue
+            gid=row["lead_id"]
+            card=groups.setdefault(gid,dict(id=gid,title=row["title"],board=row["board"],roles=0,steps=0,ready=0,documents=0,deadline=row["deadline"],processing=False))
+            card["roles"]+=row["roles"];card["steps"]+=row["steps"];card["ready"]+=row["ready"];card["documents"]+=1
+            card["processing"]|=row["state"] in ("extraindo","parcial","conferir")
+        return list(groups.values())
+    def pending_for_catalog():
+        # Only directly located official pages are displayed as "in review".
+        # Never present an unverified news lead as an open competition.
+        urls=[u for u,_,_ in sources.INITIAL_LEADS] if br_today()<=datetime(2027,2,1).date() else []
+        return NationalLead.query.filter(db.or_(
+            db.and_(NationalLead.url.in_(urls),NationalLead.state.in_(("pendente","a conferir"))),
+            db.and_(NationalLead.state=="aberto sem edital",NationalLead.checked>=now()-timedelta(hours=24))
+        )).order_by(NationalLead.id).limit(30).all()
+    @bp.get("/pdfs/nacional/edital/<int:lid>")
+    def contest_page(lid):
+        require();lead=db.get_or_404(NationalLead,lid)
+        exams=NationalExam.query.filter_by(lead_id=lead.id).filter(NationalExam.state.notin_(("encerrado","substituído"))).order_by(NationalExam.id).all()
+        if not exams:abort(404)
+        exam_ids=[e.id for e in exams]
+        roles=NationalRole.query.filter(NationalRole.exam_id.in_(exam_ids)).order_by(NationalRole.name,NationalRole.id).all()
+        counts={r[0]:dict(total=r[1],ready=r[2] or 0) for r in db.session.query(NationalStep.role_id,db.func.count(NationalStep.id),db.func.sum(db.case((NationalMaterial.state=="pronto",1),else_=0))).join(NationalRole,NationalRole.id==NationalStep.role_id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id).filter(NationalRole.exam_id.in_(exam_ids)).group_by(NationalStep.role_id)}
+        chunks=NationalChunk.query.filter(NationalChunk.exam_id.in_(exam_ids)).count()
+        done=NationalChunk.query.filter(NationalChunk.exam_id.in_(exam_ids),NationalChunk.state=="pronto").count()
+        return render_template("national_motor.html",page="exam",exam=exams[0],documents=exams,group_title=lead.title,roles=roles,counts=counts,chunks=chunks,done=done)
     @bp.get("/pdfs/nacional")
     def home():
         require()
@@ -433,4 +506,4 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         return redirect(url_for("pdf_workspace.editor",pid=doc.id))
 
     app.register_blueprint(bp)
-    return {"start":start,"seed_ses":seed_ses,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids}
+    return {"start":start,"seed_ses":seed_ses,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}

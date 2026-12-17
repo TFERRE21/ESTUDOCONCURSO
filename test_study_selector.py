@@ -38,8 +38,41 @@ class StudySelectorTest(unittest.TestCase):
     def options(self,html,field):
         return re.search(r'<select id="plan-'+field+r'"[^>]*>(.*?)</select>',html,re.S).group(1)
 
+    def test_pdf_portal_groups_documents_and_roles(self):
+        with app.app_context():
+            tables=db.metadata.tables
+            exam=tables["national_exam"];role=tables["national_role"];lead=tables["national_lead"]
+            lid=db.session.execute(db.select(exam.c.lead_id).where(exam.c.id==self.eid)).scalar_one()
+            second=db.session.execute(exam.insert().values(key="g"*64,lead_id=lid,title="Concurso de teste",board="Cebraspe",url="https://example.gov.br/edital",official_pdf="https://example.gov.br/edital2.pdf",fingerprint="h"*64,state="extraindo")).inserted_primary_key[0]
+            rid=db.session.execute(role.insert().values(exam_id=second,key="i"*64,name="Cargo de outro documento")).inserted_primary_key[0]
+            db.session.commit()
+            cards=app.extensions["national_motor"]["catalog_groups"]()
+            self.assertEqual(len(cards),1)
+            self.assertEqual(cards[0]["documents"],2)
+            self.assertEqual(cards[0]["roles"],3)
+        portal=self.open(self.a,"/pdfs")
+        self.assertIn("Concurso de teste",portal)
+        self.assertEqual(portal.count(f'href="/pdfs/nacional/edital/{lid}"'),1)
+        grouped=self.open(self.a,f"/pdfs/nacional/edital/{lid}")
+        self.assertIn("Cargo de teste A",grouped)
+        self.assertIn("Cargo de outro documento",grouped)
+        landing=self.open(self.a,"/study-sheet")
+        self.assertEqual(self.options(landing,"contest").count("Concurso de teste"),1)
+        self.assertEqual(self.a.get(f"/study-sheet/select?contest=national:{self.eid}&role={rid}").location,f"/study-sheet/national/{rid}")
+        role_page=self.open(self.a,f"/study-sheet/national/{rid}")
+        self.assertIn("Cargo de outro documento",self.options(role_page,"role"))
+
     def test_selection_and_progress_scope(self):
-        seedf=self.open(self.a,"/study-sheet")
+        landing=self.open(self.a,"/study-sheet")
+        self.assertIn("Selecione o concurso",self.options(landing,"contest"))
+        self.assertNotIn("Monitor em Gestão Educacional",self.options(landing,"role"))
+        self.assertNotIn('id="metric-total"',landing)
+        self.assertNotIn('id="continuous-table"',landing)
+        self.assertIn("Concurso de teste",self.options(landing,"contest"))
+        self.assertEqual(self.a.get("/study-sheet/select?contest=seedf&role=monitor").location,"/study-sheet/seedf")
+        self.assertEqual(self.a.get("/study-sheet?stage=1").location,"/study-sheet/seedf?stage=1")
+        seedf=self.open(self.a,"/study-sheet/seedf")
+        self.assertIn('id="metric-total"',seedf)
         self.assertIn("Monitor em Gestão Educacional",self.options(seedf,"role"))
         self.assertNotIn("Nutricionista",self.options(seedf,"role"))
         self.assertIn("Concurso de teste",self.options(seedf,"contest"))
@@ -62,7 +95,7 @@ class StudySelectorTest(unittest.TestCase):
         self.assertEqual(save.json["metrics"]["total"],10)
         self.assertEqual(save.json["metrics"]["completed"],1)
         self.assertIn("Progresso individual",self.open(self.a,path))
-        for client,url in ((self.b,path),(self.a,f"/study-sheet/national/{self.other}"),(self.a,"/study-sheet/ses/20"),(self.a,"/study-sheet")):
+        for client,url in ((self.b,path),(self.a,f"/study-sheet/national/{self.other}"),(self.a,"/study-sheet/ses/20"),(self.a,"/study-sheet/seedf")):
             self.assertNotIn("Progresso individual",self.open(client,url))
 
 if __name__=="__main__":unittest.main()

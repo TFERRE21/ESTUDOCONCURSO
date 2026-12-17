@@ -23,6 +23,23 @@ class TestNationalContent(unittest.TestCase):
         self.assertIsNone(ns.open_evidence("Inscrições abertas. Inscrições 01/11/2026 a 02/11/2026",today))
         self.assertIsNone(ns.open_evidence("Inscrições abertas. Concurso suspenso. Inscrições 08/12/2026 a 19/01/2027",today))
         self.assertIsNone(ns.open_evidence("Inscrições abertas. Inscrições isenção 08/12/2026 a 19/01/2027",today))
+    def test_access_dates_and_consolidated_notice(self):
+        today=date(2026,12,17)
+        self.assertTrue(ns.official("https://access.selecao.net.br/informacoes/172/"))
+        self.assertTrue(ns.official("https://www.concursosfcc.com.br/concursos/cetes126/index.html"))
+        self.assertFalse(ns.official("https://qualquer-tenant.selecao.net.br/"))
+        self.assertEqual(ns.open_evidence("Inscrições: 03/12/2026 00:00 a 07/01/2027 23:59",today),("03/12/2026","07/01/2027"))
+        self.assertEqual(ns.open_evidence("Inscrições abertas. Período de inscrição para todos os candidatos: Das 10h do dia 12/11/2026 às 23h59min do dia 14/12/2026. Inscrições prorrogadas até às 23h59 do dia 11/01/2027.",today),("12/11/2026","11/01/2027"))
+        self.assertIsNone(ns.open_evidence("Isenção da taxa de inscrição: 15/12/2026 a 20/12/2026",today))
+        self.assertIsNone(ns.open_evidence("Situação: cancelado. Inscrições 15/12/2026 a 20/12/2026",today))
+        sample="""<h1>Concursos</h1><h3>Concurso Público - Prefeitura Teste - Edital 001/2026</h3>
+        <a href="https://access.selecao.net.br/edital1.pdf">EDITAL Nº 1 - Edital de Abertura CONSOLIDADO</a>
+        <a href="https://access.selecao.net.br/edital2.pdf">EDITAL Nº 1 - Edital de Abertura - DODF</a>
+        <a href="https://access.selecao.net.br/retificacao.pdf">EDITAL Nº 3 - RETIFICAÇÃO</a>
+        <a href="https://access.selecao.net.br/edital4.pdf">EDITAL Nº 2 - Abertura de Inscrições</a>"""
+        pg=ns.Page(sample.encode(),"https://access.selecao.net.br/informacoes/172/")
+        self.assertIn("Prefeitura Teste",pg.title)
+        self.assertEqual([a for a,_,_ in ns.pdf_links(pg)],["https://access.selecao.net.br/edital1.pdf","https://access.selecao.net.br/edital4.pdf"])
     def test_exact_scope_and_roles(self):
         chunk="Cargo Assistente Administrativo. Língua Portuguesa: interpretação de textos. Para todos os cargos: ética no serviço público."
         good={"roles":["Assistente Administrativo"],"topics":[{"subject":"Português","scope":"interpretação de textos","roles":["Assistente Administrativo"],"section":"Conhecimentos"},{"subject":"Ética","scope":"ética no serviço público","roles":["*"],"audience_evidence":"Para todos os cargos"}],"ambiguous":False}
