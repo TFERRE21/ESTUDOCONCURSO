@@ -104,6 +104,21 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         notes=db.Column(db.Text)
         review_on=db.Column(db.Date)
         updated=db.Column(db.DateTime,nullable=False,default=now)
+    class NationalSheetEntry(db.Model):
+        # Step IDs are immutable and belong to a single identified role/version.
+        # Never reuse the SEEDF or SES stage keys for newly discovered exams.
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),primary_key=True)
+        step_id=db.Column(db.Integer,db.ForeignKey("national_step.id"),primary_key=True)
+        reviewed=db.Column(db.Boolean,default=False)
+        status=db.Column(db.String(30),nullable=False,default="Pendente")
+        studied_on=db.Column(db.Date)
+        questions=db.Column(db.Integer)
+        correct=db.Column(db.Integer)
+        scored=db.Column(db.Integer,nullable=False,default=0)
+        minutes=db.Column(db.Integer)
+        notes=db.Column(db.Text)
+        review_on=db.Column(db.Date)
+        updated=db.Column(db.DateTime,nullable=False,default=now)
     from stage_summary import summarize_stages,stage_metrics
     def stage_data(uid):
         entries={e.activity_id:e for e in SheetEntry.query.filter_by(user_id=uid).all()}
@@ -175,6 +190,71 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             return summarize_stages(members,{},overrides,reviewed),{}
         return rows,{n:n for n in rows},{n:a["title"] for n,a in rows.items()},members,spans,list(spans),read
 
+    def selector_catalog():
+        choices=[
+            {"id":"seedf","label":"SEEDF — Secretaria de Educação","roles":[{"id":"monitor","label":"Monitor em Gestão Educacional — preparação pré-edital","path":url_for("catalog.study_sheet")}]},
+            {"id":"ses","label":"SES-DF — Secretaria de Saúde","roles":[{"id":str(code),"label":f"Cargo {code:02d} — {name}","path":url_for("catalog.ses_sheet",cargo=code)} for code,name in sorted(cargos.items())]}
+        ]
+        exams=db.metadata.tables.get("national_exam")
+        roles=db.metadata.tables.get("national_role")
+        if exams is not None and roles is not None:
+            # The already-versioned SES plan keeps its original routes/progress.
+            # Only independent motor notices appear as additional competitions.
+            records=db.session.execute(db.select(exams.c.id,exams.c.title,exams.c.board,exams.c.state,roles.c.id.label("rid"),roles.c.name)
+                .select_from(exams.outerjoin(roles,db.and_(roles.c.exam_id==exams.c.id,roles.c.ses_code.is_(None))))
+                .where(exams.c.lead_id.isnot(None)).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
+            grouped={}
+            for row in records:
+                key=f"national:{row['id']}"
+                if key not in grouped:
+                    grouped[key]={"id":key,"label":row["title"]+" · "+row["board"]+" · "+row["state"],"roles":[]}
+                if row["rid"] is not None:
+                    grouped[key]["roles"].append({"id":str(row["rid"]),"label":row["name"],"path":url_for("catalog.national_sheet",rid=row["rid"])})
+            choices.extend(grouped.values())
+        return choices
+
+    @bp.get("/study-sheet/select")
+    def select_study_sheet():
+        require()
+        contest_id=request.args.get("contest","")
+        role_id=request.args.get("role","")
+        for contest in selector_catalog():
+            if contest["id"]==contest_id:
+                for candidate in contest["roles"]:
+                    if candidate["id"]==role_id:return redirect(candidate["path"])
+                break
+        abort(400)
+
+    def national_plan(rid):
+        roles=db.metadata.tables["national_role"];exams=db.metadata.tables["national_exam"]
+        steps=db.metadata.tables["national_step"];materials=db.metadata.tables["national_material"]
+        info=db.session.execute(db.select(roles.c.id.label("rid"),roles.c.name,roles.c.ses_code,exams.c.id.label("exam_id"),
+            exams.c.title.label("exam_title"),exams.c.board,exams.c.state,exams.c.url,exams.c.official_pdf)
+            .select_from(roles.join(exams,roles.c.exam_id==exams.c.id)).where(roles.c.id==rid)).mappings().first()
+        if not info:abort(404)
+        dbrows=db.session.execute(db.select(steps.c.id.label("step_id"),steps.c.ordinal,steps.c.section,materials.c.subject,materials.c.scope,materials.c.state)
+            .select_from(steps.join(materials,steps.c.material_id==materials.c.id)).where(steps.c.role_id==rid).order_by(steps.c.ordinal)).mappings().all()
+        rows={r["ordinal"]:dict(id=r["ordinal"],title=r["scope"],subject=r["subject"],section=r["section"],material_state=r["state"],step_id=r["step_id"]) for r in dbrows}
+        members={n:[n] for n in rows}
+        spans={}
+        for n,r in rows.items():
+            first=spans.get(r["subject"],(n,n))[0]
+            spans[r["subject"]]=(first,n)
+        by_step={r["step_id"]:n for n,r in rows.items()}
+        def read(uid):
+            user_entries=NationalSheetEntry.query.filter(NationalSheetEntry.user_id==uid,NationalSheetEntry.step_id.in_(list(by_step))).all() if by_step else []
+            overrides={by_step[e.step_id]:e for e in user_entries}
+            reviewed={(n,e.review_on) for n,e in overrides.items() if e.reviewed}
+            return summarize_stages(members,{},overrides,reviewed),{}
+        return dict(info),rows,{n:n for n in rows},{n:r["title"] for n,r in rows.items()},members,spans,list(spans),read
+
+    @bp.get("/study-sheet/national/<int:rid>")
+    def national_sheet(rid):
+        u=require()
+        info,*plan=national_plan(rid)
+        if info["ses_code"]:return redirect(url_for("catalog.ses_sheet",cargo=info["ses_code"]))
+        return render_sheet(u,0,*plan,national=info)
+
     @bp.get("/study-sheet/ses/<int:cargo>")
     def ses_sheet(cargo):
         return render_sheet(require(),cargo,*ses_plan(cargo))
@@ -183,7 +263,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
     def study_sheet():
         return render_sheet(require(),0,by_id,sequence,stage_names,stage_members,ranges,subjects,stage_data)
 
-    def render_sheet(u,cargo,by_id,sequence,stage_names,stage_members,ranges,subjects,stage_data):
+    def render_sheet(u,cargo,by_id,sequence,stage_names,stage_members,ranges,subjects,stage_data,national=None):
         stage_count=len(stage_names)
         summaries,legacy=stage_data(u.id)
         today=study_today()
@@ -195,13 +275,13 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         activity=request.args.get("activity",type=int)
         stage=request.args.get("stage",type=int)
         stage_end=request.args.get("stage_end",type=int)
-        if stage is not None:stage=max(1,min(stage_count,stage))
-        if stage_end is not None:stage_end=max(stage or 1,min(stage_count,stage_end))
-        active=None if cargo else db.session.get(ActiveNotice,u.id)
+        if stage is not None:stage=max(1,min(stage_count,stage)) if stage_count else None
+        if stage_end is not None:stage_end=max(stage or 1,min(stage_count,stage_end)) if stage_count else None
+        active=None if cargo or national else db.session.get(ActiveNotice,u.id)
         linked=set()
         if active:
             for topic in NoticeTopic.query.filter_by(version_id=active.version_id).all():linked.update(json.loads(topic.confirmed_ids))
-        official=not cargo and request.args.get("official")=="1"
+        official=not cargo and not national and request.args.get("official")=="1"
         def matches(n,ids):
             s=summaries[n];a=by_id[ids[0]]
             if stage is not None and stage_end is None and n!=stage:return False
@@ -221,13 +301,16 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         if not scroll_target and request.args.get("page",1,type=int)>1 and rows:
             scroll_target=rows[min((request.args.get("page",1,type=int)-1)*50,len(rows)-1)]["id"]
         sy=Syllabus.__table__;ro=db.metadata.tables["role"];co=db.metadata.tables["contest"]
-        owned=[] if cargo else db.session.execute(db.select(sy.c.id,sy.c.original).select_from(sy.join(ro,sy.c.role_id==ro.c.id).join(co,ro.c.contest_id==co.c.id)).where(co.c.owner_id==u.id,co.c.organ=="SEDF — preparação pré-edital")).all()
+        owned=[] if cargo or national else db.session.execute(db.select(sy.c.id,sy.c.original).select_from(sy.join(ro,sy.c.role_id==ro.c.id).join(co,ro.c.contest_id==co.c.id)).where(co.c.owner_id==u.id,co.c.organ=="SEDF — preparação pré-edital")).all()
         links={}
         for iid,original in owned:
             prefix=original.split(" | ")[0]
             if prefix.startswith("Etapa ") and prefix[6:].isdigit():links[int(prefix[6:])]=iid
         history={n:[dict(activity=by_id[i],entry=legacy[i]) for i in ids if i in legacy] for n,ids in stage_members.items()}
-        return render_template("study_sheet.html",cargo=cargo,cargos=cargos,sheet_path=request.path,u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=metrics["completed"],ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=metrics["total"],correct=metrics["correct"],scored=metrics["scored"],completed=metrics["completed"],due=metrics["due"],count=stage_count,today=today,links=links,active=active,official=official,linked=linked,history=history,stage_members=stage_members)
+        selected_contest=f"national:{national['exam_id']}" if national else ("ses" if cargo else "seedf")
+        selected_role=str(national["rid"]) if national else (str(cargo) if cargo else "monitor")
+        stage_choices=[dict(number=n,subject=by_id[ids[0]]["subject"],title=stage_names[n]) for n,ids in stage_members.items()]
+        return render_template("study_sheet.html",cargo=cargo,cargos=cargos,national=national,selector_catalog=selector_catalog(),selected_contest=selected_contest,selected_role=selected_role,stage_choices=stage_choices,sheet_path=request.path,u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=metrics["completed"],ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=metrics["total"],correct=metrics["correct"],scored=metrics["scored"],completed=metrics["completed"],due=metrics["due"],count=stage_count,today=today,links=links,active=active,official=official,linked=linked,history=history,stage_members=stage_members)
     @bp.post("/study-sheet/<int:aid>")
     def save_sheet(aid):
         require()
@@ -235,13 +318,18 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
 
     @bp.post("/study-sheet/stage/<int:n>")
     @bp.post("/study-sheet/ses/<int:cargo>/stage/<int:n>")
-    def save_stage(n,cargo=0):
+    @bp.post("/study-sheet/national/<int:rid>/stage/<int:n>")
+    def save_stage(n,cargo=0,rid=None):
+        u=require()
         if request.view_args.get("cargo")==0:abort(404)
         members,read=stage_members,stage_data
+        step_id=None
         if cargo:
             _,_,_,members,_,_,read=ses_plan(cargo)
-
-        u=require()
+        elif rid is not None:
+            info,rows,_,_,members,_,_,read=national_plan(rid)
+            if info["ses_code"]:abort(404)
+            if n in rows:step_id=rows[n]["step_id"]
         if n not in members:abort(404)
         data=request.get_json(silent=True)
         if not isinstance(data,dict):return jsonify(error="Dados inválidos"),400
@@ -272,13 +360,13 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         if data.get("version")!=prior.version:
             db.session.rollback()
             return jsonify(error="Esta etapa foi alterada em outra aba. Copie seu texto e recarregue.",conflict=True),409
-        model=Ses2026Entry if cargo else StudyStageEntry
-        key=dict(user_id=u.id,stage=n)
+        model=NationalSheetEntry if rid is not None else (Ses2026Entry if cargo else StudyStageEntry)
+        key=dict(user_id=u.id,step_id=step_id) if rid is not None else dict(user_id=u.id,stage=n)
         if cargo:key["cargo"]=cargo
         e=db.session.get(model,key,with_for_update=True)
         if not e:e=model(**key);db.session.add(e)
         scored=prior.scored if questions==prior.questions and correct==prior.correct else (questions or 0 if correct is not None else 0)
-        if cargo:
+        if cargo or rid is not None:
             e.reviewed=bool(review and data.get("reviewed") is True)
         e.status=status;e.questions=questions;e.correct=correct;e.scored=scored;e.minutes=minutes;e.studied_on=studied;e.review_on=review;e.notes=notes;e.updated=now()
         try:db.session.commit()
