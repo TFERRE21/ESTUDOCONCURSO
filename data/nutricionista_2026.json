@@ -1,0 +1,2643 @@
+[
+  {
+    "stage": 1,
+    "title": "Interpretação de textos e gêneros",
+    "summary": "Entender um texto é distinguir o que ele afirma, o que permite concluir e o que o leitor apenas imagina.",
+    "points": [
+      "Compreensão literal: localizar tese, informações, participantes, tempo, causa e consequências expressamente apresentados. Inferência: conclusão sustentada por pistas do texto; não se confunde com opinião.",
+      "Tipologia: narração relata eventos; descrição caracteriza; exposição explica; argumentação defende tese; injunção orienta ações. Um gênero pode misturar tipos, com predominância de um deles.",
+      "Gêneros: notícia informa acontecimentos; editorial apresenta posição institucional; artigo de opinião defende posição; relatório registra dados; manual orienta procedimento. Finalidade, público, suporte e situação comunicativa ajudam a identificar o gênero.",
+      "Sentido contextual: ironia, pressuposto, implícito e ambiguidade. “Ainda não houve resposta” pressupõe expectativa de resposta, não garante que ela chegará.",
+      "Exemplo: “Embora o atendimento tenha aumentado, a fila persistiu.” A concessão contrasta aumento do atendimento com permanência da fila; não permite concluir que a fila aumentou.",
+      "Estratégia Cebraspe: compare o alcance de cada termo. Trocas de “alguns” por “todos”, possibilidade por certeza ou causa por mera correlação mudam o julgamento."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A finalidade comunicativa auxilia na identificação de gêneros.",
+        "explanation": "Gêneros são práticas sociais de linguagem."
+      },
+      {
+        "key": "E",
+        "text": "Se um texto relata associação entre duas variáveis, demonstra obrigatoriamente causalidade.",
+        "explanation": "Associação não comprova causa."
+      },
+      {
+        "key": "E",
+        "text": "Inferir significa acrescentar uma opinião pessoal sem pistas textuais.",
+        "explanation": "Inferências válidas dependem de evidências do texto."
+      },
+      {
+        "key": "C",
+        "text": "Em “embora tenha melhorado, ainda há falhas”, a primeira oração expressa concessão.",
+        "explanation": "Embora introduz uma circunstância contrária à expectativa."
+      },
+      {
+        "key": "C",
+        "text": "Um texto pode combinar sequências expositivas e argumentativas.",
+        "explanation": "Tipologia predominante não exclui outras sequências."
+      },
+      {
+        "key": "E",
+        "text": "Todo relatório é predominantemente narrativo.",
+        "explanation": "O gênero pode ser expositivo, descritivo ou misto."
+      }
+    ],
+    "essay": [],
+    "subject": "LÍNGUA PORTUGUESA",
+    "scope": "1 Compreensão e interpretação de textos de gêneros variados; reconhecimento de tipos e gêneros textuais.",
+    "refs": [
+      "Edital SES-DF nº 1/2026, item 17.2.2; gramática normativa e análise textual."
+    ]
+  },
+  {
+    "stage": 2,
+    "title": "Ortografia oficial",
+    "summary": "Ortografia é escrever conforme a norma; acentuação e hífen são partes diferentes dessa norma.",
+    "points": [
+      "Acentuação: oxítonas terminadas em a(s), e(s), o(s), em(ens) recebem acento (café, também); todas as proparoxítonas são acentuadas; paroxítonas têm regras por terminações (fácil, caráter, júri).",
+      "Hiatos: i/u tônicos isolados ou seguidos de s, após vogal, são em geral acentuados (saída, saúde); há exceções como rainha e feiura. Ditongos abertos de paroxítonas perderam acento (ideia, heroico), mas herói mantém.",
+      "Diferenciais: pôde (passado) / pode (presente); pôr (verbo) / por (preposição); têm/vêm (plural) e tem/vem (singular); derivados mantêm distinção: mantém/mantêm.",
+      "Hífen: prefixo e segundo elemento com mesma vogal (micro-ondas), ou h (anti-higiênico); vogais diferentes geralmente se unem (autoescola). Antes de r/s após vogal, dobra-se a letra (antirrábico, antissocial). Há regimes específicos, como ex-, vice-, pré-, pós- tônicos.",
+      "Homófonos: sessão (reunião), seção (parte), cessão (ato de ceder); mas (oposição) e mais (quantidade); por que (pergunta/motivo), porque (explicação), por quê (fim de pergunta), porquê (substantivo).",
+      "Exemplo: “Os nutricionistas têm dúvidas sobre a composição do produto.” Têm distingue a flexão plural."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "“Idéia” está grafada segundo o acordo ortográfico atual.",
+        "explanation": "A forma atual é ideia."
+      },
+      {
+        "key": "C",
+        "text": "A palavra “saúde” recebe acento por apresentar hiato com u tônico.",
+        "explanation": "A vogal tônica constitui sílaba própria."
+      },
+      {
+        "key": "E",
+        "text": "“Microondas” é a grafia normativa do aparelho.",
+        "explanation": "Micro-ondas: vogais iguais separam-se com hífen."
+      },
+      {
+        "key": "E",
+        "text": "“A sessão de direitos” é grafia adequada para transferência de direitos.",
+        "explanation": "Nesse sentido, usa-se cessão."
+      },
+      {
+        "key": "C",
+        "text": "“Antissocial” exige duplicação do s.",
+        "explanation": "Prefixo terminado em vogal seguido de s."
+      },
+      {
+        "key": "C",
+        "text": "“Pôde” indica passado e “pode”, presente.",
+        "explanation": "É acento diferencial preservado."
+      }
+    ],
+    "essay": [],
+    "subject": "LÍNGUA PORTUGUESA",
+    "scope": "2 Domínio da ortografia oficial.",
+    "refs": [
+      "Vocabulário Ortográfico da Língua Portuguesa, Academia Brasileira de Letras: https://www.academia.org.br/nossa-lingua/busca-no-vocabulario"
+    ]
+  },
+  {
+    "stage": 3,
+    "title": "Coesão, conectores e verbos",
+    "summary": "Coesão são as ligações que fazem as frases conversar entre si; coerência é a construção do sentido global.",
+    "points": [
+      "Referenciação: anáfora retoma elemento anterior; catáfora antecipa; dêixis depende da situação (aqui, hoje). Pronomes, sinônimos, expressões nominais e elipse evitam repetição excessiva.",
+      "Conectores: portanto/logicamente conclusão; porque/já que causa ou explicação; embora/ainda que concessão; mas/contudo adversidade; se/caso condição; para que finalidade; conforme conformidade; à medida que proporcionalidade.",
+      "Substituição exige identidade contextual. “O nutricionista orientou o paciente; este fez perguntas” retoma paciente. “Cujo” indica posse, concorda com o nome seguinte e não admite artigo imediatamente depois.",
+      "Indicativo apresenta fato ou certeza relativa; subjuntivo, hipótese, desejo ou possibilidade; imperativo, pedido/ordem. Pretérito perfeito indica evento concluído; imperfeito, habitualidade ou duração; mais-que-perfeito, anterioridade a outro passado.",
+      "Correlação: “Se houvesse recursos, ampliaríamos o atendimento”; “quando houver recursos, ampliaremos”. Mudança de tempo pode modificar o sentido e a relação temporal.",
+      "Exemplo: “O serviço ampliou vagas; contudo, a demanda cresceu.” Substituir contudo por portanto troca oposição por conclusão."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "“Cujo o relatório” atende à norma padrão.",
+        "explanation": "Não se emprega artigo após cujo."
+      },
+      {
+        "key": "C",
+        "text": "Em “o profissional cujo relatório foi revisado”, cujo liga posse.",
+        "explanation": "O relatório pertence ao profissional."
+      },
+      {
+        "key": "E",
+        "text": "“Embora” introduz necessariamente causa.",
+        "explanation": "É concessivo."
+      },
+      {
+        "key": "E",
+        "text": "O pretérito imperfeito indica exclusivamente fato pontual concluído.",
+        "explanation": "Pode expressar continuidade e hábito."
+      },
+      {
+        "key": "C",
+        "text": "“Todavia” pode estabelecer oposição.",
+        "explanation": "É conector adversativo."
+      },
+      {
+        "key": "C",
+        "text": "Em “se estudasse, teria mais domínio”, há relação hipotética.",
+        "explanation": "Imperfeito do subjuntivo e futuro do pretérito."
+      }
+    ],
+    "essay": [],
+    "subject": "LÍNGUA PORTUGUESA",
+    "scope": "3 Domínio dos mecanismos de coesão textual: emprego de elementos de referenciação, substituição e repetição, de conectores e de outros elementos de sequenciação textual; emprego de tempos e modos verbais.",
+    "refs": [
+      "Edital SES-DF nº 1/2026, item 17.2.2; gramática normativa e análise textual."
+    ]
+  },
+  {
+    "stage": 4,
+    "title": "Morfossintaxe, pontuação e concordância",
+    "summary": "Primeiro localize o verbo e o sujeito; depois verifique complementos, conectivos e relações entre as orações.",
+    "points": [
+      "Classes: substantivo nomeia; artigo determina; adjetivo caracteriza; pronome substitui ou acompanha; numeral quantifica; verbo expressa ação/estado/processo; advérbio modifica verbo, adjetivo ou advérbio; preposição liga termos; conjunção liga orações/termos; interjeição expressa reação.",
+      "Sintaxe: sujeito simples tem um núcleo; composto, mais de um; oculto é recuperável; indeterminado não se identifica; oração sem sujeito ocorre com haver existencial e fazer tempo. Objeto direto normalmente sem preposição; indireto exige regência; complemento nominal completa nome; adjunto adnominal caracteriza/determina; predicativo atribui estado.",
+      "Coordenação: orações independentes sintaticamente (aditiva, adversativa, alternativa, conclusiva, explicativa). Subordinação substantiva exerce função de nome; adjetiva caracteriza antecedente (restritiva sem vírgulas; explicativa entre vírgulas); adverbial expressa circunstância.",
+      "Pontuação: não separe sujeito de verbo nem verbo de objeto por vírgula; isole vocativo, aposto explicativo, intercalações e adjunto adverbial longo deslocado. Dois-pontos introduzem enumeração/explicação; ponto e vírgula separa segmentos complexos.",
+      "Concordância: sujeito e verbo concordam pelo núcleo (“Chegaram os dados”); haver existencial e fazer temporal impessoais ficam no singular (“Havia vagas”; “Faz dois anos”). Na voz passiva sintética, o sujeito concorda (“Vendem-se produtos”); com índice de indeterminação, singular (“Precisa-se de técnicos”). Adjetivo concorda com nome; “menos” invariável; “anexas as folhas”, mas “em anexo”.",
+      "Regência: assistir a (ver), preferir X a Y, obedecer a, aspirar a (desejar), visar a (almejar, na norma tradicional). Crase = preposição a + artigo a/as ou demonstrativo começado por a (àquele); ocorre em “à tarde”, “à unidade”; não antes de verbo ou masculino comum. Teste masculino: “ao hospital” -> “à clínica”.",
+      "Colocação pronominal: negativos, relativos e subordinativos atraem próclise (“não se admite”); início de oração formal sem atrator tende à ênclise (“Entregou-se”); mesóclise com futuro sem atrator (“far-se-á”); “não far-se-á” é inadequado.",
+      "Exemplo: “Os relatórios que foram revisados serão publicados.” Sem vírgulas, somente os revisados; com vírgulas, a revisão é apresentada como característica de todos."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "“Vendem-se alimentos” apresenta sujeito paciente plural.",
+        "explanation": "Se é partícula apassivadora."
+      },
+      {
+        "key": "E",
+        "text": "Em “Precisa-se de profissionais”, o verbo deve ir ao plural.",
+        "explanation": "Se indetermina o sujeito; verbo singular."
+      },
+      {
+        "key": "E",
+        "text": "“A equipe, concluiu o relatório” admite vírgula entre sujeito e verbo sem intercalação.",
+        "explanation": "Separação indevida."
+      },
+      {
+        "key": "C",
+        "text": "Em “Não se divulgaram os dados”, a negativa atrai o pronome.",
+        "explanation": "Próclise."
+      },
+      {
+        "key": "C",
+        "text": "Em “A equipe assistiu à palestra”, a crase decorre da regência e do artigo.",
+        "explanation": "Assistir a + a palestra."
+      },
+      {
+        "key": "E",
+        "text": "“Houve menos dúvidas e menas falhas” está adequado.",
+        "explanation": "Menos é invariável."
+      },
+      {
+        "key": "C",
+        "text": "Retirar as vírgulas de uma adjetiva explicativa pode alterar o sentido.",
+        "explanation": "Passa de explicação geral a restrição."
+      },
+      {
+        "key": "E",
+        "text": "Em “Haviam três vagas”, a concordância está correta.",
+        "explanation": "Haver existencial é impessoal: havia."
+      }
+    ],
+    "essay": [],
+    "subject": "LÍNGUA PORTUGUESA",
+    "scope": "4 Domínio da estrutura morfossintática do período: emprego das classes de palavras; relações de coordenação e de subordinação entre orações e entre termos da oração; emprego dos sinais de pontuação; concordância verbal e nominal; regência verbal e nominal; emprego do sinal indicativo de crase; colocação dos pronomes átonos.",
+    "refs": [
+      "Edital SES-DF nº 1/2026, item 17.2.2; gramática normativa e análise textual."
+    ]
+  },
+  {
+    "stage": 5,
+    "title": "Reescrita, significação e formalidade",
+    "summary": "Reescrever bem é trocar a forma sem perder o significado, a correção ou o registro exigido.",
+    "points": [
+      "Sinonímia é contextual, não identidade universal. “Grave” pode significar sério ou som baixo. Antonímia, polissemia, denotação e conotação devem ser interpretadas no contexto.",
+      "Voz ativa: “A equipe revisou o laudo”; passiva: “O laudo foi revisado pela equipe”. Observe tempo, número, agente e paciente. A passiva pode ocultar agente, mas não altera necessariamente a ação.",
+      "Nominalização: “A equipe avaliou o risco” -> “A avaliação do risco pela equipe” (sintagma). Para manter frase completa, precisa predicação correspondente.",
+      "Mudar ordem de termos pode mudar foco, escopo ou ambiguidade. “Só a equipe avaliou os dados” difere de “A equipe avaliou só os dados”. Pronomes precisam antecedente claro.",
+      "Formalidade: clareza, precisão, concisão e adequação; evitar coloquialismo em relatório oficial, jargão desnecessário e redundâncias. Não confundir registro formal com linguagem rebuscada.",
+      "Exemplo: “A consulta foi adiada porque faltou energia” -> “Em razão da falta de energia, a consulta foi adiada”. Mantém relação causal."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A ordem das orações pode ser alterada sem mudança de sentido em certos contextos.",
+        "explanation": "Depende de relações lógicas e foco."
+      },
+      {
+        "key": "E",
+        "text": "Linguagem formal exige o máximo possível de termos rebuscados.",
+        "explanation": "Exige adequação e clareza."
+      },
+      {
+        "key": "C",
+        "text": "“O relatório foi assinado pela equipe” pode corresponder a “A equipe assinou o relatório”.",
+        "explanation": "Voz passiva e ativa, com mesmo tempo e participantes."
+      },
+      {
+        "key": "C",
+        "text": "A palavra “rede” possui sentidos distintos conforme o contexto.",
+        "explanation": "Polissemia."
+      },
+      {
+        "key": "E",
+        "text": "“Só Pedro revisou o laudo” equivale sempre a “Pedro revisou só o laudo”.",
+        "explanation": "O primeiro restringe agente; o segundo, objeto."
+      },
+      {
+        "key": "E",
+        "text": "Substituir “possivelmente” por “certamente” mantém modalidade.",
+        "explanation": "Possibilidade e certeza diferem."
+      }
+    ],
+    "essay": [],
+    "subject": "LÍNGUA PORTUGUESA",
+    "scope": "5 Reescrita de frases e parágrafos do texto: significação das palavras; substituição de palavras ou de trechos de texto; reorganização da estrutura de orações e de períodos do texto; reescrita de textos de diferentes gêneros e níveis de formalidade.",
+    "refs": [
+      "Edital SES-DF nº 1/2026, item 17.2.2; gramática normativa e análise textual."
+    ]
+  },
+  {
+    "stage": 6,
+    "title": "Fundamentos da Lei Orgânica do DF",
+    "summary": "A Lei Orgânica organiza o governo distrital como uma constituição local, dentro da Constituição Federal.",
+    "points": [
+      "DF é ente federativo autônomo, não se divide em municípios; acumula competências legislativas reservadas a estados e municípios, ressalvadas competências da União.",
+      "Fundamentos: autonomia, cidadania, dignidade da pessoa humana, valores sociais do trabalho e da livre iniciativa e pluralismo político. Objetivos e prioridades distritais orientam as políticas públicas sem afastar a CF.",
+      "Poderes Legislativo e Executivo são independentes e harmônicos. A CLDF legisla e fiscaliza; o governador dirige a administração. O Judiciário do DF é organizado e mantido pela União.",
+      "Administração direta e indireta deve respeitar legalidade, impessoalidade, moralidade, publicidade e eficiência. Concurso é regra para investidura em cargo/emprego, ressalvados cargos em comissão legais.",
+      "Serviço público: princípios de transparência, controle, responsabilidade e interesse coletivo. Atos administrativos precisam finalidade pública; discricionariedade não é arbitrariedade.",
+      "Exemplo: uma administração regional não pode criar lei municipal, pois não é município."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O DF pode ser dividido em municípios por lei distrital.",
+        "explanation": "A CF veda essa divisão."
+      },
+      {
+        "key": "E",
+        "text": "O Poder Judiciário distrital é criado livremente pela CLDF.",
+        "explanation": "A organização é competência da União."
+      },
+      {
+        "key": "C",
+        "text": "O Legislativo distrital exerce fiscalização do Executivo.",
+        "explanation": "Controle externo e função legislativa."
+      },
+      {
+        "key": "C",
+        "text": "O DF acumula competências estaduais e municipais em regra.",
+        "explanation": "Art. 32 da CF."
+      },
+      {
+        "key": "C",
+        "text": "A impessoalidade impede promoção pessoal na publicidade oficial.",
+        "explanation": "A publicidade deve servir à finalidade pública."
+      },
+      {
+        "key": "E",
+        "text": "Todo cargo público admite livre nomeação sem concurso.",
+        "explanation": "A livre nomeação é exceção legal."
+      }
+    ],
+    "essay": [],
+    "subject": "LEI ORGÂNICA DO DISTRITO FEDERAL",
+    "scope": "1 Fundamentos da organização dos poderes e do Distrito Federal (Poder Legislativo, Poder Executivo e administração pública).",
+    "refs": [
+      "Lei Orgânica do DF, SINJ: https://www.sinj.df.gov.br/sinj/",
+      "CF/1988, art. 32 e 37: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    ]
+  },
+  {
+    "stage": 7,
+    "title": "Organização do Distrito Federal",
+    "summary": "O DF é um único ente; suas regiões administrativas descentralizam o atendimento, sem virar municípios.",
+    "points": [
+      "Brasília é a capital federal; o território do DF integra a Federação. Autonomia política, administrativa, financeira e legislativa é limitada pela Constituição.",
+      "Regiões administrativas: instrumento de descentralização de serviços e organização territorial. Não possuem prefeito, vereadores ou autonomia municipal; sua estrutura e competências derivam da legislação distrital.",
+      "Competências privativas, comuns e concorrentes: o DF legisla em matérias estaduais/municipais; saúde, meio ambiente e combate à pobreza envolvem cooperação federativa. Normas gerais federais podem ser suplementadas pelo DF.",
+      "Bens e patrimônio públicos: gestão conforme finalidade, legalidade e interesse público; alienação e uso obedecem requisitos legais.",
+      "Administração indireta: autarquias, fundações, empresas públicas e sociedades de economia mista; distinguir personalidade e regime jurídico. Descentralização difere de desconcentração dentro de uma pessoa jurídica.",
+      "Exemplo: UBS em Brazlândia pertence à rede de saúde distrital, não a município de Brazlândia."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Toda atribuição de saúde é competência exclusiva da União.",
+        "explanation": "Há competência comum e organização cooperativa."
+      },
+      {
+        "key": "C",
+        "text": "Desconcentração distribui competências dentro da mesma pessoa jurídica.",
+        "explanation": "Distingue-se da descentralização."
+      },
+      {
+        "key": "C",
+        "text": "O DF pode suplementar normas gerais federais nas matérias concorrentes.",
+        "explanation": "Respeitados os limites constitucionais."
+      },
+      {
+        "key": "C",
+        "text": "Autarquias têm personalidade jurídica própria.",
+        "explanation": "São entes da administração indireta."
+      },
+      {
+        "key": "E",
+        "text": "O DF não possui autonomia legislativa.",
+        "explanation": "Possui autonomia no âmbito constitucional."
+      },
+      {
+        "key": "E",
+        "text": "Região administrativa é município autônomo.",
+        "explanation": "Não existe município dentro do DF."
+      }
+    ],
+    "essay": [],
+    "subject": "LEI ORGÂNICA DO DISTRITO FEDERAL",
+    "scope": "2 Organização do Distrito Federal.",
+    "refs": [
+      "Lei Orgânica do DF, SINJ: https://www.sinj.df.gov.br/sinj/",
+      "CF/1988, art. 32 e 37: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    ]
+  },
+  {
+    "stage": 8,
+    "title": "Organização dos poderes",
+    "summary": "A CLDF faz leis e fiscaliza; o governador governa e executa políticas; o TCDF auxilia o controle externo.",
+    "points": [
+      "CLDF: deputados distritais eleitos; funções legislativa, representativa, fiscalizatória e julgamentos nos casos previstos. Processo legislativo inclui proposição, tramitação, votação, sanção ou veto quando cabíveis e promulgação/publicação.",
+      "Iniciativa reservada: matérias de estrutura administrativa, cargos e regime de servidores podem ser reservadas ao governador. Não basta maioria para sanar qualquer vício de iniciativa.",
+      "Governador e vice: eleição e mandato conforme CF e LODF; direção superior da administração, nomeação/exoneração de secretários, sanção/veto e atos regulamentares para executar leis.",
+      "Controle externo: CLDF com auxílio do TCDF; controle interno existe em cada Poder. Tribunal de Contas aprecia contas de governo e julga contas de administradores conforme competências.",
+      "Freios e contrapesos: veto é fiscalizado pelo Legislativo; fiscalização não equivale a subordinação hierárquica do Executivo à CLDF.",
+      "Exemplo: projeto sobre criação de cargos na administração do Executivo exige análise da iniciativa legislativa competente."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Controle interno exclui a atuação do controle externo.",
+        "explanation": "São complementares."
+      },
+      {
+        "key": "E",
+        "text": "Decreto regulamentar pode contrariar livremente a lei que regulamenta.",
+        "explanation": "Regulamento deve observar a lei."
+      },
+      {
+        "key": "C",
+        "text": "O veto pode ser submetido à apreciação legislativa.",
+        "explanation": "Integra o sistema de freios."
+      },
+      {
+        "key": "C",
+        "text": "A iniciativa legislativa pode ser reservada em certas matérias.",
+        "explanation": "Há limites formais de competência."
+      },
+      {
+        "key": "C",
+        "text": "A CLDF exerce função de controle externo com auxílio do TCDF.",
+        "explanation": "Competências constitucionais e orgânicas."
+      },
+      {
+        "key": "E",
+        "text": "A CLDF é órgão hierarquicamente superior ao governador.",
+        "explanation": "Poderes independentes e harmônicos."
+      }
+    ],
+    "essay": [],
+    "subject": "LEI ORGÂNICA DO DISTRITO FEDERAL",
+    "scope": "3 Organização dos poderes.",
+    "refs": [
+      "Lei Orgânica do DF, SINJ: https://www.sinj.df.gov.br/sinj/",
+      "CF/1988, art. 32 e 37: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    ]
+  },
+  {
+    "stage": 9,
+    "title": "Tributação e orçamento do DF",
+    "summary": "Tributo arrecada recursos; orçamento planeja de onde eles vêm e em que serão aplicados.",
+    "points": [
+      "Competências tributárias do DF incluem tributos estaduais e municipais (ICMS, IPVA, ITCMD, IPTU, ISS, ITBI), observada transição da reforma tributária e normas constitucionais; taxas e contribuições de melhoria têm fatos geradores próprios.",
+      "Princípios: legalidade, isonomia, irretroatividade, anterioridade anual/nonagesimal com exceções, vedação ao confisco, capacidade contributiva nos termos constitucionais. Imunidade decorre da CF; isenção decorre de lei.",
+      "PPA orienta médio prazo (diretrizes, objetivos e metas); LDO conecta prioridades à elaboração da LOA; LOA estima receitas e fixa despesas. A execução respeita créditos, limites fiscais e transparência.",
+      "Créditos adicionais: suplementar reforça dotação, especial atende despesa sem dotação específica, extraordinário atende urgência imprevisível conforme CF. A abertura segue requisitos legais.",
+      "Receita e despesa: empenho reserva dotação; liquidação verifica direito do credor; pagamento extingue obrigação financeira. Controle de metas e prestação de contas.",
+      "Exemplo: reforçar dotação existente para compra de insumos normalmente exige crédito suplementar, não especial."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A liquidação verifica o direito adquirido pelo credor.",
+        "explanation": "Etapa anterior ao pagamento."
+      },
+      {
+        "key": "C",
+        "text": "A LDO orienta a elaboração da LOA.",
+        "explanation": "Vincula planejamento e orçamento anual."
+      },
+      {
+        "key": "E",
+        "text": "A regra da legalidade tributária não admite exceções constitucionais.",
+        "explanation": "A CF prevê hipóteses específicas de alteração de alíquotas."
+      },
+      {
+        "key": "E",
+        "text": "Crédito especial destina-se necessariamente a reforçar dotação existente.",
+        "explanation": "Essa é a função do suplementar."
+      },
+      {
+        "key": "C",
+        "text": "O DF possui competência para impostos típicos de estados e municípios.",
+        "explanation": "É ente com competências acumuladas, nos limites da CF."
+      },
+      {
+        "key": "E",
+        "text": "Imunidade e isenção são conceitos idênticos.",
+        "explanation": "Imunidade constitucional limita competência; isenção é legal."
+      }
+    ],
+    "essay": [],
+    "subject": "LEI ORGÂNICA DO DISTRITO FEDERAL",
+    "scope": "4 Tributação e orçamento do Distrito Federal.",
+    "refs": [
+      "Lei Orgânica do DF, SINJ: https://www.sinj.df.gov.br/sinj/",
+      "CF/1988, art. 32 e 37: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    ]
+  },
+  {
+    "stage": 10,
+    "title": "Ordem econômica do DF",
+    "summary": "O desenvolvimento econômico deve conciliar iniciativa privada, trabalho, justiça social e preservação ambiental.",
+    "points": [
+      "Ordem econômica parte dos valores do trabalho e livre iniciativa; busca existência digna e justiça social. Função social, concorrência, defesa do consumidor, meio ambiente e redução de desigualdades orientam a ação estatal.",
+      "Estado atua como agente normativo e regulador, com planejamento, fiscalização e incentivo; exploração direta de atividade econômica está sujeita a hipóteses constitucionais.",
+      "Política urbana: planejamento territorial, função social da propriedade, mobilidade, saneamento, moradia, proteção do patrimônio e participação popular. Instrumentos urbanísticos obedecem legislação.",
+      "Desenvolvimento rural e abastecimento: apoio à produção, agricultura familiar, conservação do solo e água, segurança alimentar e articulação campo-cidade.",
+      "Sustentabilidade e inclusão: promover emprego, acessibilidade, proteção socioambiental e redução de desigualdades regionais.",
+      "Exemplo: compra institucional de alimentos da agricultura familiar pode unir abastecimento, renda e alimentação saudável, observadas as normas de contratação."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O Estado pode explorar qualquer atividade econômica sem limites.",
+        "explanation": "Há condições constitucionais."
+      },
+      {
+        "key": "E",
+        "text": "A função social da propriedade é incompatível com propriedade privada.",
+        "explanation": "A CF as prevê conjuntamente."
+      },
+      {
+        "key": "C",
+        "text": "Planejamento territorial contribui para a política urbana.",
+        "explanation": "Organiza o uso do espaço e serviços."
+      },
+      {
+        "key": "C",
+        "text": "O abastecimento alimentar pode integrar políticas de desenvolvimento.",
+        "explanation": "Articula produção, distribuição e acesso."
+      },
+      {
+        "key": "C",
+        "text": "Livre iniciativa convive com defesa do consumidor e do meio ambiente.",
+        "explanation": "São princípios da ordem econômica."
+      },
+      {
+        "key": "E",
+        "text": "O desenvolvimento econômico dispensa a redução de desigualdades.",
+        "explanation": "A redução de desigualdades é objetivo relevante."
+      }
+    ],
+    "essay": [],
+    "subject": "LEI ORGÂNICA DO DISTRITO FEDERAL",
+    "scope": "5 Ordem econômica do Distrito Federal.",
+    "refs": [
+      "Lei Orgânica do DF, SINJ: https://www.sinj.df.gov.br/sinj/",
+      "CF/1988, art. 32 e 37: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    ]
+  },
+  {
+    "stage": 11,
+    "title": "Distrito Federal e RIDE",
+    "summary": "Entenda o DF como território conectado ao Entorno, e não apenas como o Plano Piloto.",
+    "points": [
+      "História: interiorização da capital prevista em constituições, Missão Cruls, construção sob Juscelino Kubitschek e inauguração em 21/4/1960. Projeto urbanístico de Lúcio Costa e arquitetura de Oscar Niemeyer.",
+      "Geografia: Planalto Central, Cerrado, clima tropical sazonal, estações seca e chuvosa; bacias hidrográficas e proteção de nascentes. Lago Paranoá é artificial. Urbanização e expansão pressionam água, áreas verdes e mobilidade.",
+      "Organização: regiões administrativas distintas socioeconomicamente; DF sem municípios. Brasília combina patrimônio cultural, centros administrativos, periferias e áreas rurais.",
+      "Economia: serviços e administração pública têm peso elevado; comércio, atividades tecnológicas, construção e agricultura também compõem a economia. Deslocamentos diários entre DF e Entorno impactam serviços públicos.",
+      "RIDE DF e Entorno: instituída pela LC federal 94/1998; integração de planejamento e serviços de interesse comum entre DF e municípios de GO e MG abrangidos pela norma. Não é novo ente federativo nem região administrativa.",
+      "Realidade étnica/social: migrações de diversas regiões brasileiras contribuíram para a construção e cultura local. Desigualdade territorial, raça, gênero, renda e moradia influenciam acesso à saúde e transporte. Consulte dados recentes do IBGE/IPEDF para números."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Pendularidade pode pressionar transporte e serviços de saúde.",
+        "explanation": "Deslocamentos diários alteram demanda."
+      },
+      {
+        "key": "E",
+        "text": "O Cerrado apresenta precipitação uniforme em todos os meses.",
+        "explanation": "Há marcada sazonalidade."
+      },
+      {
+        "key": "C",
+        "text": "A RIDE visa cooperação em problemas de interesse comum.",
+        "explanation": "Transcende os limites distritais."
+      },
+      {
+        "key": "C",
+        "text": "A inauguração de Brasília ocorreu em 21 de abril de 1960.",
+        "explanation": "Marco da transferência da capital."
+      },
+      {
+        "key": "E",
+        "text": "Todas as regiões administrativas apresentam condições sociais homogêneas.",
+        "explanation": "Há desigualdades territoriais."
+      },
+      {
+        "key": "E",
+        "text": "A RIDE constitui novo estado da Federação.",
+        "explanation": "É instrumento de integração."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS DO DISTRITO FEDERAL E POLÍTICA PARA MULHERES",
+    "scope": "1 Domínio de tópicos atuais e relevantes acerca da realidade étnica, social, histórica, geográfica, cultural, política e econômica do Distrito Federal e da Região Integrada de Desenvolvimento do Distrito Federal e Entorno (RIDE).",
+    "refs": [
+      "IBGE: https://www.ibge.gov.br/",
+      "IPEDF: https://www.ipe.df.gov.br/",
+      "LC 94/1998: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp94.htm"
+    ]
+  },
+  {
+    "stage": 12,
+    "title": "Políticas distritais para mulheres",
+    "summary": "Política para mulheres combina prevenção, autonomia, proteção, responsabilização e cuidado em rede.",
+    "points": [
+      "II PDPM, Decreto 42.590/2021, horizonte 2021–2030 segundo edital: promover igualdade e direitos, autonomia econômica, participação política, educação, saúde integral, diversidade e enfrentamento de violências.",
+      "PDCV-Mulher, Decreto 48.878/2026, horizonte 2025–2034 segundo edital: articulação distrital de prevenção, resposta protetiva, atendimento especializado, monitoramento e responsabilização. Para eixos/metas literais consulte o documento no SINJ.",
+      "Rede: saúde acolhe, identifica risco, cuida, registra e notifica conforme lei; assistência social oferece proteção e encaminhamento; segurança pública investiga/protege; Justiça decide medidas e responsabilização. Serviços devem articular fluxos, não apenas encaminhar sem retorno.",
+      "Equipamentos especializados: delegacias especializadas, centros de referência, atendimento psicossocial, abrigamento protegido e Casa da Mulher Brasileira conforme oferta local. Emergência: 190; orientação: 180.",
+      "Interseccionalidade: considerar raça, deficiência, território, idade, orientação sexual e desigualdades sem estigmatização. Respeitar privacidade, autonomia e segurança.",
+      "Exemplo: mulher relata violência durante consulta nutricional; acolhimento reservado e articulação com fluxo protetivo são prioritários, sem exposição pública."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A ausência de lesão visível exclui violência.",
+        "explanation": "Há formas psicológica, sexual, patrimonial e moral."
+      },
+      {
+        "key": "C",
+        "text": "Interseccionalidade considera desigualdades que se combinam.",
+        "explanation": "Ajuda a adaptar atendimento."
+      },
+      {
+        "key": "C",
+        "text": "O enfrentamento à violência exige articulação entre saúde, assistência, segurança e Justiça.",
+        "explanation": "Problema intersetorial."
+      },
+      {
+        "key": "C",
+        "text": "A equipe de saúde deve preservar privacidade na abordagem.",
+        "explanation": "Evita revitimização e exposição."
+      },
+      {
+        "key": "E",
+        "text": "A política para mulheres reduz-se à punição penal.",
+        "explanation": "Inclui prevenção, autonomia e proteção."
+      },
+      {
+        "key": "E",
+        "text": "O abrigamento deve divulgar publicamente a localização de todas as vítimas.",
+        "explanation": "Sigilo e segurança são essenciais."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS DO DISTRITO FEDERAL E POLÍTICA PARA MULHERES",
+    "scope": "2 Políticas distritais para mulheres: II Plano Distrital de Políticas para as Mulheres (II PDPM – Decreto nº 42.590/2021, vigência 2021–2030); Plano Distrital de Combate à Violência e de Proteção à Mulher (PDCV-Mulher – Decreto nº 48.878/2026, vigência 2025–2034); rede de enfrentamento à violência contra a mulher e equipamentos de proteção e acolhimento.",
+    "refs": [
+      "Decreto 48.878/2026: https://www.sinj.df.gov.br/sinj/Norma/3fcea62e0d4f4cd9af87bb69da8ca2c4/exec_dec_48878_2026.html",
+      "Decreto 42.590/2021, SINJ: https://www.sinj.df.gov.br/sinj/"
+    ]
+  },
+  {
+    "stage": 13,
+    "title": "Lei Maria da Penha",
+    "summary": "A Lei 11.340/2006 protege mulheres contra violência doméstica e familiar, não só agressões físicas.",
+    "points": [
+      "Âmbitos: unidade doméstica, família e relação íntima de afeto, inclusive sem coabitação. Violência baseada no gênero pode produzir morte, lesão, sofrimento físico, sexual, psicológico e danos moral ou patrimonial.",
+      "Formas: física (integridade corporal); psicológica (ameaça, controle, humilhação); sexual (constrangimento e violação de direitos sexuais/reprodutivos); patrimonial (retenção/dano de bens); moral (calúnia, difamação, injúria).",
+      "Medidas protetivas: afastamento, restrições de aproximação/contato e outras medidas previstas para preservar mulher e dependentes. Não dependem necessariamente de ação penal ou boletim conforme legislação atual.",
+      "Assistência integrada: SUS, assistência social e proteção; atendimento sem revitimização. Autoridade policial deve orientar direitos, registrar e encaminhar conforme lei. Medidas podem permanecer enquanto houver risco.",
+      "No campo penal: Lei 9.099/1995 não se aplica aos crimes praticados com violência doméstica/familiar contra a mulher (art. 41); não confundir esse regime com cada tipo de infração.",
+      "Exemplo: parceiro que retém documentos e salário para controlar a mulher pode praticar violência patrimonial e psicológica."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Violência psicológica é irrelevante se não houver marcas físicas.",
+        "explanation": "É expressamente contemplada."
+      },
+      {
+        "key": "C",
+        "text": "A lei abrange relações íntimas de afeto sem coabitação.",
+        "explanation": "Art. 5º prevê esse alcance."
+      },
+      {
+        "key": "C",
+        "text": "Medidas protetivas visam reduzir risco à mulher e dependentes.",
+        "explanation": "Possuem finalidade protetiva."
+      },
+      {
+        "key": "C",
+        "text": "A Lei Maria da Penha prevê atendimento articulado.",
+        "explanation": "Integra diferentes políticas."
+      },
+      {
+        "key": "E",
+        "text": "A violência patrimonial exige lesão corporal.",
+        "explanation": "Bens e recursos econômicos podem ser atingidos sem agressão física."
+      },
+      {
+        "key": "E",
+        "text": "A Lei 9.099 aplica-se normalmente aos crimes abrangidos pelo art. 41.",
+        "explanation": "A lei afasta sua aplicação."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS DO DISTRITO FEDERAL E POLÍTICA PARA MULHERES",
+    "scope": "3 Lei Federal nº 11.340/2006 – Lei Maria Penha.",
+    "refs": [
+      "Lei 11.340/2006: https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm"
+    ]
+  },
+  {
+    "stage": 14,
+    "title": "Primeiros socorros",
+    "summary": "A prioridade é proteger a cena, reconhecer gravidade e acionar ajuda. Este é conteúdo de prova, não substitui treinamento prático.",
+    "points": [
+      "Avaliação inicial: segurança do local, responsividade, respiração e sangramento grave. Informe localização, número de vítimas e quadro ao SAMU 192 ou Bombeiros 193; siga orientação da central.",
+      "Parada cardiorrespiratória: pessoa inconsciente sem respiração normal (gasping não é normal). Acione ajuda e solicite DEA; inicie compressões firmes e rápidas no centro do tórax, conforme treinamento e orientação do atendente. Em adulto, protocolos ensinam 100–120/min, retorno completo e mínimas interrupções.",
+      "Engasgo: tosse efetiva indica passagem de ar; incentive tosse e monitore. Incapacidade de falar/respirar exige socorro imediato e manobras adequadas à idade e condição conforme protocolo atualizado; nunca faça varredura digital às cegas. Lactentes não recebem compressões abdominais.",
+      "Hemorragia: pressão direta com material limpo quando possível; não retire objeto encravado. Fratura: evite manipulação e imobilize se treinado; suspeita de trauma vertebral requer cuidado com mobilização. Queimadura: água corrente fresca, sem gelo/pasta; não rompa bolhas.",
+      "Convulsão: proteja cabeça, retire objetos próximos, não contenha movimentos nem introduza nada na boca; acione ajuda em casos prolongados, repetidos ou de risco. Desmaio: verifique consciência/respiração, não ofereça líquidos à pessoa sem plena consciência.",
+      "Intoxicação: afaste exposição com segurança, identifique agente/embalagem, acione socorro ou CIATox; não provoque vômito nem administre receitas caseiras. Não ofereça alimento ou bebida sem orientação."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Em intoxicação desconhecida, provocar vômito é conduta universal.",
+        "explanation": "Pode agravar aspiração ou lesão."
+      },
+      {
+        "key": "C",
+        "text": "Compressões abdominais não são indicadas para desengasgar lactentes.",
+        "explanation": "Usam-se manobras próprias da faixa etária."
+      },
+      {
+        "key": "E",
+        "text": "Deve-se inserir objeto na boca de vítima em convulsão.",
+        "explanation": "Pode causar lesão e obstrução."
+      },
+      {
+        "key": "C",
+        "text": "Gasping não corresponde a respiração normal.",
+        "explanation": "Pode ocorrer em parada cardíaca."
+      },
+      {
+        "key": "E",
+        "text": "Deve-se aplicar gelo diretamente em toda queimadura.",
+        "explanation": "Pode piorar lesões."
+      },
+      {
+        "key": "C",
+        "text": "A segurança da cena precede a aproximação da vítima.",
+        "explanation": "Evita novas vítimas."
+      }
+    ],
+    "essay": [],
+    "subject": "NOÇÕES DE PRIMEIROS SOCORROS",
+    "scope": "1 Cuidados iniciais com a vítima; identificação de situações de emergência e acionamento do socorro especializado; cuidados básicos em casos de engasgo; sangramentos, fraturas, queimaduras, desmaio, convulsões e intoxicações; suporte básico de vida e parada cardiorrespiratória.",
+    "refs": [
+      "Ministério da Saúde, Protocolo de Suporte Básico de Vida SAMU: https://www.gov.br/saude/pt-br/composicao/saes/samu-192/publicacoes"
+    ]
+  },
+  {
+    "stage": 15,
+    "title": "Atualidades e prova discursiva",
+    "summary": "A discursiva avalia resposta ao comando, argumentação, organização e língua padrão; não basta listar notícias.",
+    "points": [
+      "Temas para acompanhar: segurança e cidadania; transporte e mobilidade; política e instituições; economia e desigualdade; educação, saúde e inclusão; cultura; IA e proteção de dados; transição energética; relações internacionais; clima, biodiversidade e sustentabilidade.",
+      "Para cada assunto, produza ficha com problema, causas, consequências, dados de fonte oficial e duas medidas factíveis. Diferencie fato, interpretação e opinião; evite números sem fonte e generalizações.",
+      "Estrutura: introdução delimita tese; desenvolvimento responde cada tópico do enunciado em parágrafo próprio; conclusão sintetiza e, quando pedida, propõe ação com agente, meio e finalidade.",
+      "Exemplo: insegurança alimentar e saúde pública. Relacione renda e acesso a alimentos, vigilância nutricional e políticas intersetoriais; proponha integração entre APS, assistência e abastecimento.",
+      "Planejamento: identifique verbos de comando (conceitue, explique, relacione, proponha); use linhas disponíveis conforme edital; reserve tempo para revisão de concordância, pontuação e coerência.",
+      "Atualize fatos até o período da prova em fontes oficiais (IBGE, Ministério da Saúde, IPEDF, IPEA e órgãos internacionais). Os exemplos são temas de treino, não previsão garantida."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A etapa de atualidades integra necessariamente a prova objetiva deste edital.",
+        "explanation": "O edital indica somente prova discursiva."
+      },
+      {
+        "key": "C",
+        "text": "Responder a todos os comandos do enunciado é essencial.",
+        "explanation": "O conteúdo deve corresponder aos quesitos avaliados."
+      },
+      {
+        "key": "E",
+        "text": "Uma redação precisa apresentar estatísticas mesmo quando o candidato não conhece a fonte.",
+        "explanation": "Inventar dados enfraquece a argumentação."
+      }
+    ],
+    "essay": [
+      {
+        "prompt": "Discuta como a insegurança alimentar repercute na saúde coletiva. Aborde dois determinantes, dois efeitos e ações intersetoriais.",
+        "answer": "Resposta esperada: relacionar renda/acesso e ambiente alimentar às condições nutricionais; explicar efeitos na saúde e desigualdades; propor vigilância, assistência, educação e abastecimento com articulação de gestores. "
+      },
+      {
+        "prompt": "Analise oportunidades e riscos da inteligência artificial nos serviços de saúde pública, incluindo proteção de dados e equidade.",
+        "answer": "Resposta esperada: ganhos de organização e apoio à decisão; riscos de viés, vazamento e erro; supervisão humana, base legal, segurança e avaliação de resultados."
+      },
+      {
+        "prompt": "Explique como mudanças climáticas podem afetar o DF em saúde e alimentação; proponha medidas locais.",
+        "answer": "Resposta esperada: calor, água, vetores e produção/distribuição de alimentos; maior exposição de vulneráveis; prevenção, vigilância, infraestrutura e articulação territorial."
+      }
+    ],
+    "subject": "ATUALIDADES (SOMENTE PARA A PROVA DISCURSIVA)",
+    "scope": "1 Tópicos relevantes e atuais de diversas áreas, tais como segurança, transportes, política, economia, sociedade, educação, saúde, cultura, tecnologia, energia, relações internacionais, desenvolvimento sustentável e ecologia.",
+    "refs": [
+      "IBGE: https://www.ibge.gov.br/",
+      "IPEA: https://www.ipea.gov.br/",
+      "Ministério da Saúde: https://www.gov.br/saude/"
+    ]
+  },
+  {
+    "stage": 16,
+    "title": "História, organização e legislação do SUS",
+    "summary": "O SUS transforma saúde em direito universal, não benefício restrito a trabalhadores formalizados.",
+    "points": [
+      "História: caixas e institutos previdenciários, assistência vinculada ao emprego; INAMPS; Movimento da Reforma Sanitária e VIII Conferência Nacional de Saúde (1986); CF/88 e Leis 8.080 e 8.142/1990 estruturaram o SUS.",
+      "Lei 8.080: saúde depende de condições como alimentação, moradia, saneamento, trabalho, renda, ambiente e educação. SUS reúne ações e serviços públicos das três esferas; participação privada complementar nos termos legais.",
+      "Princípios: universalidade (todos), integralidade (necessidades múltiplas, promoção/prevenção/tratamento), equidade (reduzir desigualdades com atenção proporcional a necessidades); descentralização com direção única em cada esfera, regionalização e hierarquização, participação comunitária.",
+      "Lei 8.142: conferência de saúde normalmente a cada 4 anos, avalia situação e propõe diretrizes; conselho permanente e deliberativo, atua na formulação e controle da política, inclusive econômico-financeiro. Representação dos usuários paritária em relação aos demais segmentos.",
+      "Decreto 7.508: Região de Saúde articula municípios limítrofes; mínimo de APS, urgência/emergência, psicossocial, atenção ambulatorial/hospitalar especializada e vigilância. Portas de entrada incluem APS, urgência, atenção psicossocial e serviços especiais de acesso aberto. RENASES e RENAME tratam de ações/serviços e medicamentos.",
+      "RAS integra pontos de atenção com APS como coordenadora; redes temáticas tratam de necessidades específicas (urgências, psicossocial, crônicas, materno-infantil, pessoa com deficiência). COAP é instrumento de colaboração organizativa.",
+      "Exemplo: paciente com diabetes acompanhado na UBS pode ser referenciado ao especialista e retornar com plano coordenado; isso expressa rede, não fragmentação."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Conselho de Saúde é permanente e deliberativo.",
+        "explanation": "Lei 8.142."
+      },
+      {
+        "key": "C",
+        "text": "Equidade busca reduzir desigualdades de acesso e necessidades.",
+        "explanation": "Não equivale a atendimento indiferenciado."
+      },
+      {
+        "key": "E",
+        "text": "A participação privada complementar transforma saúde em direito exclusivo de segurados.",
+        "explanation": "Universalidade permanece."
+      },
+      {
+        "key": "E",
+        "text": "A conferência de saúde ordinária ocorre obrigatoriamente todo mês.",
+        "explanation": "A lei estabelece a cada quatro anos."
+      },
+      {
+        "key": "C",
+        "text": "A região de saúde inclui vigilância e atenção psicossocial entre seus componentes mínimos.",
+        "explanation": "Decreto 7.508."
+      },
+      {
+        "key": "C",
+        "text": "A APS coordena o cuidado na RAS.",
+        "explanation": "Integra informações e fluxos."
+      },
+      {
+        "key": "E",
+        "text": "Antes do SUS, a assistência previdenciária já garantia cobertura universal plena.",
+        "explanation": "Historicamente era vinculada à previdência, com outras ofertas fragmentadas."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS COMUNS DE SAÚDE PÚBLICA — SISTEMA ÚNICO DE SAÚDE (SUS)",
+    "scope": "1 Evolução histórica da organização do sistema de saúde no Brasil e a construção do Sistema Único de Saúde (SUS): princípios (universalidade, integralidade e equidade), diretrizes (descentralização, regionalização, hierarquização e participação social) e organização; Lei nº 8.080/1990 e suas alterações (Lei Orgânica da Saúde); Lei nº 8.142/1990 e suas alterações (participação da comunidade e transferências intergovernamentais); Decreto nº 7.508/2011 e suas alterações (regiões de saúde, planejamento da saúde e contratos organizativos da ação pública); Redes de Atenção à Saúde (RAS) e redes temáticas (Portaria de Consolidação GM/MS nº 3/2017 e atualizações).",
+    "refs": [
+      "Lei 8.080/1990: https://www.planalto.gov.br/ccivil_03/leis/l8080.htm",
+      "Lei 8.142/1990: https://www.planalto.gov.br/ccivil_03/leis/l8142.htm",
+      "Decreto 7.508/2011: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/decreto/d7508.htm"
+    ]
+  },
+  {
+    "stage": 17,
+    "title": "Constituição Federal: saúde e seguridade",
+    "summary": "Saúde é direito de todos; seguridade social reúne saúde, previdência e assistência.",
+    "points": [
+      "Art. 194: seguridade integra as três áreas, com objetivos de universalidade de cobertura/atendimento, uniformidade urbano-rural, seletividade e distributividade, irredutibilidade dos benefícios, equidade no custeio, diversidade de financiamento e gestão democrática/descentralizada.",
+      "Art. 195: financiamento por toda a sociedade, direta/indiretamente, com recursos orçamentários e contribuições sociais constitucionais. Não confundir saúde universal com previdência de caráter contributivo.",
+      "Art. 196: direito à saúde e dever estatal por políticas sociais/econômicas, redução de risco e acesso universal e igualitário às ações/serviços. Art. 197: relevância pública; regulação, fiscalização e controle estatais, execução direta ou por terceiros.",
+      "Art. 198: rede regionalizada/hierarquizada, descentralização com direção única, atendimento integral com prioridade à prevenção sem prejudicar assistência, participação comunitária e regras de financiamento.",
+      "Art. 199: assistência livre à iniciativa privada; participação complementar mediante contrato/convênio, com preferência a entidades filantrópicas e sem fins lucrativos; limitações constitucionais à destinação de recursos e capital estrangeiro.",
+      "Art. 200: SUS controla e fiscaliza procedimentos/produtos, executa vigilâncias, ordena formação de recursos humanos, participa de saneamento, ciência e tecnologia, fiscaliza alimentos/água e colabora com meio ambiente/trabalho. Art. 37: LIMPE."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O SUS exige contribuição prévia do usuário.",
+        "explanation": "Saúde é direito universal."
+      },
+      {
+        "key": "C",
+        "text": "A prevenção é prioritária sem prejuízo dos serviços assistenciais.",
+        "explanation": "Art. 198."
+      },
+      {
+        "key": "E",
+        "text": "Publicidade administrativa permite promoção pessoal de autoridades.",
+        "explanation": "Contraria impessoalidade."
+      },
+      {
+        "key": "C",
+        "text": "Saúde integra a seguridade social.",
+        "explanation": "Juntamente com previdência e assistência."
+      },
+      {
+        "key": "C",
+        "text": "Fiscalizar alimentos e bebidas integra competências do SUS.",
+        "explanation": "Art. 200."
+      },
+      {
+        "key": "E",
+        "text": "A iniciativa privada é constitucionalmente proibida na assistência à saúde.",
+        "explanation": "Art. 199 permite."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS COMUNS DE SAÚDE PÚBLICA — SISTEMA ÚNICO DE SAÚDE (SUS)",
+    "scope": "2 Constituição Federal de 1988: arts. 196 a 200 (Saúde); art. 37 (princípios da Administração Pública); arts. 194 e 195 (seguridade social e financiamento).",
+    "refs": [
+      "CF/1988, arts. 37, 194–200: https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"
+    ]
+  },
+  {
+    "stage": 18,
+    "title": "Legislação distrital e regime dos servidores",
+    "summary": "Conheça os direitos, deveres e limites do servidor distrital e as normas da carreira de saúde.",
+    "points": [
+      "LODF: saúde como direito, organização distrital do SUS e integração de ações preventivas e assistenciais; controle social, regionalização e participação da comunidade.",
+      "Carreira: Lei 87/1989, reestruturação pela Lei 3.320/2004, denominação conforme Lei 6.903/2021 e alterações/especialidades da Lei 7.216/2023, conforme edital. Distinga carreira, cargo, especialidade, jornada e atribuições. O cargo 20 exige formação em Nutrição e CRN.",
+      "LC 840/2011: regime jurídico dos servidores do DF; provimento, nomeação, posse, exercício, estágio probatório, estabilidade, vacância, movimentação, direitos e vantagens, licenças, afastamentos, responsabilidades e disciplina.",
+      "Cargo efetivo exige concurso e requisitos; cargo em comissão se destina a direção, chefia e assessoramento. Posse investe no cargo; exercício é desempenho das atribuições. Estabilidade constitucional após 3 anos de efetivo exercício e avaliação especial, nos termos legais.",
+      "Deveres: zelo, assiduidade, lealdade institucional, sigilo quando devido, observância das normas e ordens legais; proibições incluem uso do cargo para proveito privado. Responsabilidades civil, penal e administrativa podem coexistir.",
+      "Processo disciplinar: contraditório e ampla defesa, autoridade competente, apuração, proporcionalidade e motivação. Estude diretamente os prazos, penalidades, licenças e hipóteses de vacância na LC atualizada."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A posse e o exercício são eventos juridicamente idênticos.",
+        "explanation": "Posse investe; exercício inicia desempenho."
+      },
+      {
+        "key": "E",
+        "text": "Servidor deve cumprir inclusive ordem manifestamente ilegal.",
+        "explanation": "O dever de obediência não legitima ilegalidade."
+      },
+      {
+        "key": "C",
+        "text": "Cargo efetivo e cargo em comissão seguem regimes de provimento distintos.",
+        "explanation": "Comissão é exceção constitucional delimitada."
+      },
+      {
+        "key": "E",
+        "text": "O registro profissional é dispensável ao nutricionista do cargo 20.",
+        "explanation": "É requisito expresso do edital."
+      },
+      {
+        "key": "C",
+        "text": "A estabilidade constitucional exige avaliação especial.",
+        "explanation": "Além do período de efetivo exercício."
+      },
+      {
+        "key": "C",
+        "text": "Processo administrativo sancionador exige ampla defesa.",
+        "explanation": "Garantia constitucional."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS COMUNS DE SAÚDE PÚBLICA — SISTEMA ÚNICO DE SAÚDE (SUS)",
+    "scope": "3 Legislação distrital: Lei Orgânica do Distrito Federal (disposições sobre saúde); Lei nº 87/1989, reestruturada pela Lei nº 3.320/2004 e renomeada pela Lei nº 6.903/2021 (Carreira Especialista em Saúde Pública do Distrito Federal), com as especialidades acrescentadas pela Lei nº 7.216/2023; Lei Complementar nº 840/2011 (Regime Jurídico dos Servidores do DF) e suas alterações, no que couber.",
+    "refs": [
+      "Leis distritais e LC 840/2011, SINJ: https://www.sinj.df.gov.br/sinj/"
+    ]
+  },
+  {
+    "stage": 19,
+    "title": "PNAB, financiamento e atenção domiciliar",
+    "summary": "A atenção primária acompanha a pessoa ao longo da vida e organiza o acesso à rede.",
+    "points": [
+      "PNAB: territorialização, população adscrita, vínculo, acesso, acolhimento, resolutividade, coordenação, integralidade e participação social. Atenção Básica e APS são termos equivalentes na PNAB.",
+      "Atributos essenciais: primeiro contato, longitudinalidade, integralidade e coordenação; derivados: orientação familiar, comunitária e competência cultural. Adscrição gera responsabilidade sanitária, não barreira absoluta de acesso.",
+      "eSF é estratégia prioritária, com composição multiprofissional e agentes comunitários conforme regras vigentes; eAB/eAP e modelos de equipe previstos em normativas devem ser estudados conforme a nomenclatura do edital.",
+      "eMulti: Portaria 635/2023; profissionais complementam equipes APS, cuidado compartilhado, discussão de casos, atendimentos individuais/coletivos, apoio matricial e ações no território. Não substituem a equipe de referência.",
+      "Financiamento APS: transferências federais e cofinanciamento local; modelo atualizado a partir da Portaria GM/MS 3.493/2024, com componentes de manutenção, vínculo/acompanhamento territorial, qualidade e outros previstos em atos posteriores. Consulte valores e critérios vigentes, sujeitos a alteração.",
+      "Atenção domiciliar: AD1 em geral pela APS, AD2/AD3 pelo Serviço de Atenção Domiciliar segundo complexidade e necessidade; Melhor em Casa integra rede e alta responsável (Portaria 3.005/2024 e consolidação 5)."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A eMulti substitui integralmente a equipe de Saúde da Família.",
+        "explanation": "É complementar."
+      },
+      {
+        "key": "C",
+        "text": "A eMulti pode realizar apoio matricial.",
+        "explanation": "Atuação compartilhada com as equipes vinculadas."
+      },
+      {
+        "key": "C",
+        "text": "AD1 é, em regra, de responsabilidade da APS.",
+        "explanation": "Complexidade e frequência orientam modalidade."
+      },
+      {
+        "key": "E",
+        "text": "A atenção domiciliar exclui articulação com a APS.",
+        "explanation": "Integra a RAS."
+      },
+      {
+        "key": "C",
+        "text": "Longitudinalidade pressupõe acompanhamento ao longo do tempo.",
+        "explanation": "É atributo da APS."
+      },
+      {
+        "key": "E",
+        "text": "A adscrição impede atendimento de toda pessoa fora do cadastro.",
+        "explanation": "Não afasta universalidade e acolhimento."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS COMUNS DE SAÚDE PÚBLICA — SISTEMA ÚNICO DE SAÚDE (SUS)",
+    "scope": "4 Política Nacional de Atenção Básica (PNAB): Anexo XXII da Portaria de Consolidação GM/MS nº 2/2017 (originada na Portaria GM/MS nº 2.436/2017) e suas atualizações; financiamento da Atenção Primária à Saúde e suas atualizações; atributos da APS (acesso de primeiro contato, longitudinalidade, integralidade e coordenação do cuidado) e população adscrita; equipes de Saúde da Família (eSF), equipes de Atenção Básica (eAB) e equipes multiprofissionais (eMulti – Portaria GM/MS nº 635/2023 e atualizações); atenção domiciliar (Programa Melhor em Casa – Portaria GM/MS nº 825/2016, consolidada na Portaria de Consolidação GM/MS nº 5/2017 e atualizada pela Portaria GM/MS nº 3.005/2024).",
+    "refs": [
+      "Portarias e consolidações do MS, Saúde Legis/BVS: https://bvsms.saude.gov.br/saudelegis/"
+    ]
+  },
+  {
+    "stage": 20,
+    "title": "Políticas nacionais de saúde",
+    "summary": "Cada política tem foco específico, mas todas devem atuar integradas no SUS.",
+    "points": [
+      "PNPS: promoção da saúde, determinantes sociais, equidade, intersetorialidade, autonomia e participação; alimentação adequada, atividade física, ambientes saudáveis e prevenção de violências.",
+      "PNH: acolhimento, clínica ampliada, cogestão, valorização do trabalhador, ambiência e defesa dos direitos dos usuários. Humanização não é apenas cordialidade; intervém na gestão e no cuidado.",
+      "Rede de crônicas: cuidado longitudinal, estratificação de risco, autocuidado apoiado, atenção especializada e continuidade, com APS coordenadora. Política de Vigilância em Saúde (CNS 588/2018): integração das vigilâncias e intervenção nos riscos.",
+      "PNPIC (Portaria 971/2006): práticas integrativas conforme normas e evidências, integradas ao cuidado; não substituem terapias necessárias. PNEPS (Portaria 198/2004): aprendizagem a partir dos problemas do trabalho, diferente de curso isolado.",
+      "PNSTT (1.823/2012): promoção, prevenção, vigilância e assistência relacionadas ao trabalho, incluindo trabalhadores formais e informais. Identificar nexo e riscos não se restringe a acidentes típicos.",
+      "PNAISM: integralidade, gênero, direitos sexuais/reprodutivos e diferentes ciclos da vida; PNAISC (1.130/2015): cuidado da criança, gestação/nascimento, aleitamento, desenvolvimento, agravos e vigilância de óbitos, com enfoque em vulnerabilidades."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A PNPS restringe-se a mudar hábitos individuais.",
+        "explanation": "Abrange determinantes e ambientes."
+      },
+      {
+        "key": "C",
+        "text": "A PNH inclui gestão participativa e valorização do trabalhador.",
+        "explanation": "Não se limita a recepção cordial."
+      },
+      {
+        "key": "E",
+        "text": "Práticas integrativas devem substituir automaticamente qualquer terapia prescrita.",
+        "explanation": "A integração deve respeitar eficácia e segurança."
+      },
+      {
+        "key": "C",
+        "text": "Educação permanente pode partir de problema real do serviço.",
+        "explanation": "Transforma práticas."
+      },
+      {
+        "key": "E",
+        "text": "PNSTT protege exclusivamente trabalhadores com carteira assinada.",
+        "explanation": "Abrange trabalhadores independentemente de vínculo."
+      },
+      {
+        "key": "C",
+        "text": "A PNAISC inclui promoção do aleitamento e desenvolvimento infantil.",
+        "explanation": "São dimensões do cuidado integral."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS COMUNS DE SAÚDE PÚBLICA — SISTEMA ÚNICO DE SAÚDE (SUS)",
+    "scope": "5 Políticas nacionais de saúde: Política Nacional de Promoção da Saúde (PNPS – Anexo I da Portaria de Consolidação GM/MS nº 2/2017, origem Portaria GM/MS nº 2.446/2014); Política Nacional de Humanização (PNH – Portaria de Consolidação GM/MS nº 2/2017, origem Portaria GM/MS nº 2.261/2005); Rede de Atenção à Saúde das Pessoas com Doenças Crônicas (Anexo IV da Portaria de Consolidação GM/MS nº 3/2017); Política Nacional de Vigilância em Saúde (Resolução CNS nº 588/2018); Política Nacional de Práticas Integrativas e Complementares (Portaria GM/MS nº 971/2006 e atualizações); Política Nacional de Educação Permanente em Saúde (Portaria GM/MS nº 198/2004 e atualizações); Política Nacional de Saúde do Trabalhador e da Trabalhadora (Portaria GM/MS nº 1.823/2012 e atualizações); Política Nacional de Atenção Integral à Saúde das Mulheres (PNAISM) e Política Nacional de Atenção Integral à Saúde da Criança (PNAISC – Portaria GM/MS nº 1.130/2015).",
+    "refs": [
+      "Portarias, consolidações e políticas do MS: https://bvsms.saude.gov.br/saudelegis/",
+      "CNS: https://www.gov.br/conselho-nacional-de-saude/"
+    ]
+  },
+  {
+    "stage": 21,
+    "title": "Vigilância e sistemas de informação",
+    "summary": "Vigilância transforma informação sobre riscos e agravos em ação organizada de proteção da saúde.",
+    "points": [
+      "Epidemiológica: coleta, análise, interpretação e disseminação de dados para prevenção e controle de doenças/agravos (Lei 6.259). Sanitária: intervém em riscos de produtos, serviços e ambientes (Lei 9.782). Ambiental: fatores ambientais; saúde do trabalhador: riscos do processo de trabalho.",
+      "Notificação compulsória: suspeita ou confirmação conforme definição de caso; imediata ou periódica conforme lista vigente. A lista está no Anexo V da Consolidação 4/2017 e atualizações indicadas no edital (10.175 e 11.211/2026); conferir a lista literal, não presumir periodicidade.",
+      "SINAN/e-SINAN: agravos notificáveis; SIM: mortalidade; SINASC: nascidos vivos; CNES: estabelecimentos; SIA/SUS: produção ambulatorial; SIH/SUS: internações; SISAB/e-SUS APS: informações da APS; SISVAN: avaliação e consumo; SISREG: regulação.",
+      "RNDS: infraestrutura de interoperabilidade e compartilhamento seguro de dados de saúde. Interoperabilidade não autoriza acesso indiscriminado.",
+      "Indicadores: incidência = casos novos/população em risco no período; prevalência = casos existentes/população; letalidade = óbitos pela doença/casos; mortalidade = óbitos/população. Denominador, período e fator multiplicador importam.",
+      "Exemplo: 20 novos casos em população em risco de 2.000 correspondem a incidência acumulada de 1% no período (se população adequadamente definida)."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "O SIM registra informações sobre mortalidade.",
+        "explanation": "Sistema de Informações sobre Mortalidade."
+      },
+      {
+        "key": "E",
+        "text": "A RNDS torna todos os prontuários irrestritamente públicos.",
+        "explanation": "Proteção e controle de acesso permanecem."
+      },
+      {
+        "key": "E",
+        "text": "O SINASC é destinado a registrar apenas internações.",
+        "explanation": "Registra nascidos vivos."
+      },
+      {
+        "key": "C",
+        "text": "O SISVAN acompanha estado nutricional e consumo.",
+        "explanation": "Instrumento de vigilância."
+      },
+      {
+        "key": "E",
+        "text": "Prevalência mede somente os casos novos.",
+        "explanation": "Mede casos existentes."
+      },
+      {
+        "key": "C",
+        "text": "Notificação compulsória pode ser exigida na suspeita.",
+        "explanation": "Depende de norma e definição de caso."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS COMUNS DE SAÚDE PÚBLICA — SISTEMA ÚNICO DE SAÚDE (SUS)",
+    "scope": "6 Vigilância em saúde e sistemas de informação: vigilância epidemiológica (Lei nº 6.259/1975), vigilância sanitária (Lei nº 9.782/1999) e vigilância ambiental; Lista Nacional de Notificação Compulsória de doenças, agravos e eventos de saúde pública (Anexo 1 do Anexo V da Portaria de Consolidação GM/MS nº 4/2017 e suas atualizações, inclusive as Portarias GM/MS nº 10.175/2026 e nº 11.211/2026); registro no e-SINAN; sistemas de informação em saúde (SINAN, SIM, SINASC, CNES, SIA/SUS, SIH/SUS, SISAB/e-SUS APS, SISVAN e SISREG); Rede Nacional de Dados em Saúde (RNDS – Portaria nº 1.434/2020).",
+    "refs": [
+      "Normas e sistemas de informação do MS: https://www.gov.br/saude/"
+    ]
+  },
+  {
+    "stage": 22,
+    "title": "Planejamento e financiamento do SUS",
+    "summary": "O gestor planeja para quatro anos, programa cada ano, executa e presta contas.",
+    "points": [
+      "Plano de Saúde: instrumento central, análise situacional, diretrizes, objetivos, metas e indicadores para período quadrienal. Plano Distrital 2024–2027 deve ser lido em conjunto com programação anual.",
+      "PAS: anualiza metas e ações do plano e prevê recursos. RAG: demonstra resultados da execução da PAS, análise de indicadores e recomendações; relatório detalhado do quadrimestre anterior acompanha execução ao longo do ano.",
+      "LC 141/2012 regulamenta mínimos e critérios de ações/serviços públicos de saúde (ASPS), transparência e fiscalização. Estados, em regra, 12% da base constitucional; municípios 15%; DF aplica critérios conforme receitas estaduais/municipais, observadas regras específicas; União segundo CF vigente.",
+      "Não são ASPS todos os gastos com efeito indireto na saúde; despesas como merenda escolar e aposentadoria não entram apenas por beneficiarem saúde. Confira arts. 2–4 e bases de cálculo.",
+      "SIOPS registra receitas/despesas de saúde para monitorar aplicação e transparência; controle social pelo Conselho, controle interno e externo. EC 29/2000 consolidou vinculações de recursos.",
+      "Exemplo: meta quadrienal de ampliar avaliação nutricional é desdobrada em metas anuais, e o RAG compara resultados e justificativas."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A PAS operacionaliza anualmente o Plano de Saúde.",
+        "explanation": "Desdobra metas e ações."
+      },
+      {
+        "key": "E",
+        "text": "Planejamento em saúde dispensa participação do Conselho.",
+        "explanation": "Controle social integra o processo."
+      },
+      {
+        "key": "C",
+        "text": "Estados e municípios possuem percentuais mínimos distintos.",
+        "explanation": "Regra geral 12% e 15%, respectivamente."
+      },
+      {
+        "key": "E",
+        "text": "Toda despesa com merenda escolar compõe o mínimo de ASPS.",
+        "explanation": "LC 141 exclui a alimentação escolar."
+      },
+      {
+        "key": "C",
+        "text": "O SIOPS permite acompanhar despesas e receitas de saúde.",
+        "explanation": "É instrumento de informação fiscal."
+      },
+      {
+        "key": "E",
+        "text": "O RAG substitui o Plano de Saúde para todo o quadriênio.",
+        "explanation": "Avalia resultados da execução anual."
+      }
+    ],
+    "essay": [],
+    "subject": "CONHECIMENTOS COMUNS DE SAÚDE PÚBLICA — SISTEMA ÚNICO DE SAÚDE (SUS)",
+    "scope": "7 Instrumentos de planejamento e financiamento do SUS: Plano de Saúde, Programação Anual de Saúde e Relatório Anual de Gestão (conforme Lei nº 8.142/1990 e Lei Complementar nº 141/2012 e seus regulamentos); Emenda Constitucional nº 29/2000; SIOPS (Sistema de Informações sobre Orçamentos Públicos em Saúde); aplicação mínima em ações e serviços públicos de saúde; Plano Distrital de Saúde 2024–2027.",
+    "refs": [
+      "LC 141/2012: https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp141.htm",
+      "SES-DF: https://www.saude.df.gov.br/"
+    ]
+  },
+  {
+    "stage": 23,
+    "title": "Ética no serviço público",
+    "summary": "O servidor atua em benefício da coletividade, com honestidade, respeito e responsabilidade.",
+    "points": [
+      "LIMPE: legalidade exige base normativa; impessoalidade impede favorecimento; moralidade exige probidade; publicidade assegura transparência respeitando sigilo; eficiência busca qualidade e uso responsável de recursos.",
+      "Decreto 1.171/1994: código de referência do Executivo federal (não confundir com regime distrital); dignidade, decoro, zelo, consciência ética, cortesia e interesse público. Ética não se limita a verificar crime.",
+      "LC 840/2011 e normas distritais: deveres, proibições, conflitos de interesses, sigilo e responsabilidade. Não utilizar cargo para vantagem própria, favorecimento ou discriminação.",
+      "Publicidade versus sigilo: dados pessoais e informações legalmente protegidas não devem ser divulgados indiscriminadamente; transparência institucional pode ocorrer por informações agregadas.",
+      "Assédio, tratamento desrespeitoso, omissão e falsificação de registros comprometem ética e qualidade; comunicar irregularidades nos canais institucionais, preservar evidências.",
+      "Exemplo: escolher fornecedor por amizade em detrimento de critérios técnicos viola impessoalidade e moralidade."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "O Decreto 1.171 substitui automaticamente a LC 840 no DF.",
+        "explanation": "É referência federal; permanece o regime distrital."
+      },
+      {
+        "key": "E",
+        "text": "O servidor pode favorecer familiar por ser ato discricionário.",
+        "explanation": "Discricionariedade não afasta impessoalidade."
+      },
+      {
+        "key": "C",
+        "text": "Publicidade tem limites legais de sigilo.",
+        "explanation": "Transparência não significa divulgação de dados protegidos."
+      },
+      {
+        "key": "C",
+        "text": "Falsificar informação técnica compromete a ética.",
+        "explanation": "Viola dever de veracidade e zelo."
+      },
+      {
+        "key": "C",
+        "text": "Eficiência exige qualidade, não apenas redução de custo.",
+        "explanation": "Considera resultado e interesse público."
+      },
+      {
+        "key": "E",
+        "text": "A moralidade só é violada quando há condenação penal.",
+        "explanation": "É princípio administrativo autônomo."
+      }
+    ],
+    "essay": [],
+    "subject": "SAÚDE PÚBLICA, ÉTICA, SEGURANÇA DO PACIENTE E PROTEÇÃO DE DADOS",
+    "scope": "1 Ética e conduta no serviço público: princípios da Administração Pública (legalidade, impessoalidade, moralidade, publicidade e eficiência); Decreto nº 1.171/1994 (Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal, aplicável como referência); normas de conduta do serviço público do Distrito Federal; Lei Complementar nº 840/2011 (Regime Jurídico dos Servidores do DF), no que couber.",
+    "refs": [
+      "CF/1988 art. 37; Decreto 1.171/1994: https://www.planalto.gov.br/ccivil_03/decreto/d1171.htm",
+      "LC 840/2011 e normas distritais: https://www.sinj.df.gov.br/sinj/"
+    ]
+  },
+  {
+    "stage": 24,
+    "title": "Segurança do paciente e biossegurança",
+    "summary": "Evitar dano exige protocolos, barreiras, comunicação e aprendizagem com incidentes.",
+    "points": [
+      "PNSP (Portaria 529/2013) e RDC 36/2013: gestão de risco e Núcleo de Segurança do Paciente (NSP), plano de segurança, notificação, aprendizagem e participação de usuários. Incidente é evento/circunstância que poderia causar ou causou dano; evento adverso é incidente com dano; near miss não chega ao paciente.",
+      "Protocolos básicos (Portaria 2.095/2013 e correlatas): identificação do paciente, higiene das mãos, segurança medicamentosa, cirurgia segura, prevenção de quedas e lesões por pressão. RDC 63/2011: boas práticas gerais de funcionamento e qualidade.",
+      "Cultura justa: investigar fatores do sistema, comunicar riscos e corrigir processos; não confundir aprendizado sem punição automática com ausência de responsabilização por conduta dolosa.",
+      "NR-32: riscos biológicos, químicos e físicos; treinamento, imunização ocupacional conforme norma, EPI e descarte de perfurocortantes; vedação de reencape manual de agulhas.",
+      "Precauções padrão valem para todos os pacientes conforme risco; adicionais de contato, gotículas ou aerossóis segundo via de transmissão. Higienização das mãos antes/depois de contato, antes de procedimento limpo, após risco de fluidos e contato com entorno.",
+      "Exemplo: dieta prescrita para outro paciente interceptada antes de entrega é near miss; se consumida e provocar dano, evento adverso."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Luvas eliminam a necessidade de higiene das mãos.",
+        "explanation": "Não substituem higienização."
+      },
+      {
+        "key": "E",
+        "text": "A cultura de segurança busca ocultar falhas para proteger a imagem do serviço.",
+        "explanation": "Busca aprender e prevenir recorrência."
+      },
+      {
+        "key": "C",
+        "text": "Precauções padrão são aplicáveis independentemente de diagnóstico conhecido.",
+        "explanation": "Ajustadas à exposição."
+      },
+      {
+        "key": "E",
+        "text": "Todo incidente necessariamente causa dano.",
+        "explanation": "Pode não causar dano."
+      },
+      {
+        "key": "C",
+        "text": "Identificação de paciente é barreira contra troca de dietas.",
+        "explanation": "Conferência evita erro de entrega."
+      },
+      {
+        "key": "C",
+        "text": "Near miss é incidente que não alcançou o paciente.",
+        "explanation": "Foi interceptado."
+      }
+    ],
+    "essay": [],
+    "subject": "SAÚDE PÚBLICA, ÉTICA, SEGURANÇA DO PACIENTE E PROTEÇÃO DE DADOS",
+    "scope": "2 Segurança do paciente e biossegurança: Portaria GM/MS nº 529/2013 (Programa Nacional de Segurança do Paciente) e RDC Anvisa nº 36/2013 e suas alterações; Portaria GM/MS nº 2.095/2013 (Protocolos Básicos de Segurança do Paciente); RDC Anvisa nº 63/2011 (boas práticas de funcionamento de serviços de saúde); notificação de eventos adversos; cultura de segurança; NR-32 (segurança e saúde no trabalho em serviços de saúde); precauções padrão e específicas; higienização das mãos.",
+    "refs": [
+      "RDC 36/2013: https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2013/rdc0036_25_07_2013.html",
+      "Anvisa, segurança do paciente: https://www.gov.br/anvisa/pt-br/assuntos/servicosdesaude/seguranca-do-paciente"
+    ]
+  },
+  {
+    "stage": 25,
+    "title": "LGPD no setor saúde",
+    "summary": "Dados de saúde são sensíveis; use apenas o necessário, com finalidade legítima e segurança.",
+    "points": [
+      "LGPD (Lei 13.709/2018 e Lei 13.853/2019): dado pessoal identifica ou permite identificar pessoa natural; sensível inclui saúde, biometria vinculado à pessoa, origem racial/étnica, convicção religiosa e outros previstos no art. 5º. Dado anonimizado realmente não identificável tem regime próprio.",
+      "Princípios: finalidade, adequação, necessidade, livre acesso, qualidade, transparência, segurança, prevenção, não discriminação e responsabilização.",
+      "Bases legais: consentimento não é a única; para dados sensíveis, art. 11 prevê hipóteses específicas, como dever legal, políticas públicas, proteção da vida e tutela da saúde por profissionais/serviços/autoridade. Interesse legítimo genérico não é base autônoma para dado sensível.",
+      "Controlador define tratamento; operador trata em seu nome; encarregado atua como canal e desempenha atribuições legais. ANPD fiscaliza e regulamenta; titular tem direitos de acesso, correção e outros nos limites legais.",
+      "Segurança: autenticação, acesso por função, minimização, logs, criptografia quando adequada, compartilhamento limitado e resposta a incidentes. Prontuário deve conservar registros nos prazos legais; exclusão não é irrestrita.",
+      "Exemplo: enviar lista nominal de pacientes e diagnósticos a grupo aberto é risco de violação; relatório estatístico agregado pode atender finalidade sem identificação."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Controlador toma decisões sobre tratamento.",
+        "explanation": "Operador atua em seu nome."
+      },
+      {
+        "key": "C",
+        "text": "Necessidade limita tratamento ao mínimo pertinente.",
+        "explanation": "Princípio da minimização."
+      },
+      {
+        "key": "E",
+        "text": "Consentimento é sempre obrigatório, mesmo havendo base legal de tutela da saúde.",
+        "explanation": "Há outras hipóteses do art. 11."
+      },
+      {
+        "key": "E",
+        "text": "Dados pseudonimizados são necessariamente anônimos.",
+        "explanation": "Podem ser reidentificáveis com informação adicional."
+      },
+      {
+        "key": "C",
+        "text": "Dados de saúde são dados pessoais sensíveis.",
+        "explanation": "Art. 5º da LGPD."
+      },
+      {
+        "key": "E",
+        "text": "Titular pode exigir eliminação imediata de todo prontuário independentemente de obrigação legal.",
+        "explanation": "Há hipóteses de retenção."
+      }
+    ],
+    "essay": [],
+    "subject": "SAÚDE PÚBLICA, ÉTICA, SEGURANÇA DO PACIENTE E PROTEÇÃO DE DADOS",
+    "scope": "3 Lei nº 13.709/2018 e suas alterações (Lei Geral de Proteção de Dados Pessoais – LGPD), com as alterações da Lei nº 13.853/2019, e sua aplicação no setor saúde: dados sensíveis de saúde, bases legais para o tratamento, direitos dos titulares, ANPD e segurança da informação.",
+    "refs": [
+      "LGPD: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+      "ANPD: https://www.gov.br/anpd/"
+    ]
+  },
+  {
+    "stage": 26,
+    "title": "Legislação e atribuições do nutricionista",
+    "summary": "A profissão exige habilitação e registro; o nutricionista responde tecnicamente por atos de sua competência.",
+    "points": [
+      "Lei 8.234/1991: exercício privativo de graduado em Nutrição com diploma regular e inscrição no CRN; diploma estrangeiro deve ser revalidado. CFN/CRNs integram sistema de regulamentação e fiscalização profissional.",
+      "Art. 3º: atividades privativas incluem direção/coordenação/supervisão e ensino em cursos de Nutrição nos termos legais; planejamento e avaliação de serviços de alimentação/nutrição; estudos dietéticos; consultoria/auditoria em nutrição; assistência, educação nutricional e dietoterapia com prescrição e avaliação de dietas.",
+      "Art. 4º: outras atividades relacionadas à alimentação/nutrição, como elaboração de informes técnico-científicos, desenvolvimento de produtos, controle de qualidade e participação em inspeções; diferencie atribuições privativas das compartilhadas.",
+      "Resolução CFN 600/2018: grandes áreas de alimentação coletiva, nutrição clínica, esportes/exercício, saúde coletiva, cadeia de produção/indústria/comércio de alimentos, ensino/pesquisa/extensão. Estude as subáreas e parâmetros numéricos da versão vigente.",
+      "Responsabilidade técnica: organizar, supervisionar, documentar e comunicar condições que comprometam segurança; não é mera assinatura. Atuação no SUS combina atenção individual, coletiva, gestão, vigilância e EAN.",
+      "Exemplo: plano dietoterápico deve partir da avaliação e ser registrado pelo nutricionista; tarefas de apoio podem ser compartilhadas sem transferir responsabilidade privativa."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A nutrição em saúde coletiva é área reconhecida.",
+        "explanation": "Resolução CFN 600."
+      },
+      {
+        "key": "C",
+        "text": "Planejamento de serviços de alimentação integra atribuições profissionais.",
+        "explanation": "Previsto na legislação."
+      },
+      {
+        "key": "E",
+        "text": "Responsabilidade técnica é apenas assinar documentos sem supervisionar.",
+        "explanation": "Exige atuação efetiva."
+      },
+      {
+        "key": "E",
+        "text": "Qualquer profissional pode assumir atividade privativa de prescrição dietética do nutricionista sem habilitação.",
+        "explanation": "A lei delimita as atividades privativas."
+      },
+      {
+        "key": "C",
+        "text": "Diploma regular e inscrição no CRN são exigidos para exercício profissional.",
+        "explanation": "Lei 8.234."
+      },
+      {
+        "key": "E",
+        "text": "A fiscalização profissional compete exclusivamente ao Ministério da Saúde.",
+        "explanation": "O sistema CFN/CRN tem competências próprias."
+      }
+    ],
+    "essay": [],
+    "subject": "LEGISLAÇÃO PROFISSIONAL E ÉTICA",
+    "scope": "1 Legislação profissional: Lei nº 8.234/1991 (regulamentação da profissão de nutricionista) e suas alterações; Resolução CFN nº 600/2018 (definição das áreas de atuação do nutricionista e suas atribuições); Conselho Federal e Conselhos Regionais de Nutricionistas (CFN/CRN); registro profissional e atribuições privativas; responsabilidade técnica e atuação do nutricionista no SUS.",
+    "refs": [
+      "Lei 8.234/1991: https://www.planalto.gov.br/ccivil_03/leis/1989_1994/l8234.htm",
+      "Normas CFN: https://www.cfn.org.br/"
+    ]
+  },
+  {
+    "stage": 27,
+    "title": "Código de ética e conduta do nutricionista",
+    "summary": "O nutricionista deve agir com autonomia técnica, ciência, respeito e confidencialidade.",
+    "points": [
+      "Marco temporal informado pelo edital: CFN 599/2018 e atualizações; CFN 856/2026 prevista para vigorar a partir de 23/1/2027 conforme CFN 858/2026. Compare texto e vigência no CFN antes da prova; não atribua uma regra antiga ao novo código sem conferir.",
+      "Direitos e deveres: exercer com competência e autonomia, buscar atualização, comunicar condições inadequadas, atuar com respeito, equidade, não discriminação e responsabilidade. Recusar conduta antiética e registrar justificativa pelos canais adequados.",
+      "Relação com paciente: consentimento e autonomia, informação clara, sigilo, respeito a cultura e contexto socioeconômico; não prometer resultado garantido nem criar dependência comercial.",
+      "Relação com equipe: cooperação, respeito às competências, continuidade do cuidado, compartilhamento estritamente necessário; não expor colegas ou substituir parecer técnico por pressão institucional.",
+      "Publicidade e conflitos: informação baseada em evidências, cautela com associação a marcas, depoimentos e imagens de resultado; consultar proibições e exceções exatas no código vigente. Não obter vantagem indevida por indicação de produto.",
+      "Exemplo: instituição pede alteração de laudo sem evidência para justificar compra; nutricionista deve manter fidedignidade, documentar e seguir canais de comunicação.",
+      "Código de 2026: consulte capítulos sobre responsabilidades, relação com pessoas assistidas, comunicação, atuação institucional e conflitos. O enunciado deve explicitar marco temporal quando as normas divergem; até a entrada em vigor, não trate o texto futuro como vigente."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Sigilo e autonomia do paciente são fundamentos da conduta profissional.",
+        "explanation": "Protegem direitos e relação terapêutica."
+      },
+      {
+        "key": "C",
+        "text": "A vigência é relevante ao comparar os códigos citados no edital.",
+        "explanation": "A data de aplicação distingue regimes."
+      },
+      {
+        "key": "E",
+        "text": "Prometer resultado clínico certo é sempre aceitável.",
+        "explanation": "Resultados dependem de múltiplos fatores; promessa pode ser enganosa."
+      },
+      {
+        "key": "E",
+        "text": "Sigilo impede qualquer compartilhamento legalmente necessário à assistência.",
+        "explanation": "Compartilhamento proporcional pode ser legítimo."
+      },
+      {
+        "key": "E",
+        "text": "A pressão do gestor autoriza registro clínico falso.",
+        "explanation": "Autonomia e veracidade prevalecem."
+      },
+      {
+        "key": "C",
+        "text": "Conflito de interesse comercial precisa ser reconhecido e administrado.",
+        "explanation": "Evita comprometer julgamento técnico."
+      }
+    ],
+    "essay": [],
+    "subject": "LEGISLAÇÃO PROFISSIONAL E ÉTICA",
+    "scope": "2 Código de Ética e de Conduta do Nutricionista: Resolução CFN nº 599/2018 e atualizações (vigente) e Resolução CFN nº 856/2026, com vigência a partir de 23/01/2027, conforme prorrogação da Resolução CFN nº 858/2026; ética profissional e sigilo; relações com pacientes, equipe e instituições.",
+    "refs": [
+      "Resoluções 599/2018, 856/2026 e 858/2026, CFN: https://www.cfn.org.br/",
+      "Código 856/2026: https://www.legisweb.com.br/legislacao/?id=494878"
+    ]
+  },
+  {
+    "stage": 28,
+    "title": "SUS e atuação do nutricionista na rede",
+    "summary": "Na rede, o nutricionista acompanha necessidades alimentares de pessoas e comunidades, e não apenas prescreve dietas.",
+    "points": [
+      "Leis 8.080 e 8.142: direito universal, integralidade, participação comunitária, articulação de vigilância e assistência; conselhos, conferências e pactuação entre gestores.",
+      "Níveis: APS resolve grande parte das demandas e coordena cuidado; atenção especializada ambulatorial/hospitalar oferece recursos de maior densidade tecnológica. Hierarquização não significa que APS seja inferior.",
+      "RAS: pontos integrados, comunicação e fluxos de referência/contrarreferência; linhas de cuidado organizam itinerário. Urgência e demais portas de entrada previstas no Decreto 7.508.",
+      "Nutricionista APS: vigilância alimentar, aconselhamento, grupos, atenção compartilhada e educação; ambulatório especializado: condições complexas; hospital: triagem, avaliação, dietoterapia e transição; vigilância: riscos e políticas.",
+      "Rede distrital: regiões de saúde, UBS, serviços especializados, hospitais e atenção domiciliar. Encaminhamento deve respeitar critérios/regulação e continuidade, com informação clínica necessária.",
+      "Exemplo: paciente desnutrido após alta hospitalar deve ter plano de cuidado e acompanhamento territorial, evitando ruptura do tratamento."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Conselhos de saúde participam do controle das políticas.",
+        "explanation": "Lei 8.142."
+      },
+      {
+        "key": "C",
+        "text": "A APS é coordenadora do cuidado.",
+        "explanation": "Orienta integração da rede."
+      },
+      {
+        "key": "E",
+        "text": "O nutricionista do SUS atua exclusivamente em hospitais.",
+        "explanation": "Atua em vários níveis e na saúde coletiva."
+      },
+      {
+        "key": "E",
+        "text": "A hierarquização elimina a necessidade de comunicação entre serviços.",
+        "explanation": "Exige integração."
+      },
+      {
+        "key": "C",
+        "text": "Contrarreferência comunica retorno e plano à equipe de origem.",
+        "explanation": "Favorece longitudinalidade."
+      },
+      {
+        "key": "E",
+        "text": "Equidade significa oferecer exatamente o mesmo atendimento em toda circunstância.",
+        "explanation": "Considera necessidades distintas."
+      }
+    ],
+    "essay": [],
+    "subject": "SUS E POLÍTICAS DE SAÚDE",
+    "scope": "1 Princípios, diretrizes e organização do SUS (Lei nº 8.080/1990 e Lei nº 8.142/1990 e suas alterações); níveis de atenção à saúde e Redes de Atenção à Saúde (RAS); atuação do nutricionista na rede de serviços de saúde do Distrito Federal.",
+    "refs": [
+      "Lei 8.080/1990: https://www.planalto.gov.br/ccivil_03/leis/l8080.htm",
+      "Lei 8.142/1990: https://www.planalto.gov.br/ccivil_03/leis/l8142.htm",
+      "Decreto 7.508/2011: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/decreto/d7508.htm"
+    ]
+  },
+  {
+    "stage": 29,
+    "title": "PNAB aplicada à nutrição",
+    "summary": "A equipe conhece o território e compartilha o cuidado nutricional com a população acompanhada.",
+    "points": [
+      "Território: mapear famílias, vulnerabilidades, equipamentos, feiras, escolas e barreiras; adscrição organiza responsabilidade e vínculo. Diagnóstico local inclui indicadores do SISVAN e escuta comunitária.",
+      "eSF/eAB/eAP: equipes de referência para longitudinalidade; eMulti (635/2023) amplia capacidade assistencial e multiprofissional. Modalidades, parâmetros e financiamento devem ser consultados no ato atualizado.",
+      "Apoio matricial: discussão de caso, consulta compartilhada, educação da equipe e construção de Projeto Terapêutico Singular (PTS) para situações complexas. Apoio não é transferência automática.",
+      "Nutrição na APS: avaliação e classificação por ciclo de vida, orientação contextualizada, aleitamento, prevenção e manejo de agravos, grupos e ações intersetoriais.",
+      "Processo de trabalho: acolher, avaliar risco, pactuar metas, registrar, acompanhar e, se necessário, referenciar mantendo vínculo. Busca ativa é útil para grupos vulneráveis.",
+      "Exemplo: aumento de anemia infantil em área adscrita motiva análise de dados, avaliação das crianças, educação das famílias e articulação de suplementação conforme protocolo."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Adscrição elimina acolhimento de demanda espontânea.",
+        "explanation": "Acesso permanece."
+      },
+      {
+        "key": "C",
+        "text": "O PTS pode envolver várias categorias profissionais.",
+        "explanation": "É construído segundo necessidades."
+      },
+      {
+        "key": "E",
+        "text": "O matriciamento equivale a transferir todos os pacientes ao especialista.",
+        "explanation": "É apoio compartilhado."
+      },
+      {
+        "key": "E",
+        "text": "A equipe deve ignorar indicadores do SISVAN na APS.",
+        "explanation": "São relevantes para planejamento."
+      },
+      {
+        "key": "C",
+        "text": "Ações coletivas e individuais podem ser combinadas.",
+        "explanation": "Complementam o cuidado."
+      },
+      {
+        "key": "C",
+        "text": "Territorialização auxilia a identificar barreiras de acesso alimentar.",
+        "explanation": "Integra diagnóstico local."
+      }
+    ],
+    "essay": [],
+    "subject": "SUS E POLÍTICAS DE SAÚDE",
+    "scope": "2 Política Nacional de Atenção Básica (PNAB): Anexo XXII da Portaria de Consolidação GM/MS nº 2/2017 (origem Portaria GM/MS nº 2.436/2017) e suas atualizações; Equipes de Saúde da Família (eSF), equipes de Atenção Básica (eAB) e equipes multiprofissionais na Atenção Primária à Saúde (eMulti – Portaria GM/MS nº 635/2023 e atualizações); território, adscrição e trabalho em equipe.",
+    "refs": [
+      "Portarias e consolidações do MS, Saúde Legis/BVS: https://bvsms.saude.gov.br/saudelegis/"
+    ]
+  },
+  {
+    "stage": 30,
+    "title": "Política Nacional de Promoção da Saúde",
+    "summary": "Promoção atua sobre condições de vida; prevenção atua mais diretamente sobre riscos e agravos específicos.",
+    "points": [
+      "PNPS: política de 2006, redefinida em 2014 e consolidada no Anexo I da Consolidação 2/2017. Objetiva promover equidade e melhorar condições e modos de viver, reduzindo vulnerabilidades e riscos ligados a determinantes.",
+      "Valores e princípios: participação, autonomia, empoderamento, equidade, integralidade, intersetorialidade, sustentabilidade, territorialidade e respeito à diversidade. Não culpabilizar indivíduos por barreiras estruturais.",
+      "Temas prioritários incluem alimentação adequada e saudável, práticas corporais/atividade física, enfrentamento de tabaco e uso abusivo de álcool, mobilidade segura, cultura de paz e desenvolvimento sustentável.",
+      "Estratégias: articulação entre setores, ambientes promotores de saúde, comunicação, educação, participação social, formação e monitoramento. Indicador deve ser compatível com intervenção.",
+      "Promoção versus prevenção: feira acessível e espaços saudáveis modificam ambiente; vacinação ou rastreamento têm objetivos preventivos específicos; as abordagens podem coexistir.",
+      "Exemplo: implantar acesso a água e alimentos saudáveis em escolas combina ação de saúde, educação e abastecimento."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A política atribui exclusivamente ao indivíduo a responsabilidade por condições de saúde.",
+        "explanation": "Considera determinantes sociais."
+      },
+      {
+        "key": "C",
+        "text": "Alimentação adequada é tema prioritário.",
+        "explanation": "Prevista na PNPS."
+      },
+      {
+        "key": "C",
+        "text": "A PNPS contempla intersetorialidade.",
+        "explanation": "Determinantes ultrapassam o setor saúde."
+      },
+      {
+        "key": "E",
+        "text": "A promoção da saúde só pode ocorrer dentro de hospitais.",
+        "explanation": "Inclui territórios e ambientes comunitários."
+      },
+      {
+        "key": "E",
+        "text": "Promoção e prevenção são invariavelmente sinônimos.",
+        "explanation": "Têm focos distintos e complementares."
+      },
+      {
+        "key": "C",
+        "text": "Participação social favorece autonomia e sustentabilidade de ações.",
+        "explanation": "É princípio de promoção."
+      }
+    ],
+    "essay": [],
+    "subject": "SUS E POLÍTICAS DE SAÚDE",
+    "scope": "3 Política Nacional de Promoção da Saúde (PNPS): Portaria MS/GM nº 687/2006, consolidada pelo Anexo I da Portaria de Consolidação GM/MS nº 2/2017 (origem Portaria GM/MS nº 2.446/2014) e atualizações.",
+    "refs": [
+      "PNPS, Anexo I da Portaria de Consolidação 2/2017: https://bvsms.saude.gov.br/saudelegis/"
+    ]
+  },
+  {
+    "stage": 31,
+    "title": "PNAN, guias alimentares, SAN e SISVAN",
+    "summary": "A PNAN organiza a atenção nutricional do SUS; SAN garante acesso digno a alimentação adequada e o SISVAN mostra como a população se alimenta.",
+    "points": [
+      "PNAN (2011): atenção nutricional, promoção de alimentação adequada/saudável, vigilância, gestão, participação social, qualificação profissional, controle/regulação, pesquisa e cooperação com SAN. APS ordena ações na rede.",
+      "Guia alimentar brasileiro: base em alimentos in natura ou minimamente processados; ingredientes culinários em pequenas quantidades, limitar processados e evitar ultraprocessados. Considera cultura, comensalidade, habilidades culinárias, sustentabilidade e publicidade.",
+      "Guia menores de 2 anos: leite materno exclusivo até 6 meses; alimentação complementar apropriada a partir daí com manutenção da amamentação até 2 anos ou mais; consistência progressiva, água segura, evitar açúcar antes de 2 anos e ultraprocessados.",
+      "LOSAN (11.346/2006) cria SISAN: acesso regular e permanente a alimentos de qualidade, quantidade suficiente, sem comprometer outras necessidades essenciais, respeitando cultura e sustentabilidade. PNSAN (Decreto 7.272/2010): articulação e planejamento intersetorial.",
+      "SISVAN: antropometria e marcadores de consumo por ciclo da vida, análise de tendência e planejamento; dados de serviços não são amostra aleatória da população, exigem cautela com cobertura.",
+      "Suplementação: programas de ferro, vitamina A e ácido fólico têm populações-alvo, doses, periodicidade e regras atualizáveis. Ferro previne/trata deficiência conforme avaliação; vitamina A tem critérios de programa; ácido fólico periconcepcional contribui para prevenir defeitos do tubo neural. Não confundir prevenção coletiva com prescrição individual.",
+      "Exemplo: aumento de consumo de ultraprocessados entre crianças orienta ação educativa e melhoria do ambiente alimentar, não apenas pesagem."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Segurança alimentar é apenas disponibilidade de calorias.",
+        "explanation": "Inclui acesso, adequação, regularidade e sustentabilidade."
+      },
+      {
+        "key": "E",
+        "text": "Dados registrados no SISVAN sempre representam perfeitamente toda população.",
+        "explanation": "Cobertura e seleção podem limitar inferência."
+      },
+      {
+        "key": "C",
+        "text": "O guia infantil recomenda alimentação complementar a partir de seis meses.",
+        "explanation": "Mantendo amamentação."
+      },
+      {
+        "key": "C",
+        "text": "O Guia Alimentar utiliza grau e finalidade do processamento como critério central.",
+        "explanation": "Classifica em quatro grupos."
+      },
+      {
+        "key": "C",
+        "text": "SISVAN pode orientar planejamento de ações locais.",
+        "explanation": "Integra vigilância alimentar e nutricional."
+      },
+      {
+        "key": "E",
+        "text": "Todos os usuários do SUS devem receber as mesmas doses de micronutrientes sem avaliação.",
+        "explanation": "Programas e condutas têm critérios específicos."
+      }
+    ],
+    "essay": [],
+    "subject": "SUS E POLÍTICAS DE SAÚDE",
+    "scope": "4 Política Nacional de Alimentação e Nutrição (PNAN); Guia Alimentar para a População Brasileira; Guia Alimentar para Crianças Brasileiras Menores de 2 Anos; Segurança Alimentar e Nutricional (SAN): Lei nº 11.346/2006 (LOSAN) e Decreto nº 7.272/2010 (PNSAN); Sistema de Vigilância Alimentar e Nutricional (SISVAN); programas de suplementação de micronutrientes (ferro, vitamina A e ácido fólico).",
+    "refs": [
+      "PNAN: https://www.gov.br/saude/pt-br/composicao/saps/pnan/diretrizes/diretrizes",
+      "Guias alimentares: https://www.gov.br/saude/pt-br/composicao/saps/promocao-da-saude/guias-alimentares/publicacoes",
+      "LOSAN: https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11346.htm",
+      "SISVAN: https://www.gov.br/saude/pt-br/composicao/saps/vigilancia-alimentar-e-nutricional"
+    ]
+  },
+  {
+    "stage": 32,
+    "title": "Terapia enteral domiciliar no DF",
+    "summary": "PTNED organiza a continuidade da terapia enteral fora do hospital para pacientes elegíveis.",
+    "points": [
+      "Portaria SES-DF 374/2023 e alterações: referência expressa do edital. Estudar finalidade, público, critérios de inclusão/exclusão, documentação, prescrição, dispensação, renovação e monitoramento diretamente na norma atual e notas técnicas.",
+      "Indicação clínica de terapia enteral considera inadequação/insegurança da via oral e capacidade funcional do trato gastrointestinal; ingresso no programa exige critérios administrativos e clínicos específicos, não apenas desejo de obter fórmula.",
+      "Plano domiciliar: avaliação nutricional, necessidade, via e produto adequados, condições de armazenamento/preparo, cuidador capacitado, registro e reavaliação; integrar equipe de referência, regulação e dispensação.",
+      "Monitoramento: tolerância, hidratação, evolução antropométrica e clínica, intercorrências da via, adesão, fornecimento e metas. Ajustes são individualizados por equipe habilitada.",
+      "Transição e alta: planejar condições domiciliares antes da saída, fornecer orientações, contatos e acompanhamento; reavaliar indicação e possibilidade de via oral quando clinicamente apropriada.",
+      "Exemplo: paciente com disfagia persistente após alta requer avaliação e documentação previstas, treinamento do cuidador e seguimento; o edital exige distinguir serviço clínico e benefício de dispensação.",
+      "Fluxo previsto na Portaria: parecer técnico e cadastramento pela GESNUT após análise favorável; encaminhamento à Central de Nutrição Domiciliar para dispensação. Termo de compromisso inclui condições domiciliares, capacitação para autocuidado ou cuidador e aviso de mudanças clínicas/domiciliares. Há hipóteses específicas de inclusão por via oral."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A terapia domiciliar necessita acompanhamento clínico-nutricional.",
+        "explanation": "A indicação e tolerância podem mudar."
+      },
+      {
+        "key": "E",
+        "text": "Qualquer pedido de fórmula garante acesso automático ao PTNED.",
+        "explanation": "Há critérios normativos."
+      },
+      {
+        "key": "E",
+        "text": "A alta hospitalar encerra toda responsabilidade pela transição do cuidado.",
+        "explanation": "Deve haver continuidade."
+      },
+      {
+        "key": "E",
+        "text": "A via enteral dispensa avaliação do trato gastrointestinal.",
+        "explanation": "A funcionalidade é critério importante."
+      },
+      {
+        "key": "C",
+        "text": "Capacitação do cuidador é dimensão da segurança domiciliar.",
+        "explanation": "Reduz riscos de manejo."
+      },
+      {
+        "key": "C",
+        "text": "É necessário verificar a versão vigente da Portaria 374.",
+        "explanation": "Atualizações podem alterar fluxos."
+      }
+    ],
+    "essay": [],
+    "subject": "SUS E POLÍTICAS DE SAÚDE",
+    "scope": "5 Programa de Terapia Nutricional Enteral Domiciliar (PTNED): Portaria SES-DF nº 374/2023 e suas atualizações.",
+    "refs": [
+      "Portaria SES-DF 374/2023: https://www.sinj.df.gov.br/sinj/Norma/2188362ff9fa459abc83d5635704b5b8/Portaria_374_13_09_2023.html"
+    ]
+  },
+  {
+    "stage": 33,
+    "title": "Política Distrital de Alimentação e Nutrição",
+    "summary": "A política local traduz a atenção nutricional em ações e metas para o território do DF.",
+    "points": [
+      "Diferencie PNAN (nacional, SUS), política distrital (organização e prioridades locais) e política de SAN (intersetorial, direito à alimentação). A atuação deve ser complementar.",
+      "Eixos de estudo: organização da atenção nutricional, promoção da alimentação adequada, vigilância alimentar e nutricional, prevenção e cuidado de agravos, qualificação e articulação intersetorial. Consulte documento distrital vigente para a nomenclatura formal.",
+      "Diagnóstico territorial: estado nutricional, consumo, insegurança alimentar, oferta de serviços, desigualdades e grupos vulneráveis. Planejamento baseado em evidências e indicadores de cobertura e resultado.",
+      "Gestão: pactuação entre níveis e regiões, protocolos, formação, recursos e monitoramento de metas do Plano Distrital de Saúde. Participação social e diálogo com assistência, educação e agricultura.",
+      "Ações: apoio ao aleitamento, prevenção de deficiências, cuidado de doenças crônicas, acompanhamento de gestantes/crianças/idosos, alimentação coletiva segura e educação alimentar.",
+      "Exemplo: região com baixa cobertura de avaliação nutricional pode qualificar registros e busca ativa, acompanhando indicadores sem confundir quantidade de registros com melhora automática do estado nutricional.",
+      "A PDAN-DF publicada em 2021 também prevê organização do cuidado integral, promoção da alimentação adequada e gestão transversal. A gestão central coordena e monitora com a GESNUT e Comissão de Assessoramento; equipes locais registram dados, articulam parceiros e implantam protocolos."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A promoção de alimentação saudável é responsabilidade exclusiva da nutricionista.",
+        "explanation": "Exige atuação multiprofissional e intersetorial."
+      },
+      {
+        "key": "E",
+        "text": "A política distrital torna dispensável a PNAN.",
+        "explanation": "São complementares."
+      },
+      {
+        "key": "E",
+        "text": "Vigilância nutricional destina-se apenas a pacientes hospitalizados.",
+        "explanation": "Abrange população e território."
+      },
+      {
+        "key": "C",
+        "text": "A cobertura de registros e o estado nutricional são indicadores distintos.",
+        "explanation": "Um mede alcance, outro condição."
+      },
+      {
+        "key": "C",
+        "text": "A política local deve articular-se às diretrizes do SUS.",
+        "explanation": "Integra a atenção nutricional."
+      },
+      {
+        "key": "C",
+        "text": "Indicadores podem apoiar alocação de recursos.",
+        "explanation": "Ajudam a reconhecer necessidades."
+      }
+    ],
+    "essay": [],
+    "subject": "SUS E POLÍTICAS DE SAÚDE",
+    "scope": "6 Política Distrital de Alimentação e Nutrição.",
+    "refs": [
+      "PDAN-DF 2021, SES-DF: https://www.saude.df.gov.br/documents/37101/54137/PDAN%20%E2%80%93%20Pol%C3%ADtica%20distrital%20de%20Alimenta%C3%A7%C3%A3o%20e%20Nutri%C3%A7%C3%A3o.pdf/1ad5cae4-99e7-a5ef-6ac9-308348606a49"
+    ]
+  },
+  {
+    "stage": 34,
+    "title": "Bioquímica, metabolismo e necessidades nutricionais",
+    "summary": "Os alimentos fornecem energia e componentes para tecidos e processos fisiológicos; digestão quebra moléculas, absorção as transfere para o meio interno e metabolismo as utiliza.",
+    "points": [
+      "Carboidratos: amilases e enzimas da borda em escova geram monossacarídeos; glicose/galactose utilizam transporte acoplado a sódio, frutose transporte facilitado. Glicólise gera piruvato; glicogênese armazena glicogênio, glicogenólise mobiliza; gliconeogênese forma glicose de precursores. Insulina favorece armazenamento, glucagon mobilização hepática.",
+      "Proteínas: pepsina gástrica e proteases pancreáticas/intestinais formam aminoácidos/peptídeos absorvíveis. Aminoácidos essenciais precisam vir da dieta; transaminação e desaminação geram nitrogênio convertido em ureia no fígado. Proteínas desempenham funções estruturais, enzimáticas e de transporte.",
+      "Lipídios: bile emulsifica, lipase pancreática hidrolisa triglicerídeos, micelas facilitam absorção. Lipídios de cadeia longa são reesterificados e transportados predominantemente por quilomícrons na linfa; ácidos graxos de cadeia média tendem à circulação portal. Beta-oxidação gera acetil-CoA; lipogênese sintetiza gordura; corpos cetônicos aumentam em condições de menor disponibilidade de carboidrato/insulina.",
+      "Energia: fatores gerais de Atwater = 4 kcal/g de carboidrato e proteína, 9 kcal/g de gordura (álcool 7). Exemplo didático: 40 g carboidrato + 15 g proteína + 10 g gorduras = 310 kcal. Gasto inclui repouso, atividade e efeito térmico; estimativas têm erro e devem ser contextualizadas.",
+      "Vitaminas lipossolúveis A (visão/diferenciação), D (homeostase cálcio/fósforo), E (antioxidante), K (coagulação); hidrossolúveis B (coenzimas/metabolismo; B12 e folato na hematopoiese) e C (colágeno e absorção de ferro não heme). Deficiência e excesso podem causar agravos.",
+      "Minerais: ferro (transporte de oxigênio), cálcio (osso/sinalização), iodo (hormônios tireoidianos), zinco (enzimas/imunidade), sódio/potássio (equilíbrio eletrolítico). Ferro heme é geralmente mais biodisponível; vitamina C favorece ferro não heme, fitatos podem reduzir absorção. B12 requer fator intrínseco e íleo funcional; má absorção de gordura pode afetar A/D/E/K.",
+      "DRI: EAR satisfaz necessidade de aproximadamente metade do grupo; RDA cobre quase todos indivíduos saudáveis do grupo; AI é estimativa quando evidência não permite EAR/RDA; UL é nível superior tolerável, não meta; EER estima energia; AMDR faixa de distribuição de macros. DRI não é prescrição clínica automática.",
+      "Água: compartimentos intra/extracelular; osmolalidade, ADH e sede regulam água; aldosterona influencia retenção de sódio; rins regulam perdas. Balanço = entradas (líquidos, alimentos, metabolismo) menos saídas (urina, suor, respiração, fezes); alterações clínicas exigem avaliação individual.",
+      "Exemplo: pessoa com má absorção intestinal pode ter deficiência apesar de consumo suficiente; consumo não equivale à biodisponibilidade."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "40 g de carboidrato, 15 g de proteína e 10 g de gordura fornecem cerca de 310 kcal pelos fatores gerais.",
+        "explanation": "160 + 60 + 90."
+      },
+      {
+        "key": "C",
+        "text": "Vitamina C pode favorecer a absorção de ferro não heme.",
+        "explanation": "Ajuda a manter forma mais absorvível."
+      },
+      {
+        "key": "C",
+        "text": "A RDA é superior à EAR quando ambas são estimáveis para o mesmo grupo.",
+        "explanation": "Cobre necessidades de proporção maior."
+      },
+      {
+        "key": "E",
+        "text": "UL corresponde à ingestão diária ideal para todos.",
+        "explanation": "É limite tolerável, não meta."
+      },
+      {
+        "key": "E",
+        "text": "Todos os lipídios absorvidos chegam primeiro exclusivamente pela veia porta.",
+        "explanation": "Cadeias longas seguem principalmente via quilomícrons e linfa."
+      },
+      {
+        "key": "C",
+        "text": "Bile facilita emulsificação sem ser enzima digestiva.",
+        "explanation": "Sais biliares auxiliam a digestão de lipídios."
+      },
+      {
+        "key": "E",
+        "text": "Glicogenólise é síntese de glicogênio.",
+        "explanation": "É mobilização; síntese é glicogênese."
+      },
+      {
+        "key": "E",
+        "text": "Vitamina B12 é absorvida de modo independente do fator intrínseco em condições fisiológicas usuais.",
+        "explanation": "A via ativa depende desse fator."
+      },
+      {
+        "key": "E",
+        "text": "A biodisponibilidade depende apenas da quantidade ingerida.",
+        "explanation": "Interações, matriz e condições fisiológicas influenciam."
+      },
+      {
+        "key": "C",
+        "text": "A água corporal é regulada por sede, rins e mecanismos hormonais.",
+        "explanation": "ADH e outros mecanismos mantêm homeostase."
+      }
+    ],
+    "essay": [],
+    "subject": "FUNDAMENTOS DA NUTRIÇÃO",
+    "scope": "1 Nutrição humana e bioquímica da nutrição: digestão, absorção, transporte e metabolismo de macro e micronutrientes; necessidades e recomendações nutricionais (DRI); biodisponibilidade de nutrientes; água e balanço hídrico.",
+    "refs": [
+      "National Academies, Dietary Reference Intakes (DRI): https://www.nationalacademies.org/",
+      "MS, PNAN e materiais técnicos: https://www.gov.br/saude/pt-br/composicao/saps/pnan"
+    ]
+  },
+  {
+    "stage": 35,
+    "title": "Avaliação e triagem nutricional",
+    "summary": "Triagem identifica quem precisa de avaliação; diagnóstico integra medidas, história, exame e contexto; monitoramento verifica evolução.",
+    "points": [
+      "Métodos diretos estimam estado corporal por antropometria, exames clínicos/bioquímicos e composição; indiretos investigam consumo, condições socioeconômicas e disponibilidade. A classificação pode variar por referência; nenhum indicador isolado resolve todos os casos.",
+      "Antropometria: peso, estatura/comprimento, IMC = kg/m², circunferência da cintura, braço/panturrilha, dobras cutâneas; técnica padronizada, equipamento calibrado e interpretação por idade/sexo/contexto. Edema, ascite e amputações distorcem peso/IMC.",
+      "Crianças: curvas OMS e escore-z (peso/idade, comprimento ou altura/idade, peso/comprimento ou IMC/idade conforme faixa); adolescentes IMC/idade e estatura/idade. Avaliar trajetória e crescimento, não aplicar pontos de corte adultos.",
+      "Adultos: IMC é rastreio (18,5–24,9 kg/m² usual eutrofia OMS), mas não distingue gordura/músculo; cintura estima risco cardiometabólico. Idosos: interpretação específica (SISVAN emprega referências próprias), perda funcional/massa muscular e circunferência de panturrilha. Gestantes: IMC pré-gestacional e curvas de ganho por idade gestacional, não IMC adulto isolado.",
+      "Avaliação clínica: edema, perdas gastrointestinais, alterações de mucosa, pele, cicatrização, força, apetite e doença; sinais podem ser inespecíficos. Bioquímica: hemograma, ferritina, glicemia, eletrólitos, função renal/hepática conforme quadro; albumina sofre efeito de inflamação e hidratação, não é marcador isolado de desnutrição.",
+      "Consumo: recordatório de 24h (detalhado, viés de memória), frequência alimentar (padrão habitual), registro alimentar (prospectivo, altera comportamento), história dietética (contexto). Repetição de dias melhora estimativa habitual.",
+      "Triagem: NRS-2002 hospital adulto, MUST adultos em diferentes serviços, MNA-SF idosos, STRONGkids pediatria; escolher ferramenta validada. ASG reúne história e exame; GLIM propõe diagnóstico após triagem com pelo menos um critério fenotípico e um etiológico.",
+      "Exemplo acadêmico: 72 kg e 1,80 m -> IMC 22,2; não exclui perda muscular recente. Perda não intencional, ingestão e inflamação exigem investigação."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "GLIM exige apenas um critério fenotípico, sem etiológico.",
+        "explanation": "Combina pelo menos um de cada grupo."
+      },
+      {
+        "key": "E",
+        "text": "Pontos de corte de adultos podem ser aplicados indistintamente às crianças.",
+        "explanation": "Usam curvas específicas."
+      },
+      {
+        "key": "C",
+        "text": "IMC não diferencia massa magra de gordura.",
+        "explanation": "É relação massa/altura."
+      },
+      {
+        "key": "C",
+        "text": "Recordatório único de 24h pode não refletir o consumo habitual.",
+        "explanation": "Variabilidade diária."
+      },
+      {
+        "key": "C",
+        "text": "NRS-2002 é ferramenta de triagem hospitalar em adultos.",
+        "explanation": "Considera risco nutricional e gravidade."
+      },
+      {
+        "key": "C",
+        "text": "Edema pode mascarar perda ponderal.",
+        "explanation": "Retenção hídrica eleva peso."
+      },
+      {
+        "key": "E",
+        "text": "Triagem positiva equivale a diagnóstico definitivo.",
+        "explanation": "Indica necessidade de avaliação."
+      },
+      {
+        "key": "E",
+        "text": "Albumina baixa isoladamente comprova desnutrição.",
+        "explanation": "Inflamação e outras condições influenciam."
+      }
+    ],
+    "essay": [],
+    "subject": "FUNDAMENTOS DA NUTRIÇÃO",
+    "scope": "2 Avaliação nutricional: métodos diretos e indiretos; antropometria em todas as fases da vida (gestantes, lactentes, crianças, adolescentes, adultos e idosos); avaliação clínica, bioquímica e de consumo alimentar; triagem de risco nutricional em ambiente hospitalar e ambulatorial.",
+    "refs": [
+      "MS, parâmetros SISVAN: https://www.gov.br/saude/pt-br/composicao/saps/vigilancia-alimentar-e-nutricional/parametros-para-avaliacao-nutricional",
+      "OMS, curvas de crescimento: https://www.who.int/tools/child-growth-standards"
+    ]
+  },
+  {
+    "stage": 36,
+    "title": "Nutrição clínica e dietoterapia",
+    "summary": "Dietoterapia integra diagnóstico, necessidades, sintomas, preferências e segurança; não existe uma dieta fixa para todos com a mesma doença.",
+    "points": [
+      "Processo de cuidado: avaliar ingestão, antropometria, clínica, exames e funcionalidade; diagnosticar problema nutricional; definir objetivos e plano individual; monitorar resposta, tolerância e adesão. Diferencie diagnóstico médico de diagnóstico nutricional.",
+      "Cardiovasculares: padrão alimentar com vegetais, leguminosas, grãos integrais, gorduras insaturadas e menor sódio/excesso de ultraprocessados. Hipertensão: DASH como referência; insuficiência cardíaca: sódio/líquidos segundo congestão e orientação clínica, não restrição universal extrema. Dislipidemia: substituir saturadas por insaturadas, fibras solúveis e controle de risco global.",
+      "Diabetes: qualidade e distribuição de carboidratos, fibras, adequação energética e articulação com tratamento; contagem de carboidratos pode apoiar uso de insulina conforme treinamento. Hipoglicemia exige protocolo próprio. Obesidade: cuidado não estigmatizante, intervenções sustentáveis e individualizadas; evitar dietas restritivas sem avaliação. Complicações e medicamentos modificam plano.",
+      "Doenças renais: estágio da DRC, diálise, estado nutricional, potássio, fósforo, sódio, líquidos e proteinúria orientam conduta; necessidades proteicas diferem entre tratamento conservador e diálise. Não restringir potássio/fósforo universalmente sem considerar exames, fontes e risco de desnutrição.",
+      "Hepáticas: cirrose exige prevenir desnutrição/sarcopenia, fracionamento e atenção à ascite; não impor restrição proteica prolongada como regra na encefalopatia. Esteatose: cuidado metabólico e alimentação adequada. Colestase pode comprometer absorção de gordura e vitaminas lipossolúveis.",
+      "Gastrointestinais: refluxo orientado por sintomas e hábitos; doença celíaca requer exclusão do glúten após diagnóstico; intolerância à lactose é não imune e depende de tolerância; DII em atividade/remissão exige avaliação individual; diarreia/constipação demandam investigar causas, hidratação e adaptação de fibras. Síndrome de intestino curto pode exigir suporte especializado.",
+      "Neurológicas: disfagia exige avaliação multiprofissional e consistência segura (IDDSI como referência); risco de aspiração, hidratação e suporte conforme necessidade. Parkinson: interação de levodopa com proteína pode exigir ajuste individual de horários, não supressão proteica. Transtornos cognitivos requerem apoio e ambiente de refeição.",
+      "Pneumopatias: DPOC pode elevar gasto respiratório e reduzir ingestão; pequenas refeições e suporte individual podem auxiliar. Evitar superalimentação, que aumenta produção de CO2; nenhuma proporção fixa de macros serve a todos.",
+      "Desnutrição: perda de peso/músculo e ingestão insuficiente; recuperar aporte gradualmente quando risco de síndrome de realimentação. Hipofosfatemia, alterações de potássio/magnésio e tiamina merecem atenção e monitorização clínica.",
+      "Oncologia: caquexia multifatorial não se corrige apenas aumentando comida; manejar mucosite, náusea, alteração de paladar e disfagia; suporte oral/enteral/parenteral conforme indicação, objetivos e preferências. Queimaduras, trauma e sepse provocam resposta inflamatória/catabólica; energia e proteína precisam avaliação e progressão, evitando sobrealimentação.",
+      "Pré/pós-operatório: avaliação de risco, preparo conforme protocolo anestésico/cirúrgico, evitar jejum desnecessariamente prolongado quando permitido, retomada precoce segura da via oral/enteral conforme procedimento e estabilidade.",
+      "Alergia alimentar: resposta imune a proteínas, inclusive risco de anafilaxia; exclusão dirigida com substituição adequada e prevenção de contato cruzado. Intolerância é mecanismo distinto. Fármacos: varfarina e vitamina K exigem consistência e monitorização; levotiroxina e ferro/cálcio podem interferir na absorção, ajustar sob orientação.",
+      "Exemplo: indivíduo com DRC em diálise e perda muscular não deve receber automaticamente a mesma restrição de proteína de paciente estável em fase não dialítica. A fase e o risco nutricional determinam conduta."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Jejum perioperatório deve seguir protocolo e condição clínica.",
+        "explanation": "Evita tanto risco de aspiração quanto prolongamento desnecessário."
+      },
+      {
+        "key": "E",
+        "text": "Todo paciente com cirrose deve receber restrição proteica prolongada.",
+        "explanation": "Pode agravar sarcopenia."
+      },
+      {
+        "key": "E",
+        "text": "Interações droga-nutriente justificam suspender medicamentos por iniciativa do nutricionista.",
+        "explanation": "Ajustes devem ser articulados com prescrição e equipe."
+      },
+      {
+        "key": "C",
+        "text": "A doença celíaca envolve reação imune relacionada ao glúten.",
+        "explanation": "É diferente de intolerância à lactose."
+      },
+      {
+        "key": "E",
+        "text": "Caquexia oncológica desaparece invariavelmente com aumento energético.",
+        "explanation": "É multifatorial e pode persistir."
+      },
+      {
+        "key": "C",
+        "text": "A conduta para DRC depende do estágio e da modalidade de tratamento.",
+        "explanation": "Diálise e tratamento conservador têm necessidades diferentes."
+      },
+      {
+        "key": "E",
+        "text": "Potássio deve ser restringido intensamente em todos os pacientes renais, independentemente dos exames.",
+        "explanation": "Restrição depende do risco e da avaliação."
+      },
+      {
+        "key": "C",
+        "text": "Disfagia requer avaliação de segurança da deglutição.",
+        "explanation": "Consistência e via dependem de avaliação."
+      },
+      {
+        "key": "E",
+        "text": "Intolerância à lactose é necessariamente alergia à proteína do leite.",
+        "explanation": "É alteração de digestão/absorção, não alergia."
+      },
+      {
+        "key": "E",
+        "text": "Dietoterapia para diabetes significa eliminar todo carboidrato da alimentação.",
+        "explanation": "O plano considera qualidade, distribuição e tratamento."
+      },
+      {
+        "key": "C",
+        "text": "A albumina sérica sofre influência de inflamação.",
+        "explanation": "Não diagnostica isoladamente desnutrição."
+      },
+      {
+        "key": "C",
+        "text": "A síndrome de realimentação pode envolver hipofosfatemia.",
+        "explanation": "Alterações eletrolíticas requerem cuidado."
+      }
+    ],
+    "essay": [],
+    "subject": "NUTRIÇÃO CLÍNICA E DIETOTERAPIA",
+    "scope": "1 Dietoterapia e nutrição clínica: conduta nutricional em doenças cardiovasculares, neurológicas, metabólicas (diabetes mellitus, obesidade e dislipidemias), renais, hepáticas, do trato gastrointestinal e pneumopatias; desnutrição, oncologia, queimaduras, sepse e trauma; nutrição no pré e pós-operatório; alergias alimentares; farmacologia e interação droga-nutriente.",
+    "refs": [
+      "Protocolos e diretrizes clínicas (Conitec): https://www.gov.br/conitec/",
+      "MS, doença renal crônica: https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/drc/publicacoes/publicacoes",
+      "Diretrizes BRASPEN: https://www.braspen.org/"
+    ]
+  },
+  {
+    "stage": 37,
+    "title": "Terapia nutricional enteral e parenteral",
+    "summary": "Enteral utiliza o tubo digestivo; parenteral fornece nutrientes pela via intravenosa quando indicada.",
+    "points": [
+      "TNE (RDC 503/2021): conjunto de procedimentos para manutenção/recuperação nutricional por nutrição enteral. Indicada quando alimentação oral é inadequada/insegura e trato gastrointestinal pode ser utilizado. Equipe multiprofissional (EMTN), protocolos, prescrição, preparo, administração e controle de qualidade.",
+      "Vias: oral quando aplicável, sondas nasogástrica/nasoentérica e ostomias conforme indicação, duração, anatomia e risco; gástrica versus pós-pilórica conforme tolerância/aspiração. Fórmulas poliméricas, oligoméricas/peptídicas e especializadas variam em composição.",
+      "PN: solução intravenosa de glicose, aminoácidos, lipídios, eletrólitos, vitaminas e oligoelementos conforme necessidades. Acesso periférico ou central conforme osmolaridade, duração e plano. Normas correlatas incluem Portaria SVS/MS 272/1998 e requisitos sanitários atualizados.",
+      "Prescrição e responsabilidades: indicação e prescrição médica da terapia conforme norma; nutricionista avalia e prescreve composição dietética enteral; enfermagem administra/cuida da via; farmácia atua na preparação/controle de PN e outros processos legais; atuação integrada e registro.",
+      "Complicações enterais: aspiração, obstrução/deslocamento, intolerância, diarreia e contaminação; parenterais: infecção relacionada a cateter, alterações glicêmicas/eletrolíticas, complicações hepáticas e metabólicas. Prevenção com protocolos, identificação, higiene, rastreabilidade e monitoramento.",
+      "Monitoramento: aporte efetivamente recebido versus prescrito, hidratação, eletrólitos, glicemia, função renal/hepática, tolerância, peso/edema e metas. Reavaliar nutrição oral/enteral conforme recuperação; risco de realimentação exige progressão e supervisão.",
+      "Cálculo acadêmico: fórmula de 1,5 kcal/mL, volume de 1.000 mL -> 1.500 kcal; aporte hídrico real depende de água livre do produto e outras entradas, não apenas volume total."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "A monitorização de eletrólitos é relevante no risco de realimentação.",
+        "explanation": "Ajuda a detectar alterações metabólicas."
+      },
+      {
+        "key": "C",
+        "text": "Diarreia na TNE pode ter causas além da fórmula.",
+        "explanation": "Medicamentos, infecção e velocidade também influenciam."
+      },
+      {
+        "key": "E",
+        "text": "A TNE exige que o tubo digestivo esteja completamente inutilizável.",
+        "explanation": "Necessita possibilidade de utilização gastrointestinal."
+      },
+      {
+        "key": "C",
+        "text": "A osmolaridade influencia escolha de acesso na PN.",
+        "explanation": "Vias têm limites e riscos distintos."
+      },
+      {
+        "key": "E",
+        "text": "A água livre é sempre igual ao volume total da fórmula.",
+        "explanation": "Depende da composição."
+      },
+      {
+        "key": "C",
+        "text": "A PN utiliza via intravenosa.",
+        "explanation": "Diferencia-se da via enteral."
+      },
+      {
+        "key": "E",
+        "text": "A terapia dispensa equipe multiprofissional.",
+        "explanation": "Segurança requer atribuições coordenadas."
+      },
+      {
+        "key": "E",
+        "text": "Uma fórmula de 1,5 kcal/mL em 1.000 mL fornece 1.000 kcal.",
+        "explanation": "Fornece 1.500 kcal."
+      }
+    ],
+    "essay": [],
+    "subject": "NUTRIÇÃO CLÍNICA E DIETOTERAPIA",
+    "scope": "2 Terapia nutricional enteral e parenteral: RDC Anvisa nº 503/2021 e normas correlatas; indicação, prescrição, administração e monitoramento.",
+    "refs": [
+      "RDC 503/2021 e normas correlatas: https://www.gov.br/anvisa/",
+      "Anvisa, perguntas e respostas sobre fórmulas enterais: https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/formulas-para-nutricao-enteral.pdf"
+    ]
+  },
+  {
+    "stage": 38,
+    "title": "Nutrição pediátrica, neonatal e bancos de leite",
+    "summary": "A criança cresce e se desenvolve, por isso necessidades nutricionais, consistência e acompanhamento mudam com a idade.",
+    "points": [
+      "Aleitamento materno: exclusivo até 6 meses, sem água/sucos, ressalvadas medicações/suplementos indicados; continuado até 2 anos ou mais. Colostro possui componentes imunológicos; pega adequada, livre demanda e apoio à mãe favorecem estabelecimento.",
+      "Alimentação complementar: a partir de 6 meses, alimentos adequados, consistência amassada/progressivamente em pedaços seguros, variedade, ferro, água segura e interação responsiva; evitar açúcar antes de 2 anos e ultraprocessados. Não substituir refeições por bebidas açucaradas.",
+      "Neonatologia: pré-termo/baixo peso têm maior risco nutricional; idade corrigida e curvas apropriadas; leite da própria mãe preferencial, leite humano doado conforme indicação; fortificação e suporte individual conforme equipe neonatal. Não equiparar necessidade do prematuro à do termo.",
+      "Crescimento: peso, comprimento/altura, perímetro cefálico em faixas indicadas e IMC/idade; escore-z e trajetória de crescimento; sinais de alerta demandam investigação. Deficiências de micronutrientes e alergias exigem avaliação individual.",
+      "BLH e postos de coleta (RDC 918/2024): promoção e apoio ao aleitamento, coleta, seleção, processamento, controle de qualidade, armazenamento, rastreabilidade e distribuição segundo indicação; posto de coleta vincula-se à estrutura responsável e segue fluxo sanitário. Confira requisitos e diferenças normativas.",
+      "Neurodesenvolvimento: seletividade, dificuldades sensoriais e de alimentação podem coexistir com TEA e outros transtornos; abordagem responsiva, multiprofissional, cuidador e monitoramento de crescimento; evitar exclusões alimentares sem indicação comprovada.",
+      "Exemplo: criança com seletividade intensa e baixa variedade precisa avaliação de adequação, dificuldades sensoriais e estratégias graduais respeitosas, não punição ou promessa de cura por dieta."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Toda criança com TEA precisa excluir glúten e leite independentemente de indicação.",
+        "explanation": "Não há indicação universal."
+      },
+      {
+        "key": "C",
+        "text": "Aleitamento exclusivo, em regra, dispensa água antes dos seis meses.",
+        "explanation": "Leite humano atende a necessidade habitual."
+      },
+      {
+        "key": "E",
+        "text": "A alimentação complementar deve substituir integralmente a amamentação aos seis meses.",
+        "explanation": "Deve complementar."
+      },
+      {
+        "key": "C",
+        "text": "Prematuros podem necessitar de estratégias específicas de avaliação e suporte.",
+        "explanation": "Maturidade e crescimento diferem."
+      },
+      {
+        "key": "C",
+        "text": "A trajetória de crescimento ajuda a interpretar uma medida isolada.",
+        "explanation": "Avaliação longitudinal."
+      },
+      {
+        "key": "E",
+        "text": "BLH é apenas local de armazenamento sem controle de qualidade.",
+        "explanation": "Realiza atividades sanitárias e assistenciais."
+      },
+      {
+        "key": "E",
+        "text": "Forçar a criança a comer é objetivo da alimentação responsiva.",
+        "explanation": "Respeito aos sinais e experiências positivas é central."
+      },
+      {
+        "key": "C",
+        "text": "A seletividade pode exigir abordagem interdisciplinar.",
+        "explanation": "Múltiplos fatores influenciam."
+      }
+    ],
+    "essay": [],
+    "subject": "NUTRIÇÃO NOS CICLOS DA VIDA",
+    "scope": "1 Nutrição em pediatria e neonatologia: nutrição do lactente e da criança; aleitamento materno; alimentação complementar; Bancos de Leite Humano e Postos de Coleta (RDC Anvisa nº 918/2024 e normas da SES-DF); transtornos do neurodesenvolvimento.",
+    "refs": [
+      "MS, guia infantil: https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/primeira-infancia/alimentacao-saudavel/alimentacao-saudavel",
+      "RDC 918/2024: https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2024/anvisa-revisa-e-consolida-normas-da-area-de-servicos-de-saude"
+    ]
+  },
+  {
+    "stage": 39,
+    "title": "Geriatria, sarcopenia e fragilidade",
+    "summary": "No envelhecimento, peso estável não garante preservação muscular nem autonomia.",
+    "points": [
+      "Envelhecimento: alterações de paladar/olfato, dentição, deglutição, mobilidade, sede, apetite, composição corporal e condições sociais. Polifarmácia, isolamento e dependência podem reduzir ingestão.",
+      "Avaliação: história de perda involuntária, IMC contextualizado, circunferência de panturrilha, força de preensão, velocidade de marcha, funcionalidade, exame clínico, ingestão e triagem MNA-SF.",
+      "Sarcopenia: redução de força sinaliza provável sarcopenia; baixa quantidade/qualidade muscular confirma em critérios como EWGSOP2; baixa performance indica gravidade. Não confundir com baixo IMC, fragilidade ou caquexia.",
+      "Fragilidade: vulnerabilidade aumentada a estressores; fenótipo clássico inclui perda de peso, fraqueza, lentidão, baixa atividade e exaustão. Pode coexistir com sarcopenia, mas não é o mesmo conceito.",
+      "Conduta: adequação de energia/proteína, alimentação prazerosa, assistência nas refeições, saúde bucal, consistência segura, exercício resistido supervisionado quando indicado, hidratação e revisão de medicamentos com equipe.",
+      "Exemplo: idoso com IMC elevado e baixa força pode apresentar obesidade sarcopênica; restrição energética indiscriminada pode prejudicar massa/funcionalidade."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "A redução da sensação de sede elimina risco de desidratação.",
+        "explanation": "Pode aumentar o risco."
+      },
+      {
+        "key": "C",
+        "text": "Exercício resistido pode integrar cuidado da sarcopenia quando adequado.",
+        "explanation": "Auxilia função muscular."
+      },
+      {
+        "key": "E",
+        "text": "Fragilidade e sarcopenia são sempre sinônimos.",
+        "explanation": "Conceitos relacionados, mas distintos."
+      },
+      {
+        "key": "C",
+        "text": "MNA-SF é instrumento de triagem em idosos.",
+        "explanation": "Avalia risco nutricional."
+      },
+      {
+        "key": "C",
+        "text": "Sarcopenia pode ocorrer com IMC elevado.",
+        "explanation": "IMC não mede musculatura/força."
+      },
+      {
+        "key": "E",
+        "text": "Perda de peso involuntária no idoso deve ser considerada normal e ignorada.",
+        "explanation": "É sinal de alerta."
+      }
+    ],
+    "essay": [],
+    "subject": "NUTRIÇÃO NOS CICLOS DA VIDA",
+    "scope": "2 Nutrição em geriatria e gerontologia: avaliação e conduta nutricional no envelhecimento; sarcopenia e fragilidade; prevenção da desnutrição.",
+    "refs": [
+      "MS, parâmetros SISVAN: https://www.gov.br/saude/pt-br/composicao/saps/vigilancia-alimentar-e-nutricional/parametros-para-avaliacao-nutricional",
+      "EWGSOP2: https://doi.org/10.1093/ageing/afy169"
+    ]
+  },
+  {
+    "stage": 40,
+    "title": "Nutrição na gestação e lactação",
+    "summary": "O cuidado acompanha saúde materna, desenvolvimento fetal e condições de amamentação sem impor metas universais de peso.",
+    "points": [
+      "Avaliação inicial: IMC pré-gestacional, idade gestacional, histórico, condições clínicas, alimentação e acesso; monitorar ganho ponderal com curvas brasileiras adotadas pelo MS e trajetória individual. Edema pode interferir na interpretação.",
+      "Nutrientes: folato relacionado ao fechamento do tubo neural; ferro à expansão eritrocitária e prevenção de anemia; iodo à tireoide; cálcio e vitamina D à saúde óssea, entre outras funções; suplementação segue protocolo e condição individual. Não confundam DRI com dose terapêutica.",
+      "Segurança: higiene alimentar e prevenção de infecções transmitidas por alimentos, cuidado com alimentos crus de risco e álcool (evitar na gestação); manejo de náuseas, vômitos e constipação com avaliação clínica.",
+      "Complicações: diabetes gestacional necessita controle glicêmico, alimentação individualizada e acompanhamento; hipertensão/pré-eclâmpsia exige avaliação e cuidado multiprofissional, não dieta como substituto; hiperêmese pode causar desidratação e alterações eletrolíticas; anemia requer diagnóstico etiológico.",
+      "Puerpério/lactação: necessidades variam, considerar recuperação, produção de leite, hidratação, apoio social e saúde mental. Não há lista universal de alimentos que toda lactante deve excluir; restrições só por indicação.",
+      "Exemplo: aumento abrupto de peso com edema e sintomas hipertensivos não deve ser interpretado automaticamente como excesso alimentar; requer avaliação clínica.",
+      "Em prova que cobre curvas brasileiras do MS, o cartaz oficial indica, para gestação de feto único conforme referência, faixas totais até o final: baixo IMC pré-gestacional 9,7–12,2 kg; eutrofia 8–12 kg; sobrepeso 7–9 kg; obesidade 5–7,2 kg. São referências populacionais para monitoramento clínico, não metas pessoais nem orientação de perda de peso."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Toda lactante deve eliminar leguminosas e leite sem indicação.",
+        "explanation": "Não existe exclusão universal."
+      },
+      {
+        "key": "C",
+        "text": "Diabetes gestacional requer abordagem integrada e monitoramento.",
+        "explanation": "Dietoterapia é parte do cuidado."
+      },
+      {
+        "key": "C",
+        "text": "Folato é importante na prevenção de defeitos do tubo neural.",
+        "explanation": "Especialmente no período periconcepcional."
+      },
+      {
+        "key": "E",
+        "text": "A alimentação substitui tratamento e avaliação da pré-eclâmpsia.",
+        "explanation": "É condição clínica que exige acompanhamento."
+      },
+      {
+        "key": "C",
+        "text": "O IMC pré-gestacional orienta interpretação do ganho de peso.",
+        "explanation": "Deve ser combinado com idade gestacional e curva."
+      },
+      {
+        "key": "E",
+        "text": "Edema sempre representa aumento de tecido adiposo.",
+        "explanation": "Reflete retenção hídrica."
+      }
+    ],
+    "essay": [],
+    "subject": "NUTRIÇÃO NOS CICLOS DA VIDA",
+    "scope": "3 Nutrição na gestação e lactação: necessidades nutricionais, ganho de peso gestacional e complicações da gravidez; nutrição no puerpério e na lactação.",
+    "refs": [
+      "MS, cartaz de acompanhamento do ganho de peso gestacional: https://bvs.saude.gov.br/bvs/cartazes/acompanhar_ganho_peso_gestacional.pdf",
+      "MS, caderneta brasileira da gestante: https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/publicacoes"
+    ]
+  },
+  {
+    "stage": 41,
+    "title": "Vigilância sanitária, surtos e rotulagem",
+    "summary": "A vigilância sanitária atua antes e depois de problemas; a rotulagem informa e protege consumidores.",
+    "points": [
+      "Lei 9.782/1999: SNVS articula órgãos federal, estadual/distrital e municipal; Anvisa coordena e regula/fiscaliza conforme competência; vigilância local licencia, inspeciona e adota medidas sanitárias segundo atribuições. A competência depende do produto e da etapa da cadeia.",
+      "Perigos: biológicos (Salmonella, vírus, parasitas), químicos (resíduos, toxinas, alergênicos conforme risco) e físicos (fragmentos). Contaminação cruzada transfere perigos; DTHA pode decorrer de infecção, intoxicação ou toxinfecção.",
+      "Surtos: definir caso, levantar tempo/lugar/pessoa, entrevistar expostos, coletar amostras quando indicado, calcular taxas de ataque e investigar origem; notificar segundo norma, proteger população e propor correções. Taxa de ataque = doentes entre expostos / total expostos × 100.",
+      "RDC 727/2022: informação geral, ingredientes, origem, lote, validade, conservação e advertências aplicáveis; alergênicos e lactose seguem regras específicas. “Contém” e “pode conter” não são equivalentes; último relaciona-se a risco de contato cruzado não evitável conforme programa de controle.",
+      "RDC 429/2020 + IN 75/2020: tabela padronizada, declaração por 100 g/100 mL e porção conforme enquadramento, açúcares totais e adicionados, legibilidade, %VD quando aplicável. Rotulagem frontal em lupa indica alto teor de açúcares adicionados, gorduras saturadas e/ou sódio, conforme limites e exceções.",
+      "Limites gerais de lupa (sólidos por 100 g; líquidos por 100 mL): açúcar adicionado 15 g/7,5 g; gordura saturada 6 g/3 g; sódio 600 mg/300 mg. Consulte anexos da IN para categorias excluídas, alegações e tolerâncias.",
+      "Alegações nutricionais: “fonte”, “alto conteúdo”, “baixo”, “reduzido” dependem de critérios específicos; não equivalem a garantia de alimento saudável nem autorização de alegação terapêutica.",
+      "Exemplo: 30 casos entre 100 pessoas que consumiram um prato -> taxa de ataque 30%; comparar com não expostos auxilia hipótese, mas não prova sozinho causalidade."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Contaminação cruzada ocorre apenas por microrganismos.",
+        "explanation": "Pode envolver perigos químicos e alergênicos."
+      },
+      {
+        "key": "C",
+        "text": "A Anvisa integra o SNVS.",
+        "explanation": "Coordena atividades no âmbito de sua competência."
+      },
+      {
+        "key": "E",
+        "text": "Todo produto rotulado “fonte de fibra” é necessariamente saudável em todos os aspectos.",
+        "explanation": "Alegação aborda critério específico."
+      },
+      {
+        "key": "C",
+        "text": "A taxa de ataque considera casos entre expostos e total exposto.",
+        "explanation": "Indicador usado em surtos."
+      },
+      {
+        "key": "E",
+        "text": "Rótulo “pode conter” é sinônimo de ingrediente intencionalmente adicionado.",
+        "explanation": "Refere-se a risco de contato cruzado."
+      },
+      {
+        "key": "C",
+        "text": "Alimento sólido com 600 mg de sódio por 100 g alcança limiar geral para lupa, se aplicável.",
+        "explanation": "O limiar é inclusivo."
+      },
+      {
+        "key": "C",
+        "text": "A lupa frontal trata de açúcares adicionados, gordura saturada e sódio.",
+        "explanation": "Conforme regras e limiares."
+      },
+      {
+        "key": "E",
+        "text": "Investigar um surto dispensa coleta de dados de pessoas não doentes.",
+        "explanation": "Comparação de exposições pode ser importante."
+      }
+    ],
+    "essay": [],
+    "subject": "VIGILÂNCIA SANITÁRIA E SEGURANÇA DOS ALIMENTOS",
+    "scope": "1 Vigilância sanitária de alimentos: Sistema Nacional de Vigilância Sanitária (Lei nº 9.782/1999); competências da Anvisa e da vigilância sanitária do Distrito Federal; fiscalização sanitária de alimentos, bebidas e estabelecimentos; Doenças de Transmissão Hídrica e Alimentar (DTHA) e investigação de surtos de origem alimentar; rotulagem de alimentos embalados (RDC Anvisa nº 727/2022, incluindo as advertências obrigatórias sobre alergênicos e lactose) e rotulagem nutricional e alegações nutricionais (RDC Anvisa nº 429/2020 e IN Anvisa nº 75/2020).",
+    "refs": [
+      "Anvisa, rotulagem nutricional: https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem/rotulagem-nutricional/",
+      "RDC 727/2022, RDC 429/2020, IN 75/2020 e Lei 9.782/1999: https://www.gov.br/anvisa/"
+    ]
+  },
+  {
+    "stage": 42,
+    "title": "Boas práticas, POPs e controle sanitário",
+    "summary": "O objetivo é impedir contaminação e multiplicação de agentes perigosos em todas as etapas.",
+    "points": [
+      "RDC 216/2004: serviços de alimentação. Estrutura com fluxo que evite cruzamento, superfícies laváveis/conservadas, ventilação e iluminação, lavatórios e sanitários adequados, equipamentos em condições, manutenção e controle de acesso. RDC 275/2002: POPs e lista de verificação para produtores/industrializadores; não confundir escopos.",
+      "Manipuladores: higiene das mãos, uniforme limpo, proteção de cabelos, treinamento, controle de saúde, afastamento de atividades de risco em condições previstas; adornos e hábitos que contaminam devem ser controlados.",
+      "Água potável, reservatório protegido e higienizado conforme norma; gelo/vapor em contato com alimentos devem ser seguros. Resíduos em recipientes adequados, retirada sem contaminar; pragas controladas por prevenção e medidas autorizadas.",
+      "Recepção e estoque: fornecedores, integridade de embalagens, validade e temperatura; identificação, separação por risco, PVPS/FEFO (primeiro que vence, primeiro que sai), rastreabilidade e controle de não conformidades.",
+      "Preparo: higienização conforme produto autorizado e instruções; evitar contato cru/cozido. Cocção geralmente atinge ao menos 70°C em todas as partes (combinações equivalentes podem ser admitidas). Descongelar sob refrigeração inferior a 5°C ou micro-ondas com cocção imediata; não recongelar alimento descongelado conforme regra.",
+      "Conservação RDC 216: quente acima de 60°C por até 6h; resfriar de 60°C a 10°C em até 2h, depois refrigerar abaixo de 5°C ou congelar a -18°C ou menos. Preparado refrigerado a 4°C ou menos, prazo máximo 5 dias; temperaturas maiores até abaixo de 5°C exigem prazo reduzido. Escopo e norma local podem ser mais específicos.",
+      "Manual de Boas Práticas descreve operação; POP descreve sequência, responsáveis, frequência e registros. RDC 216 prevê POPs de higienização, controle de vetores/pragas, higiene do reservatório e higiene/saúde dos manipuladores. Compare com conjunto da RDC 275 e IN DIVISA/SVS 16/2017 do DF.",
+      "Exemplo: armazenar frango cru acima de salada pronta cria risco de gotejamento; separar e reorganizar armazenamento é barreira preventiva."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "POP e Manual de Boas Práticas são documentos idênticos.",
+        "explanation": "POP detalha operação específica."
+      },
+      {
+        "key": "E",
+        "text": "Descongelar rotineiramente à temperatura ambiente é método previsto pela RDC 216.",
+        "explanation": "A norma indica refrigeração adequada ou micro-ondas seguido de cocção."
+      },
+      {
+        "key": "E",
+        "text": "Alimento preparado pode permanecer indefinidamente acima de 60°C.",
+        "explanation": "A regra de conservação quente limita a seis horas."
+      },
+      {
+        "key": "C",
+        "text": "RDC 216 trata de boas práticas em serviços de alimentação.",
+        "explanation": "Observe seu âmbito."
+      },
+      {
+        "key": "C",
+        "text": "PVPS prioriza produtos que vencem antes.",
+        "explanation": "Reduz perdas e risco de validade."
+      },
+      {
+        "key": "C",
+        "text": "O resfriamento de 60°C para 10°C em até duas horas é parâmetro da RDC 216.",
+        "explanation": "Depois ocorre refrigeração/congelamento apropriado."
+      },
+      {
+        "key": "C",
+        "text": "Separar alimentos crus e prontos reduz risco de contaminação cruzada.",
+        "explanation": "É barreira sanitária."
+      },
+      {
+        "key": "E",
+        "text": "Higienização do reservatório não precisa ser contemplada nos POPs da RDC 216.",
+        "explanation": "É um dos procedimentos previstos."
+      }
+    ],
+    "essay": [],
+    "subject": "VIGILÂNCIA SANITÁRIA E SEGURANÇA DOS ALIMENTOS",
+    "scope": "2 Boas práticas para serviços de alimentação (RDC Anvisa nº 216/2004 – Regulamento Técnico de Boas Práticas para Serviços de Alimentação): requisitos de edificações, instalações e equipamentos; higiene e controle de saúde dos manipuladores de alimentos; controle da qualidade da água; manejo de resíduos; controle de vetores e pragas urbanas; garantia da qualidade e segurança dos alimentos; Procedimentos Operacionais Padronizados (POPs) e manual de boas práticas (RDC Anvisa nº 275/2002); normas da SES-DF (IN DIVISA/SVS nº 16/2017).",
+    "refs": [
+      "RDC 216/2004: https://www.saude.al.gov.br/wp-content/uploads/2020/06/RDC-N%C2%B0-216-ANVISA-Ag%C3%AAncia-Nacional-de-Vigil%C3%A2ncia-Sanit%C3%A1ria.pdf",
+      "RDC 275/2002; IN DIVISA/SVS 16/2017: https://www.sinj.df.gov.br/sinj/"
+    ]
+  },
+  {
+    "stage": 43,
+    "title": "NBCAL e proteção do aleitamento",
+    "summary": "As regras impedem marketing que prejudique a amamentação e orientam uso apropriado dos produtos quando necessários.",
+    "points": [
+      "Lei 11.265/2006 e Decreto 8.472/2015: regulam comercialização, promoção e informação de alimentos para lactentes/crianças de primeira infância e produtos como mamadeiras, bicos e chupetas.",
+      "Categorias e restrições diferem: fórmulas para lactentes e de seguimento, fórmulas especiais, leites e alimentos de transição, produtos de puericultura. A promoção comercial de categorias vedadas não se confunde com promoção permitida sob advertências.",
+      "Rotulagem: requisitos e advertências variam por produto; vedação de imagens/textos que idealizem substitutos ou induzam equivalência indevida ao leite materno. Estude artigos e advertências literais diretamente na lei e decreto.",
+      "Relações com profissionais/serviços: cuidado com amostras, brindes, doações, patrocínios e materiais técnico-científicos; cada hipótese tem restrições/exceções legais. Evitar conflito de interesse e recomendação comercial.",
+      "Objetivo sanitário: proteger, promover e apoiar aleitamento e alimentação complementar saudável; não proibir uso clinicamente indicado de fórmula. Família deve receber informação técnica imparcial e suporte.",
+      "Exemplo: campanha promocional com mamadeira gratuita vinculada à compra de fórmula para lactentes deve ser analisada sob restrições de promoção e oferta da NBCAL."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Brindes a profissionais são sempre livres de restrições.",
+        "explanation": "Há regras de comercialização e conflito."
+      },
+      {
+        "key": "C",
+        "text": "A política visa proteger o aleitamento materno.",
+        "explanation": "Finalidade central."
+      },
+      {
+        "key": "C",
+        "text": "A NBCAL inclui bicos, chupetas e mamadeiras.",
+        "explanation": "Não se limita a alimentos."
+      },
+      {
+        "key": "E",
+        "text": "Advertências e imagens obrigatórias são iguais para todo produto abrangido.",
+        "explanation": "Regras específicas variam."
+      },
+      {
+        "key": "C",
+        "text": "As restrições dependem da categoria do produto.",
+        "explanation": "Há tratamentos normativos diferentes."
+      },
+      {
+        "key": "E",
+        "text": "A NBCAL proíbe todo uso clínico de fórmula infantil.",
+        "explanation": "Regula comercialização e uso apropriado."
+      }
+    ],
+    "essay": [],
+    "subject": "VIGILÂNCIA SANITÁRIA E SEGURANÇA DOS ALIMENTOS",
+    "scope": "3 NBCAL – Norma Brasileira de Comercialização de Alimentos para Lactentes e Crianças de Primeira Infância, Bicos, Chupetas e Mamadeiras: Lei nº 11.265/2006; Decreto nº 8.472/2015; restrições à comercialização, publicidade e promoção de fórmulas infantis e demais alimentos para lactentes e crianças de primeira infância, bicos, chupetas e mamadeiras; proteção, promoção e apoio ao aleitamento materno e à alimentação complementar saudável.",
+    "refs": [
+      "Lei 11.265/2006: https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11265.htm",
+      "NBCAL, MS: https://www.gov.br/saude/pt-br/composicao/saps/promocao-da-saude/controle-e-regulacao-dos-alimentos/nbcal"
+    ]
+  },
+  {
+    "stage": 44,
+    "title": "Gestão de UAN, APPCC, custos e contratos",
+    "summary": "Gerenciar uma Unidade de Alimentação e Nutrição é planejar uma refeição segura, adequada, entregue no tempo e com recursos controlados.",
+    "points": [
+      "Planejamento: caracterizar clientela, refeições, capacidade, turnos, cardápio, compras, produção/distribuição e fluxos; ficha técnica reúne ingredientes, quantidades, rendimento, modo de preparo, custo e porção. Cardápio considera adequação, cultura, sazonalidade, orçamento e restrições.",
+      "Dimensionamento: demanda por turno, complexidade, produtividade, jornada, folgas e absenteísmo; equipamentos por volume, tempo de processamento e capacidade útil, não só número de refeições. Layout separa áreas e minimiza cruzamento; manutenção preventiva.",
+      "Compra/produção: especificação, seleção de fornecedor, recebimento, estoque PVPS, pré-preparo, cocção, distribuição e coleta de sobras/restos. Indicadores de qualidade, temperatura, satisfação e desperdício; registrar ações corretivas.",
+      "Cálculos: fator de correção FC = peso bruto/peso líquido; índice de cocção = peso cozido/peso líquido cru (confirmar convenção); compra = quantidade líquida × FC. Se 80 kg líquidos e FC 1,25, comprar 100 kg. Custo por refeição = custos definidos/número de refeições; distinguir custo direto/indireto e fixo/variável.",
+      "Desperdício: sobra limpa não distribuída difere de resto-ingestão (devolvido nos pratos); indicador de resto = peso do resto/peso distribuído × 100, conforme método declarado. Condução de sobras respeita norma sanitária, não reaproveitamento automático.",
+      "APPCC: perigos significativos, pontos críticos de controle (PCC), limites críticos, monitorização, ações corretivas, verificação e documentação. Pré-requisitos de BPF/POPs sustentam sistema; nem todo ponto de controle é PCC.",
+      "Sustentabilidade: planejar compras, usar alimentos sazonais, reduzir perdas, separar resíduos, destinar óleo corretamente, controlar água/energia; aproveitamento integral só com partes comestíveis e seguras.",
+      "Contratos: fiscal verifica objeto, quantidade/qualidade, indicadores, conformidade sanitária, registros e ocorrências; gestor coordena execução. Recebimento não elimina obrigação de registrar problemas; sanções/alterações seguem Lei 14.133/2021 e contrato, com devido processo.",
+      "Exemplo: chegam 100 refeições, 10 têm temperatura inadequada. Quantidade entregue não basta; medir, registrar, acionar ação corretiva e avaliar recebimento conforme contrato e risco."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Dimensionamento ignora turnos, complexidade e absenteísmo.",
+        "explanation": "Esses fatores influenciam capacidade."
+      },
+      {
+        "key": "C",
+        "text": "Fiscalização contratual deve registrar não conformidades.",
+        "explanation": "Fornece evidência para correção."
+      },
+      {
+        "key": "C",
+        "text": "APPCC exige limites críticos e monitoramento dos PCC.",
+        "explanation": "Integram seus princípios."
+      },
+      {
+        "key": "C",
+        "text": "FC 1,25 aplicado a 80 kg líquidos exige 100 kg brutos.",
+        "explanation": "80 × 1,25."
+      },
+      {
+        "key": "E",
+        "text": "Todo controle operacional é necessariamente PCC.",
+        "explanation": "PCC controla perigo significativo crítico."
+      },
+      {
+        "key": "C",
+        "text": "Ficha técnica ajuda padronizar rendimento e custo.",
+        "explanation": "Permite controle de produção."
+      },
+      {
+        "key": "E",
+        "text": "Sustentabilidade permite reutilizar qualquer sobra independentemente do risco sanitário.",
+        "explanation": "Segurança permanece prioritária."
+      },
+      {
+        "key": "E",
+        "text": "Resto-ingestão é sempre sobra limpa que não chegou ao consumidor.",
+        "explanation": "É alimento devolvido nos pratos."
+      }
+    ],
+    "essay": [],
+    "subject": "ALIMENTAÇÃO COLETIVA E GESTÃO DE SERVIÇOS",
+    "scope": "1 Administração de serviços de alimentação: planejamento, organização, gerenciamento e controle de Unidades de Alimentação e Nutrição (UAN); dimensionamento de pessoal e equipamentos; Boas Práticas e Procedimentos Operacionais Padronizados (POPs) nos serviços de alimentação, conforme as normas sanitárias vigentes; Sistema APPCC; custos em UAN; gestão de resíduos e sustentabilidade; fiscalização de contratos.",
+    "refs": [
+      "RDC 216/2004; RDC 275/2002: https://www.gov.br/anvisa/",
+      "Lei 14.133/2021: https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm",
+      "Codex Alimentarius, higiene e APPCC: https://www.fao.org/fao-who-codexalimentarius/"
+    ]
+  },
+  {
+    "stage": 45,
+    "title": "Educação alimentar e nutricional",
+    "summary": "EAN ajuda pessoas a construir escolhas possíveis e autônomas, em vez de apenas receber proibições.",
+    "points": [
+      "Marco de Referência de EAN: prática contínua, permanente, transdisciplinar, intersetorial e multiprofissional, orientada ao direito humano à alimentação adequada; respeita diversidade, cultura, sustentabilidade e autonomia.",
+      "Metodologia dialógica: escuta, diagnóstico participativo, identificação de barreiras e saberes prévios, definição conjunta de objetivos, ação e avaliação. Educação bancária vertical não é ideal.",
+      "Princípios: sistema alimentar em sua integralidade, valorização da cultura e culinária, autocuidado/autonomia, educação permanente, diversidade de cenários, intersetorialidade e planejamento/monitoramento/avaliação.",
+      "Estratégias SUS: grupos, consultas compartilhadas, oficinas culinárias, rodas de conversa, atividades em escola e território, materiais acessíveis. Adaptar linguagem, letramento, deficiência, idade e contexto.",
+      "Indicadores: processo (participação, cobertura), resultado (conhecimento, habilidades, práticas) e impacto (mudanças de saúde ao longo do tempo). Não atribuir causalidade a intervenção sem desenho avaliativo adequado.",
+      "Exemplo: oficina de compras acessíveis com usuários identifica preço, transporte e tempo como barreiras, constrói alternativas viáveis e avalia uso real das habilidades."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Cultura alimentar deve ser considerada.",
+        "explanation": "É elemento da adequação."
+      },
+      {
+        "key": "C",
+        "text": "Avaliação de processo difere de impacto.",
+        "explanation": "Mede etapas ou efeitos distintos."
+      },
+      {
+        "key": "E",
+        "text": "Uma palestra única garante mudança sustentada de comportamento.",
+        "explanation": "Mudanças dependem de contexto e acompanhamento."
+      },
+      {
+        "key": "E",
+        "text": "EAN é atividade exclusiva de consultório individual.",
+        "explanation": "Pode ocorrer em redes e territórios."
+      },
+      {
+        "key": "C",
+        "text": "EAN favorece autonomia e participação.",
+        "explanation": "Não se limita a transmissão de ordens."
+      },
+      {
+        "key": "E",
+        "text": "O diálogo comunitário deve ser evitado para preservar autoridade técnica.",
+        "explanation": "Escuta é parte da metodologia."
+      }
+    ],
+    "essay": [],
+    "subject": "ALIMENTAÇÃO COLETIVA E GESTÃO DE SERVIÇOS",
+    "scope": "2 Educação alimentar e nutricional (EAN): metodologias e práticas educativas no SUS; educação em saúde e mobilização social.",
+    "refs": [
+      "Marco de Referência de Educação Alimentar e Nutricional para as Políticas Públicas e Guias Alimentares: https://www.gov.br/saude/pt-br/composicao/saps/promocao-da-saude/guias-alimentares/publicacoes"
+    ]
+  },
+  {
+    "stage": 46,
+    "title": "Segurança do paciente em Nutrição",
+    "summary": "Um erro de dieta pode causar dano grave; a segurança depende de verificar a pessoa, o plano, a via e o processo.",
+    "points": [
+      "PNSP (529/2013) e RDC 36/2013: NSP, Plano de Segurança do Paciente, gestão de riscos, monitoramento e notificações; escopo da RDC exclui consultórios individualizados, laboratórios clínicos e serviços móveis/domiciliares. Outros deveres de segurança permanecem.",
+      "Incidente: evento/circunstância com possibilidade de dano; near miss interceptado; incidente sem dano alcança paciente sem dano identificável; evento adverso resulta em dano.",
+      "Notificação (RDC 36, arts. 9–10): NSP monitora e notifica eventos adversos mensalmente até 15º dia útil do mês seguinte; os que evoluem para óbito, até 72h do ocorrido. Verifique regras atualizadas e sistemas oficiais.",
+      "Nutrição: dois identificadores segundo protocolo, prescrição e consistência corretas, alergênicos, via enteral/parenteral, rotulagem da preparação, rastreabilidade, higiene, passagem de plantão e conciliação do plano de cuidado.",
+      "Gestão de risco: identificar perigos, analisar probabilidade/gravidade, priorizar, introduzir barreiras, monitorar. Análise de causa sistêmica, plano de ação e avaliação de eficácia; cultura justa.",
+      "Exemplo: bandeja contendo alergênico é interceptada antes de serviço a paciente alérgico. Registre near miss pelo fluxo interno, revise comunicação de alergias e identificação; não o trate como dano consumado."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "RDC 36 prevê notificação de evento adverso com óbito em até 72 horas.",
+        "explanation": "Art. 10."
+      },
+      {
+        "key": "E",
+        "text": "A RDC 36 tem exatamente o mesmo escopo para consultórios individualizados.",
+        "explanation": "Há exclusão expressa."
+      },
+      {
+        "key": "C",
+        "text": "Evento adverso é incidente que resulta em dano.",
+        "explanation": "Não equivale a todo incidente."
+      },
+      {
+        "key": "E",
+        "text": "Near miss deve ser ignorado por ausência de dano.",
+        "explanation": "É oportunidade de prevenção."
+      },
+      {
+        "key": "E",
+        "text": "A cultura justa impede qualquer responsabilização por ato intencional.",
+        "explanation": "Aprendizagem não elimina responsabilidade."
+      },
+      {
+        "key": "C",
+        "text": "Identificação correta e informação de alergias reduzem risco na entrega de dietas.",
+        "explanation": "Barreiras de segurança."
+      }
+    ],
+    "essay": [],
+    "subject": "ÉTICA, SEGURANÇA DO PACIENTE E PROTEÇÃO DE DADOS",
+    "scope": "1 Segurança do paciente em serviços de saúde: Portaria GM/MS nº 529/2013 (Programa Nacional de Segurança do Paciente) e RDC Anvisa nº 36/2013 e suas alterações; notificação de eventos adversos; cultura de segurança.",
+    "refs": [
+      "RDC 36/2013: https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2013/rdc0036_25_07_2013.html",
+      "Anvisa, notificações: https://www.gov.br/anvisa/pt-br/acessoainformacao/perguntasfrequentes/servicos-de-saude/notificacao-de-incidentes-e-eventos-adversos-relacionados-a-assistencia-a-saude"
+    ]
+  },
+  {
+    "stage": 47,
+    "title": "LGPD, sigilo e ética em Nutrição",
+    "summary": "O paciente fornece dados delicados para ser cuidado, não para exposição ou uso comercial indevido.",
+    "points": [
+      "Dados sensíveis: diagnóstico, medidas e exames associados à pessoa, consumo e histórico de saúde. Finalidade e necessidade limitam coleta; prontuário não deve carregar informação irrelevante.",
+      "Art. 11 da LGPD: bases próprias para dados sensíveis, incluindo tutela de saúde e obrigação legal; consentimento específico/destacado quando for base aplicável. Revogação não impede retenção exigida por lei.",
+      "Sigilo profissional: compartilhar com equipe apenas o necessário para cuidado, via canal seguro, ou conforme dever legal. Não divulgar casos identificáveis em redes sociais sem fundamento e observância das regras éticas; anonimização precisa ser efetiva.",
+      "Segurança física/digital: acesso por perfil, senha individual, encerramento de sessão, restrição de acesso, registros de consulta, backups, descarte seguro e comunicação de incidentes conforme normas.",
+      "Serviço público: transparência de ações/orçamento por dados agregados e respeito à LAI/LGPD; impessoalidade e não discriminação. Evitar envio de prontuário por canal pessoal não autorizado.",
+      "Exemplo: relatório público sobre prevalência de anemia pode usar números agregados; tabela com nomes, endereço e exames exige base legal e proteção, não publicação irrestrita."
+    ],
+    "items": [
+      {
+        "key": "C",
+        "text": "Sigilo pode coexistir com compartilhamento proporcional na equipe.",
+        "explanation": "Necessário à assistência e protegido."
+      },
+      {
+        "key": "C",
+        "text": "Tutela da saúde pode fundamentar tratamento de dados sensíveis.",
+        "explanation": "Nas condições do art. 11."
+      },
+      {
+        "key": "E",
+        "text": "Compartilhar a senha da conta institucional com colegas é boa prática.",
+        "explanation": "Compromete rastreabilidade e segurança."
+      },
+      {
+        "key": "C",
+        "text": "Exames associados a paciente são dados sensíveis de saúde.",
+        "explanation": "Art. 5º da LGPD."
+      },
+      {
+        "key": "E",
+        "text": "Todo dado pseudonimizado está definitivamente fora da LGPD.",
+        "explanation": "Pode permitir reidentificação."
+      },
+      {
+        "key": "E",
+        "text": "A finalidade de ensino torna livre a publicação de prontuários identificáveis.",
+        "explanation": "Proteção e fundamentos legais/éticos permanecem."
+      }
+    ],
+    "essay": [],
+    "subject": "ÉTICA, SEGURANÇA DO PACIENTE E PROTEÇÃO DE DADOS",
+    "scope": "2 Lei nº 13.709/2018 (LGPD) e sigilo profissional em nutrição; proteção de dados de pacientes; ética no serviço público.",
+    "refs": [
+      "LGPD: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+      "Normas CFN: https://www.cfn.org.br/"
+    ]
+  },
+  {
+    "stage": 48,
+    "title": "Documentação técnica e prontuário",
+    "summary": "Documentar é deixar claro o que foi observado, decidido, executado e por quê, permitindo continuidade e auditoria.",
+    "points": [
+      "Prontuário: identificação adequada, data/hora, avaliação nutricional, história/consumo, diagnósticos e problemas, metas, prescrição/conduta, evolução e identificação profissional. Registrar de forma clara, objetiva, cronológica e fidedigna, preservando sigilo.",
+      "Processo de cuidado nutricional: avaliação, diagnóstico nutricional, intervenção, monitoramento e reavaliação. SOAP (subjetivo, objetivo, avaliação, plano) e outros modelos podem organizar registro conforme serviço.",
+      "Parecer: resposta fundamentada a questão técnica, com análise, argumentos e conclusão; laudo: descrição e conclusão técnica baseada em avaliação/exame pertinente à competência; relatório: exposição organizada de atividades, achados, evolução e recomendações. Não inventar resultado nem invadir competência alheia.",
+      "Dados estatísticos: definir indicador, fonte, período, denominador, método, completude e limitações; usar agregação e controle de acesso. Exemplo: cobertura de avaliação = avaliados/população-alvo × 100, se denominador e período forem consistentes.",
+      "Assessoramento: interpretar legislação/evidência, comparar alternativas, riscos, custos e viabilidade; declarar limitações e conflito de interesse. Responsabilidade técnica exige fundamentação.",
+      "Correções: não apagar histórico ou retroagir indevidamente; registrar adendo/retificação com data e autoria segundo sistema e norma. assinatura/autenticação e guarda conforme legislação e política local.",
+      "Exemplo: parecer sobre fórmula enteral descreve solicitação, avaliação pertinente, critérios técnicos, evidências e conclusão justificada, sem divulgar informação excessiva."
+    ],
+    "items": [
+      {
+        "key": "E",
+        "text": "Laudo pode conter resultado inventado para completar campo obrigatório.",
+        "explanation": "Viola fidedignidade e ética."
+      },
+      {
+        "key": "C",
+        "text": "Parecer apresenta conclusão técnica fundamentada.",
+        "explanation": "Responde à questão proposta."
+      },
+      {
+        "key": "E",
+        "text": "Apenas numerador basta para interpretar qualquer taxa.",
+        "explanation": "É necessário denominador e contexto."
+      },
+      {
+        "key": "C",
+        "text": "Retificação deve preservar histórico e autoria.",
+        "explanation": "Evita adulteração de prontuário."
+      },
+      {
+        "key": "C",
+        "text": "Registros devem identificar autoria, data e conteúdo técnico.",
+        "explanation": "Favorecem rastreabilidade."
+      },
+      {
+        "key": "E",
+        "text": "Relatório estatístico público exige nome e diagnóstico de cada paciente.",
+        "explanation": "Dados agregados normalmente atendem finalidade."
+      }
+    ],
+    "essay": [],
+    "subject": "ÉTICA, SEGURANÇA DO PACIENTE E PROTEÇÃO DE DADOS",
+    "scope": "3 Documentação técnica: elaboração de pareceres, relatórios e laudos nutricionais; registro em prontuário; fornecimento de dados estatísticos das atividades; assessoramento técnico em assuntos específicos de Nutrição.",
+    "refs": [
+      "Lei 8.234/1991 e atos CFN sobre documentação: https://www.cfn.org.br/",
+      "LGPD: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"
+    ]
+  }
+]

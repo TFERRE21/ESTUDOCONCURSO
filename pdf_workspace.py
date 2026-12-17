@@ -9,6 +9,8 @@ from pathlib import Path
 from study_sheet import build_study_sequence
 from sqlalchemy.orm import defer
 import pdf_video_search
+import nutrition_library
+from sqlalchemy.exc import IntegrityError
 
 def install(app,db,require,now):
     bp=Blueprint("pdf_workspace",__name__)
@@ -40,6 +42,13 @@ def install(app,db,require,now):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         subject=db.Column(db.String(200),nullable=False,index=True)
         activity_id=db.Column(db.Integer,index=True)
+    class PDFSesLink(db.Model):
+        # Separate key space: an SES cargo/stage can never collide with SEEDF activities.
+        pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
+        user_id=db.Column(db.Integer,db.ForeignKey("user.id"),nullable=False,index=True)
+        cargo=db.Column(db.Integer,nullable=False)
+        stage=db.Column(db.Integer,nullable=False)
+        __table_args__=(db.UniqueConstraint("user_id","cargo","stage",name="uq_pdf_ses_user_cargo_stage"),)
     class PDFMarkup(db.Model):
         pdf_id=db.Column(db.Integer,db.ForeignKey("study_pdf.id"),primary_key=True)
         page=db.Column(db.Integer,primary_key=True)
@@ -71,6 +80,7 @@ def install(app,db,require,now):
             db.session.add(PDFTrash(pdf_id=pid,deleted_at=now()))
             db.session.commit()
         flash("Apostila movida para a lixeira. Você pode restaurá-la com todas as anotações.")
+        if db.session.get(PDFSesLink,pid):return redirect(url_for("pdf_workspace.nutrition_collection"))
         return redirect(url_for("pdf_workspace.library"))
     @bp.post("/pdfs/<int:pid>/restore")
     def restore_pdf(pid):
@@ -82,7 +92,51 @@ def install(app,db,require,now):
             db.session.delete(deleted)
             db.session.commit()
         flash("Apostila restaurada com seus vínculos e anotações.")
+        if db.session.get(PDFSesLink,pid):return redirect(url_for("pdf_workspace.nutrition_collection"))
         return redirect(url_for("pdf_workspace.library"))
+
+    @bp.get("/pdfs/ses/20")
+    def nutrition_collection():
+        u=require()
+        rows=nutrition_library.catalog()
+        subject=request.args.get("subject","")
+        stage=request.args.get("stage",type=int)
+        subjects=list(dict.fromkeys(r["subject"] for r in rows.values()))
+        if subject and subject not in subjects:abort(404)
+        if request.args.get("stage") and stage not in rows:abort(404)
+        entries=[r for n,r in rows.items() if (not subject or r["subject"]==subject) and (stage is None or stage==n)]
+        saved={l.stage:l.pdf_id for l in PDFSesLink.query.filter_by(user_id=u.id,cargo=20).all()}
+        trashed={v for v, in db.session.execute(db.select(PDFTrash.pdf_id).where(PDFTrash.pdf_id.in_(list(saved.values())))).all()} if saved else set()
+        return render_template("nutrition_library.html",rows=entries,subjects=subjects,subject=subject,stage=stage,saved=saved,trashed=trashed,total=len(rows))
+
+    @bp.post("/pdfs/ses/20/<int:n>/open")
+    def nutrition_open(n):
+        u=require()
+        rows=nutrition_library.catalog()
+        if n not in rows:abort(404)
+        # Serialize creation per owner on PostgreSQL. Unique key also protects retries.
+        db.session.execute(db.select(db.metadata.tables["user"].c.id).where(db.metadata.tables["user"].c.id==u.id).with_for_update()).first()
+        link=PDFSesLink.query.filter_by(user_id=u.id,cargo=20,stage=n).first()
+        if link:
+            if db.session.get(PDFTrash,link.pdf_id):
+                flash("Esta apostila está na lixeira. Restaure-a para manter suas anotações.")
+                return redirect(url_for("pdf_workspace.nutrition_collection",stage=n))
+            return redirect(url_for("pdf_workspace.editor",pid=link.pdf_id))
+        try:
+            raw=nutrition_library.pdf_for(n)
+            pages=len(PdfReader(BytesIO(raw)).pages)
+            row=rows[n]
+            d=StudyPDF(user_id=u.id,title=f"SES-DF • Nutricionista • Etapa {n:02d} — {row['title']}",data=raw,pages=pages)
+            db.session.add(d);db.session.flush()
+            db.session.add(PDFSesLink(pdf_id=d.id,user_id=u.id,cargo=20,stage=n))
+            db.session.commit()
+            pid=d.id
+        except IntegrityError:
+            db.session.rollback()
+            link=PDFSesLink.query.filter_by(user_id=u.id,cargo=20,stage=n).first()
+            if not link:raise
+            pid=link.pdf_id
+        return redirect(url_for("pdf_workspace.editor",pid=pid))
 
     @bp.route("/pdfs",methods=["GET","POST"])
     def library():
@@ -112,21 +166,22 @@ def install(app,db,require,now):
             db.session.add(PDFStudyLink(pdf_id=d.id,subject=subject,activity_id=anchor))
             db.session.commit()
             return redirect(url_for("pdf_workspace.editor",pid=d.id))
-        query=StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFTrash.pdf_id)))
+        query=StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFTrash.pdf_id)),~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id)))
         if subject:
             query=query.join(PDFStudyLink,PDFStudyLink.pdf_id==StudyPDF.id).filter(PDFStudyLink.subject==subject)
             if stage is not None:query=query.filter(db.or_(PDFStudyLink.activity_id.in_(stage_members[stage]),PDFStudyLink.activity_id.is_(None)))
         docs=query.options(defer(StudyPDF.data)).order_by(StudyPDF.id.desc()).all()
         links={l.pdf_id:l for l in PDFStudyLink.query.join(StudyPDF,StudyPDF.id==PDFStudyLink.pdf_id).filter(StudyPDF.user_id==u.id).all()}
-        trash=[] if readonly else StudyPDF.query.filter_by(user_id=u.id).join(PDFTrash,PDFTrash.pdf_id==StudyPDF.id).options(defer(StudyPDF.data)).order_by(PDFTrash.deleted_at.desc()).all()
+        trash=[] if readonly else StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id))).join(PDFTrash,PDFTrash.pdf_id==StudyPDF.id).options(defer(StudyPDF.data)).order_by(PDFTrash.deleted_at.desc()).all()
         return render_template("pdf_workspace.html",trash=trash,docs=docs,doc=None,subject=subject,stage=stage,readonly=readonly,subjects=subjects,links=links,stage_options=stage_options,stage_names=stage_names,sequence=sequence)
     @bp.get("/pdfs/<int:pid>")
     def editor(pid):
         d=owned(pid);link=db.session.get(PDFStudyLink,pid)
-        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,stage=link_stage(link),stage_names=stage_names,video_search_enabled=pdf_video_search.configured())
+        return render_template("pdf_workspace.html",doc=d,docs=[],link=link,stage=link_stage(link),stage_names=stage_names,ses_link=db.session.get(PDFSesLink,pid),video_search_enabled=pdf_video_search.configured())
     @bp.post("/pdfs/<int:pid>/assign")
     def assign(pid):
         owned(pid)
+        if db.session.get(PDFSesLink,pid):abort(400)
         subject,stage,anchor=selected_stage(request.form)
         if not subject or stage is None:
             flash("Escolha uma disciplina e uma etapa para vincular o material.")
@@ -292,3 +347,4 @@ def install(app,db,require,now):
         out=BytesIO();writer.write(out);out.seek(0)
         return send_file(out,mimetype="application/pdf",as_attachment=True,download_name="material-anotado.pdf",max_age=0)
     app.register_blueprint(bp)
+
