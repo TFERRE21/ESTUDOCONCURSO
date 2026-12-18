@@ -209,7 +209,7 @@ def install(app,db,require,now):
         if request.method=="POST" or any(k in request.args for k in ("subject","stage","view","activity")):
             return library()
         shared=PublishedStudyPDF.query.filter_by(active=True)
-        return render_template("pdf_portal.html",page="contests",national_contests=motor["catalog_groups"](),pending_contests=motor["pending_for_catalog"](),ses_count=48+shared.filter_by(contest="ses").count(),
+        return render_template("pdf_portal.html",page="contests",bb_contest=motor["bb_card"](),national_contests=motor["catalog_groups"](),pending_contests=motor["pending_for_catalog"](),ses_count=48+shared.filter_by(contest="ses").count(),
                                seedf_count=shared.filter_by(contest="seedf").count(),
                                personal_count=StudyPDF.query.filter_by(user_id=u.id).filter(~StudyPDF.id.in_(db.select(PDFTrash.pdf_id)),
                                     ~StudyPDF.id.in_(db.select(PDFSesLink.pdf_id)),~StudyPDF.id.in_(db.select(PDFRoleLink.pdf_id)),

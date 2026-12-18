@@ -1,0 +1,12 @@
+<div style="margin:12px 0;padding:14px;border:1px solid #dbe3ed;border-radius:8px;background:#f8fafc">
+<h2 style="font-size:17px;margin:0 0 8px;color:#173c79">Último edital · dados históricos</h2>
+<p><strong>{{bb.notice}}</strong> · Cesgranrio · Ensino médio · CLT · 30h semanais</p>
+<p>Remuneração inicial do edital: <strong>{{bb.salary}}</strong> · {{bb.vacancies}} vagas imediatas + {{bb.reserve}} cadastro reserva nesta área. Inscrições anteriores: 23/12/2022 a 06/03/2023. Provas: 23/04/2023. Resultado: 14/07/2023.</p>
+<p class="muted">{{bb.detail}}</p>
+<p><a class="btn secondary" href="{{bb.official_pdf}}" target="_blank" rel="noopener noreferrer">Edital oficial (PDF)</a> <a class="btn secondary" href="{{url_for('national_motor.bb_vertical_pdf',rid=bb_rid)}}" target="_blank" rel="noopener noreferrer">Edital verticalizado (PDF)</a> <a href="{{bb.official_page}}" target="_blank" rel="noopener noreferrer">Fonte do Banco do Brasil</a></p>
+<details><summary style="cursor:pointer;font-weight:600;color:#173c79">Distribuição de questões, pesos e critérios da prova</summary>
+<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px"><thead><tr><th scope="col">Disciplina</th><th scope="col">Questões</th><th scope="col">Pontos / peso</th></tr></thead><tbody>
+{% for section,matrix in [('Conhecimentos básicos',bb.basic),('Conhecimentos específicos',bb.specific)] %}<tr><th colspan="3" style="padding:6px;background:#e5edf5;color:#173c79">{{section}}</th></tr>{% for subject,questions,points in matrix %}<tr><td style="padding:5px;border-bottom:1px solid #dbe3ed">{{subject}}</td><td>{{questions}}</td><td>{{points|string|replace('.',',')}}%</td></tr>{% endfor %}{% endfor %}
+<tr><th style="padding:6px">Total objetiva</th><th>70</th><th>100%</th></tr><tr><td>Redação eliminatória</td><td>1 texto</td><td>mín. 70/100</td></tr></tbody></table></div>
+<p>Prova objetiva A–E, com 25 questões básicas (32,5 pontos) e 45 específicas (67,5 pontos); duração de 5 horas com redação. Exigia pelo menos 50% dos pontos em cada bloco e no total, sem zerar disciplina. Redação dissertativo-argumentativa, eliminatória. Classificação pela objetiva, observados os critérios do edital.</p></details>
+</div>

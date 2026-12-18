@@ -1,0 +1,52 @@
+"""Initial original BB handout, ready without using the Groq quota."""
+LESSON = {
+    "simple": [
+        "Tema é o assunto; ideia central é o que o autor afirma sobre esse assunto. Em um texto sobre filas bancárias, o tema pode ser atendimento, enquanto a ideia central pode defender a combinação de canais digitais e presenciais.",
+        "Uma informação explícita aparece no texto. Uma inferência é a conclusão que as pistas autorizam. Não confunda inferir com imaginar: a alternativa precisa ser sustentada pelo trecho.",
+        "Antes de marcar, leia o comando, localize a passagem que fundamenta a resposta e confronte as cinco opções. Uma alternativa pode conter palavras reais do texto e ainda assim inverter seu sentido.",
+    ],
+    "theory": [
+        "Tema e recorte: identifique os substantivos e expressões que se repetem ou se relacionam. O assunto amplo pode ser tecnologia, mas o recorte pode ser acessibilidade no atendimento. A ideia central é uma proposição completa sobre esse recorte.",
+        "Tese e argumentos: a tese expressa a posição defendida; os argumentos oferecem razões, dados ou exemplos. Uma ilustração isolada não substitui a conclusão principal. Em texto informativo, nem sempre há uma tese opinativa.",
+        "Informações literais e paráfrase: duas frases podem expressar a mesma ideia com vocabulário diferente. Compare sujeitos, tempo, modalidade e alcance. 'Pode reduzir' não equivale a 'reduz sempre'. Uma paráfrase válida conserva as condições originais.",
+        "Inferência: use informações explícitas combinadas com relações lógicas. Se um texto afirma que apenas clientes cadastrados acessam um serviço e João acessou, é legítimo concluir que João estava cadastrado. Não é legítimo concluir que todos os cadastrados acessaram.",
+        "Coesão e conectores: 'mas' introduz contraste; 'portanto' marca conclusão; 'porque' pode indicar causa ou explicação; 'embora' indica concessão. Verifique a relação no contexto, sobretudo quando um conector pode cumprir mais de uma função.",
+        "Finalidade comunicativa: informar, orientar, argumentar, narrar ou persuadir são funções possíveis. Um manual organiza passos; uma notícia relata fatos; um artigo de opinião defende avaliação. Textos podem combinar funções, então procure a predominante.",
+        "Vozes e ponto de vista: o autor pode citar fala alheia sem concordar com ela. Verbos de dizer, aspas e marcas como 'segundo a pesquisa' ajudam a separar a posição de cada voz. Evite atribuir ao autor toda frase citada.",
+        "Modalizadores e extensão: expressões de possibilidade, necessidade, frequência e quantidade alteram o significado. Na prova, compare 'alguns', 'todos', 'nenhum', 'provavelmente', 'obrigatoriamente' e 'exclusivamente' com o texto-base.",
+    ],
+    "examples": [
+        "Texto: 'O aplicativo facilitou consultas, embora parte dos usuários ainda prefira o atendimento presencial.' Ideia central: a facilidade digital convive com preferência presencial. A concessão impede concluir que todos migraram.",
+        "Texto: 'A agência ampliou o horário, pois havia demanda reprimida.' A demanda explica a ampliação. Trocar 'pois' por 'portanto' mantendo as orações na mesma ordem inverteria a relação causal.",
+        "Texto: 'Nem todo pedido feito pelo aplicativo é concluído no mesmo dia.' Inferência válida: a conclusão no mesmo dia não é universal. Afirmar que nenhum pedido é concluído no dia é extrapolação.",
+    ],
+    "traps": [
+        "Extrapolação: a alternativa amplia uma afirmação restrita, por exemplo, transforma 'alguns' em 'todos'.",
+        "Redução: um exemplo secundário aparece como se fosse a mensagem de todo o texto.",
+        "Contradição disfarçada: a alternativa reaproveita vocabulário do trecho, mas troca causa por consequência, possibilidade por certeza ou opinião citada pela opinião do autor.",
+    ],
+    "review": [
+        "Localize tema e tese antes de interpretar detalhes da argumentação.",
+        "Justifique a resposta por trechos ou relações lógicas identificáveis no texto.",
+        "Preserve quantidade, tempo, modalidade e condições ao comparar uma paráfrase.",
+        "Conectores, retomadas e vozes ajudam a identificar a finalidade e a progressão das ideias.",
+    ],
+    "questions": [
+        {"statement":"Leia: 'O banco expandiu os serviços digitais, mas preservou guichês para situações que exigem orientação individual.' Qual alternativa sintetiza a ideia central?",
+         "options":["Os guichês foram eliminados.","O banco ampliou os canais digitais sem abandonar atendimento individual.","Todo usuário rejeita serviços digitais.","A orientação individual só existe online.","O banco deixou de ampliar serviços."],"answer":"B","explanation":"O contraste introduzido por 'mas' conserva as duas ações: expansão digital e manutenção dos guichês. As demais alternativas suprimem ou contradizem uma delas."},
+        {"statement":"Em 'A cliente não concluiu a operação porque perdeu a conexão', a segunda oração expressa qual relação?",
+         "options":["Condição futura","Finalidade","Consequência da conclusão","Causa da interrupção","Comparação entre operações"],"answer":"D","explanation":"A perda da conexão explica por que a operação não foi concluída. É a causa do fato descrito na oração principal."},
+        {"statement":"Leia: 'Alguns correntistas solicitaram atendimento por vídeo.' Qual paráfrase preserva o sentido?",
+         "options":["Uma parte dos correntistas pediu atendimento por vídeo.","Todos os correntistas pediram vídeo.","Ninguém solicitou vídeo.","O vídeo era obrigatório para cada correntista.","Somente correntistas antigos solicitaram vídeo."],"answer":"A","explanation":"A expressão 'uma parte' conserva a quantificação indefinida de 'alguns'. O texto não estabelece universalidade, obrigação, ausência de pedidos ou antiguidade."},
+        {"statement":"Texto: 'Somente pessoas com cadastro ativo podem acessar a ferramenta. Ana acessou a ferramenta.' Que conclusão é logicamente sustentada?",
+         "options":["Todo cadastrado acessou a ferramenta.","Ana cancelou o cadastro.","Nenhum cadastrado acessa a ferramenta.","Ana é a única usuária.","Ana tinha cadastro ativo."],"answer":"E","explanation":"O cadastro ativo é condição necessária para acessar. Como Ana acessou, ela satisfazia essa condição. Isso não prova que todo cadastrado teve acesso."},
+        {"statement":"Leia: 'Para emitir a segunda via, abra o menu de documentos, escolha o mês e confirme a solicitação.' Qual finalidade predomina?",
+         "options":["Narrar uma experiência passada","Defender uma tese econômica","Orientar o leitor a realizar um procedimento","Criticar o atendimento","Descrever a história de uma instituição"],"answer":"C","explanation":"Os verbos no imperativo encadeiam instruções para executar uma tarefa. O objetivo principal é orientar, não narrar nem argumentar."},
+        {"statement":"Em 'Embora o prazo tenha sido reduzido, o processo continua sujeito a análise', o conector expressa principalmente:",
+         "options":["Causa determinante","Concessão","Finalidade","Conclusão","Alternância"],"answer":"B","explanation":"A redução do prazo não impede a continuidade da análise. 'Embora' apresenta uma circunstância contrária à expectativa, sem anular a oração principal."},
+        {"statement":"Leia: 'Segundo o gerente, o serviço deveria ser ampliado. A autora do relatório, contudo, recomenda avaliar custos antes de expandi-lo.' Qual posição pertence à autora?",
+         "options":["Expandir sem avaliação","Eliminar o serviço","Recusar qualquer estudo de custos","Analisar custos antes da ampliação","Afirmar que o gerente não tem opinião"],"answer":"D","explanation":"A expressão 'segundo o gerente' delimita a primeira voz. O período seguinte, ligado por 'contudo', explicita a recomendação distinta da autora."},
+        {"statement":"Leia: 'Uma pesquisa indica que o canal digital pode diminuir o tempo de espera.' O que o texto autoriza afirmar?",
+         "options":["O canal tem potencial de reduzir o tempo de espera.","O tempo de espera será necessariamente zero.","A pesquisa prova que todos os clientes usam o canal.","O tempo de espera aumenta em qualquer situação.","O canal presencial é proibido."],"answer":"A","explanation":"O modalizador 'pode' indica possibilidade, não certeza ou efeito universal. A pesquisa não sustenta conclusões sobre todos os clientes ou proibição de canais."},
+    ],
+}
