@@ -6,7 +6,7 @@ import threading
 from datetime import timedelta, datetime
 from zoneinfo import ZoneInfo
 from io import BytesIO
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for, send_file
 from sqlalchemy import text
 from sqlalchemy.orm import defer
 from pypdf import PdfReader
@@ -15,6 +15,8 @@ import nutrition_library
 import pdf_catalog
 import national_sources as sources
 import national_content as content
+import bb_catalog
+import bb_initial
 
 def setting(name,default,low,high):
     try:return max(low,min(high,int(os.getenv(name,str(default)))))
@@ -156,6 +158,37 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
                     m=material(e,subject,scope,bundled.get((sources.norm(subject),sources.norm(scope))));material_ids[k]=m.id
                 db.session.add(NationalStep(role_id=r.id,material_id=material_ids[k],ordinal=n,section=row["section"]))
         db.session.commit()
+    def seed_bb():
+        # The historical BB plan is curated, not extracted by the worker. It must
+        # be available even with the AI disabled. Serialize concurrent startups.
+        if db.engine.dialect.name=="postgresql":
+            db.session.execute(text("SELECT pg_advisory_xact_lock(892612170332)"))
+        if NationalExam.query.filter_by(key=bb_catalog.KEY).first():
+            db.session.commit()
+            return
+        e=NationalExam(key=bb_catalog.KEY,title=bb_catalog.TITLE,board=bb_catalog.BOARD,
+            url=bb_catalog.OFFICIAL_PAGE,official_pdf=bb_catalog.OFFICIAL_PDF,
+            fingerprint=bb_catalog.KEY,state=bb_catalog.STATE,detail=bb_catalog.DETAIL)
+        db.session.add(e);db.session.flush()
+        for name in bb_catalog.ROLES:
+            r=add_role(e,name)
+            for n,row in enumerate(bb_catalog.stages(name),1):
+                m=material(e,row["subject"],row["scope"])
+                if n==1 and m.state!="pronto":
+                    ctx=dict(contest=e.title,board=e.board,subject=m.subject,topic=m.scope,
+                             scope=m.scope,source=e.official_pdf,format="ABCDE")
+                    raw=content.pdf_bytes(ctx,content.validate_lesson(bb_initial.LESSON,"ABCDE"))
+                    m.data=raw;m.pages=len(pdf_catalog.validate_pdf(raw).pages);m.state="pronto"
+                db.session.add(NationalStep(role_id=r.id,material_id=m.id,ordinal=n,section=row["section"]))
+        db.session.commit()
+
+    def bb_card():
+        e=NationalExam.query.filter_by(key=bb_catalog.KEY).first()
+        if not e:return None
+        roles=NationalRole.query.filter_by(exam_id=e.id).count()
+        total,ready=db.session.query(db.func.count(NationalStep.id),db.func.sum(db.case((NationalMaterial.state=="pronto",1),else_=0))).select_from(NationalStep).join(NationalRole,NationalRole.id==NationalStep.role_id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id).filter(NationalRole.exam_id==e.id).one()
+        return dict(id=e.id,roles=roles,steps=total,ready=ready or 0)
+
     def add_lead(url,title,board):
         if len(url)>900:return False
         key=hashlib.sha256(url.encode()).hexdigest()
@@ -340,9 +373,12 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             db.session.rollback();retry_item(db.session.get(NationalChunk,cid),exc)
         finalize_exam(eid);return True
     def generate_one():
-        q=NationalMaterial.query.join(NationalExam,NationalExam.id==NationalMaterial.exam_id).filter(NationalExam.state.in_(("programa cadastrado","programa extraído","parcial")),db.or_(NationalExam.lead_id.is_(None),NationalExam.lead_id.in_(db.select(NationalLead.id).where(NationalLead.state=="aberto"))),NationalMaterial.state=="pendente",db.or_(NationalMaterial.retry.is_(None),NationalMaterial.retry<=now())).options(defer(NationalMaterial.data))
-        prefer_new=(state().turn or 0)%4<2
-        prefer=NationalExam.lead_id.isnot(None) if prefer_new else NationalExam.lead_id.is_(None)
+        q=NationalMaterial.query.join(NationalExam,NationalExam.id==NationalMaterial.exam_id).filter(NationalExam.state.in_(("programa cadastrado","programa extraído","parcial",bb_catalog.STATE)),db.or_(NationalExam.lead_id.is_(None),NationalExam.lead_id.in_(db.select(NationalLead.id).where(NationalLead.state=="aberto"))),NationalMaterial.state=="pendente",db.or_(NationalMaterial.retry.is_(None),NationalMaterial.retry<=now())).options(defer(NationalMaterial.data))
+        # Alternate historical BB, other curated plans (SES) and open notices.
+        # Shares the same existing budget; no extra calls or billing changes.
+        choices=(NationalExam.lead_id.isnot(None), NationalExam.key==bb_catalog.KEY,
+                 db.and_(NationalExam.lead_id.is_(None),NationalExam.key!=bb_catalog.KEY))
+        prefer=choices[((state().turn or 0)//2)%len(choices)]
         m=q.filter(prefer).order_by(NationalMaterial.tries,NationalMaterial.id).first() or q.order_by(NationalMaterial.tries,NationalMaterial.id).first()
         if not m or not budget("apostila"):return False
         mid=m.id
@@ -350,7 +386,12 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             e=db.session.get(NationalExam,m.exam_id)
             fmt=learning.format_for(e.board)
             ctx=dict(contest=e.title,board=e.board,subject=m.subject,topic=m.scope,scope=m.scope,source=e.official_pdf,format=fmt)
-            raw=content.groq_json(content.LESSON_PROMPT,ctx)
+            prompt=content.LESSON_PROMPT
+            if e.key==bb_catalog.KEY:
+                prompt+=" Use o programa histórico 2022/001. Não sugira que um futuro edital já foi publicado. Use questões de cinco alternativas (Cesgranrio)."
+                if m.subject=="Redação":
+                    prompt+=" Inclua nos exemplos uma proposta inédita de texto dissertativo-argumentativo, planejamento e trechos-modelo comentados; nas questões, avalie estrutura, coesão e argumentação."
+            raw=content.groq_json(prompt,ctx)
             data=content.validate_lesson(raw,fmt);pdf=content.pdf_bytes(ctx,data)
             reader=pdf_catalog.validate_pdf(pdf)
             m.data=pdf;m.pages=len(reader.pages);m.state="pronto";m.error=None;db.session.commit()
@@ -478,13 +519,20 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         roles=NationalRole.query.filter_by(exam_id=eid).order_by(NationalRole.name).all()
         counts={r[0]:dict(total=r[1],ready=r[2] or 0) for r in db.session.query(NationalStep.role_id,db.func.count(NationalStep.id),db.func.sum(db.case((NationalMaterial.state=="pronto",1),else_=0))).join(NationalRole,NationalRole.id==NationalStep.role_id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id).filter(NationalRole.exam_id==eid).group_by(NationalStep.role_id)}
         chunks=NationalChunk.query.filter_by(exam_id=eid).count();done=NationalChunk.query.filter_by(exam_id=eid,state="pronto").count()
-        return render_template("national_motor.html",page="exam",exam=e,roles=roles,counts=counts,chunks=chunks,done=done)
+        return render_template("national_motor.html",page="exam",exam=e,roles=roles,counts=counts,chunks=chunks,done=done,bb_exam=e.key==bb_catalog.KEY)
     @bp.get("/pdfs/nacional/cargo/<int:rid>")
     def role_page(rid):
         u=require();r=db.get_or_404(NationalRole,rid)
         if r.ses_code:return redirect(url_for("pdf_workspace.ses_cargo",cargo=r.ses_code))
         e=db.session.get(NationalExam,r.exam_id);rows=rows_for_role(r,u)
-        return render_template("national_motor.html",page="role",exam=e,role=r,rows=rows)
+        return render_template("national_motor.html",page="role",exam=e,role=r,rows=rows,bb=bb_catalog.metadata(r.name) if e.key==bb_catalog.KEY and r.name in bb_catalog.ROLES else None)
+    @bp.get("/pdfs/nacional/cargo/<int:rid>/edital-verticalizado.pdf")
+    def bb_vertical_pdf(rid):
+        require();r=db.get_or_404(NationalRole,rid);e=db.session.get(NationalExam,r.exam_id)
+        if e.key!=bb_catalog.KEY or r.name not in bb_catalog.ROLES:abort(404)
+        name="BB_2022_001_"+("Comercial" if r.name==bb_catalog.COMMERCIAL else "Tecnologia")+"_edital_verticalizado.pdf"
+        return send_file(BytesIO(bb_catalog.vertical_pdf(r.name)),mimetype="application/pdf",download_name=name)
+
     @bp.post("/pdfs/nacional/etapa/<int:sid>/abrir")
     def open_step(sid):
         u=require();s=db.get_or_404(NationalStep,sid);m=db.session.get(NationalMaterial,s.material_id)
@@ -506,4 +554,4 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         return redirect(url_for("pdf_workspace.editor",pid=doc.id))
 
     app.register_blueprint(bp)
-    return {"start":start,"seed_ses":seed_ses,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}
+    return {"start":start,"seed_ses":seed_ses,"seed_bb":seed_bb,"bb_card":bb_card,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}

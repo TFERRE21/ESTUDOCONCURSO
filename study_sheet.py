@@ -1,4 +1,5 @@
 import json
+import bb_catalog
 from calendar import monthrange
 from zoneinfo import ZoneInfo
 
@@ -200,15 +201,17 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         if exams is not None and roles is not None:
             # The already-versioned SES plan keeps its original routes/progress.
             # Only independent motor notices appear as additional competitions.
-            records=db.session.execute(db.select(exams.c.id,exams.c.lead_id,exams.c.title,exams.c.board,exams.c.state,roles.c.id.label("rid"),roles.c.name)
+            records=db.session.execute(db.select(exams.c.id,exams.c.lead_id,exams.c.key,exams.c.title,exams.c.board,exams.c.state,roles.c.id.label("rid"),roles.c.name)
                 .select_from(exams.outerjoin(roles,db.and_(roles.c.exam_id==exams.c.id,roles.c.ses_code.is_(None))))
-                .where(exams.c.lead_id.isnot(None)).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
+                .where(db.or_(exams.c.lead_id.isnot(None),exams.c.key==bb_catalog.KEY)).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
             grouped={}
             for row in records:
                 archived=row["state"] in ("encerrado","substituído")
-                grouping=("archive",row["id"]) if archived else ("lead",row["lead_id"])
+                bb=row["key"]==bb_catalog.KEY
+                grouping=("bb",row["id"]) if bb else ("archive",row["id"]) if archived else ("lead",row["lead_id"])
                 if grouping not in grouped:
-                    grouped[grouping]={"id":f"national:{row['id']}","label":row["title"]+" · "+row["board"]+(" · "+row["state"] if archived else ""),"roles":[]}
+                    label="Banco do Brasil — preparação pré-edital" if bb else row["title"]+" · "+row["board"]+(" · "+row["state"] if archived else "")
+                    grouped[grouping]={"id":f"national:{row['id']}","label":label,"roles":[]}
                 if row["rid"] is not None:
                     grouped[grouping]["roles"].append({"id":str(row["rid"]),"label":row["name"],"path":url_for("catalog.national_sheet",rid=row["rid"])})
             choices.extend(grouped.values())
@@ -230,7 +233,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         roles=db.metadata.tables["national_role"];exams=db.metadata.tables["national_exam"]
         steps=db.metadata.tables["national_step"];materials=db.metadata.tables["national_material"]
         info=db.session.execute(db.select(roles.c.id.label("rid"),roles.c.name,roles.c.ses_code,exams.c.id.label("exam_id"),
-            exams.c.title.label("exam_title"),exams.c.board,exams.c.state,exams.c.url,exams.c.official_pdf)
+            exams.c.title.label("exam_title"),exams.c.key.label("exam_key"),exams.c.board,exams.c.state,exams.c.url,exams.c.official_pdf)
             .select_from(roles.join(exams,roles.c.exam_id==exams.c.id)).where(roles.c.id==rid)).mappings().first()
         if not info:abort(404)
         dbrows=db.session.execute(db.select(steps.c.id.label("step_id"),steps.c.ordinal,steps.c.section,materials.c.subject,materials.c.scope,materials.c.state)
@@ -247,7 +250,10 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             overrides={by_step[e.step_id]:e for e in user_entries}
             reviewed={(n,e.review_on) for n,e in overrides.items() if e.reviewed}
             return summarize_stages(members,{},overrides,reviewed),{}
-        return dict(info),rows,{n:n for n in rows},{n:r["title"] for n,r in rows.items()},members,spans,list(spans),read
+        info=dict(info)
+        if info["exam_key"]==bb_catalog.KEY and info["name"] in bb_catalog.ROLES:
+            info["bb"]=bb_catalog.metadata(info["name"])
+        return info,rows,{n:n for n in rows},{n:r["title"] for n,r in rows.items()},members,spans,list(spans),read
 
     @bp.get("/study-sheet/national/<int:rid>")
     def national_sheet(rid):

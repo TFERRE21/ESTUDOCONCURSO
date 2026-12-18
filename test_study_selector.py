@@ -62,6 +62,41 @@ class StudySelectorTest(unittest.TestCase):
         role_page=self.open(self.a,f"/study-sheet/national/{rid}")
         self.assertIn("Cargo de outro documento",self.options(role_page,"role"))
 
+    def test_bb_historical_contest_and_already_seeded_material(self):
+        import bb_catalog as bb
+        with app.app_context():
+            motor=app.extensions["national_motor"]
+            motor["seed_bb"]();card=motor["bb_card"]()
+            motor["seed_bb"]();self.assertEqual(card,motor["bb_card"]())
+            self.assertEqual((card["roles"],card["steps"],card["ready"]),(2,215,2))
+            t=db.metadata.tables["national_role"]
+            ids=dict(db.session.execute(db.select(t.c.name,t.c.id).where(t.c.exam_id==card["id"])).all())
+        landing=self.open(self.a,"/study-sheet")
+        self.assertIn("Banco do Brasil",self.options(landing,"contest"))
+        self.assertNotIn('id="metric-total"',landing)
+        portal=self.open(self.a,"/pdfs")
+        self.assertIn("Banco do Brasil",portal)
+        for name,rid in ids.items():
+            path=f"/study-sheet/national/{rid}"
+            self.assertEqual(self.a.get(f"/study-sheet/select?contest=national:{card['id']}&role={rid}").location,path)
+            page=self.open(self.a,path)
+            self.assertIn(name,page)
+            self.assertIn("Edital verticalizado (PDF)",page)
+            self.assertIn("Vendas e Negociação" if name==bb.COMMERCIAL else "Tecnologia da Informação",page)
+            self.assertNotIn("Probabilidade e Estatística" if name==bb.COMMERCIAL else "Vendas e Negociação",page.split('<select id="filter-subject"')[-1].split("</select>")[0])
+            self.assertEqual(self.open(self.a,f"/pdfs/nacional/cargo/{rid}").count("Etapa 1 —"),1)
+            pdf=self.a.get(f"/pdfs/nacional/cargo/{rid}/edital-verticalizado.pdf")
+            self.assertEqual(pdf.status_code,200)
+            self.assertTrue(pdf.data.startswith(b"%PDF"))
+        path=f"/study-sheet/national/{ids[bb.COMMERCIAL]}"
+        page=self.open(self.a,path)
+        version=re.search(r'data-stage="1" data-version="([^"]+)"',page).group(1)
+        save=self.a.post(path+"/stage/1",json=dict(status="Concluído",studied_on="2026-12-18",questions="8",correct="7",minutes="30",notes="Meu BB pessoal",version=version,reviewed=False))
+        self.assertEqual(save.status_code,200)
+        self.assertEqual(save.json["metrics"]["completed"],1)
+        self.assertNotIn("Meu BB pessoal",self.open(self.b,path))
+        self.assertNotIn("Meu BB pessoal",self.open(self.a,f"/study-sheet/national/{ids[bb.TECHNOLOGY]}"))
+
     def test_selection_and_progress_scope(self):
         landing=self.open(self.a,"/study-sheet")
         self.assertIn("Selecione o concurso",self.options(landing,"contest"))
