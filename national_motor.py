@@ -17,6 +17,8 @@ import national_sources as sources
 import national_content as content
 import bb_catalog
 import bb_initial
+import federal_catalog
+import starter_content
 
 def setting(name,default,low,high):
     try:return max(low,min(high,int(os.getenv(name,str(default)))))
@@ -182,12 +184,54 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
                 db.session.add(NationalStep(role_id=r.id,material_id=m.id,ordinal=n,section=row["section"]))
         db.session.commit()
 
+    def seed_federal():
+        # Curated source programmes are available independently of the AI.
+        if db.engine.dialect.name=="postgresql":
+            db.session.execute(text("SELECT pg_advisory_xact_lock(892612170333)"))
+        for slug,info in federal_catalog.EXAMS.items():
+            key=federal_catalog.key(slug)
+            if NationalExam.query.filter_by(key=key).first():continue
+            e=NationalExam(key=key,title=info["title"],board=info["board"],url=info["url"],
+                official_pdf=info["pdf"],fingerprint=key,state=info["state"],detail=info["detail"],
+                started=info.get("started"),deadline=info.get("deadline"))
+            db.session.add(e);db.session.flush()
+            for rid,name in info["roles"].items():
+                r=add_role(e,name)
+                for n,row in enumerate(federal_catalog.stages(rid),1):
+                    m=material(e,row["subject"],row["scope"])
+                    db.session.add(NationalStep(role_id=r.id,material_id=m.id,ordinal=n,section=row["section"]))
+        db.session.commit()
+    def curated_counts(exam_ids):
+        rows=db.session.query(NationalStep.role_id,NationalMaterial.state,NationalMaterial.subject,
+            NationalMaterial.scope,NationalExam.key).join(NationalRole,NationalRole.id==NationalStep.role_id).join(
+            NationalExam,NationalExam.id==NationalRole.exam_id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id
+            ).filter(NationalRole.exam_id.in_(exam_ids)).all()
+        counts={}
+        for rid,status,subject,scope,key in rows:
+            c=counts.setdefault(rid,dict(total=0,ready=0,initial=0))
+            c["total"]+=1
+            if status=="pronto":c["ready"]+=1
+            elif starter_content.get(key,subject,scope):c["initial"]+=1
+        return counts
+    def federal_cards():
+        exams=NationalExam.query.filter(NationalExam.key.in_(federal_catalog.BY_KEY)).all()
+        groups={}
+        for e in exams:groups.setdefault(federal_catalog.BY_KEY[e.key]["group"],[]).append(e)
+        result=[]
+        for group,es in groups.items():
+            counts=curated_counts([e.id for e in es])
+            result.append(dict(group=group,title=federal_catalog.GROUPS[group],
+                board="FGV" if group=="rfb" else "FGV / Cebraspe",roles=len(counts),
+                steps=sum(x["total"] for x in counts.values()),ready=sum(x["ready"] for x in counts.values()),
+                initial=sum(x["initial"] for x in counts.values()),historical=group=="bcb"))
+        return result
+
     def bb_card():
         e=NationalExam.query.filter_by(key=bb_catalog.KEY).first()
         if not e:return None
         roles=NationalRole.query.filter_by(exam_id=e.id).count()
         total,ready=db.session.query(db.func.count(NationalStep.id),db.func.sum(db.case((NationalMaterial.state=="pronto",1),else_=0))).select_from(NationalStep).join(NationalRole,NationalRole.id==NationalStep.role_id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id).filter(NationalRole.exam_id==e.id).one()
-        return dict(id=e.id,roles=roles,steps=total,ready=ready or 0)
+        return dict(id=e.id,roles=roles,steps=total,ready=ready or 0,initial=total-(ready or 0))
 
     def add_lead(url,title,board):
         if len(url)>900:return False
@@ -241,6 +285,9 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             else:
                 if not sources.official(lead.url):raise ValueError("Aguardando link oficial.")
                 from urllib.parse import urlsplit
+                if lead.url.rstrip("/").lower() in (federal_catalog.RFB_URL.rstrip("/").lower(),federal_catalog.RFB_PDF.lower()):
+                    lead.state="já cadastrado";lead.error="Programa oficial da Receita Federal já cadastrado e verticalizado."
+                    lead.checked=now();db.session.commit();return True
                 if lead.board=="Cebraspe" and urlsplit(lead.url).path.rstrip("/").lower().endswith("/ses_df_26_especialista"):
                     lead.state="já cadastrado";lead.error="Programa SES-DF Especialista já cadastrado na coleção própria."
                     lead.checked=now();db.session.commit();return True
@@ -267,6 +314,8 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
                         if not dates:raise ValueError("Inscrições abertas não confirmadas na página ou edital oficial.")
                         key=hashlib.sha256(("official:"+digest).encode()).hexdigest()
                         e=NationalExam.query.filter_by(key=key).first()
+                        if final==federal_catalog.RFB_PDF:
+                            lead.state="já cadastrado";lead.error="Programa oficial da Receita Federal já cadastrado e verticalizado.";lead.checked=now();db.session.commit();return True
                         if not e:
                             # Same document URL, changed bytes: preserve prior
                             # progress/copies but do not generate outdated PDFs.
@@ -373,11 +422,12 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             db.session.rollback();retry_item(db.session.get(NationalChunk,cid),exc)
         finalize_exam(eid);return True
     def generate_one():
-        q=NationalMaterial.query.join(NationalExam,NationalExam.id==NationalMaterial.exam_id).filter(NationalExam.state.in_(("programa cadastrado","programa extraído","parcial",bb_catalog.STATE)),db.or_(NationalExam.lead_id.is_(None),NationalExam.lead_id.in_(db.select(NationalLead.id).where(NationalLead.state=="aberto"))),NationalMaterial.state=="pendente",db.or_(NationalMaterial.retry.is_(None),NationalMaterial.retry<=now())).options(defer(NationalMaterial.data))
+        q=NationalMaterial.query.join(NationalExam,NationalExam.id==NationalMaterial.exam_id).filter(db.or_(NationalExam.state.in_(("programa cadastrado","programa extraído","parcial",bb_catalog.STATE)),db.and_(NationalExam.key.in_(federal_catalog.BY_KEY),NationalExam.state=="encerrado")),db.or_(NationalExam.lead_id.is_(None),NationalExam.lead_id.in_(db.select(NationalLead.id).where(NationalLead.state=="aberto"))),NationalMaterial.state=="pendente",db.or_(NationalMaterial.retry.is_(None),NationalMaterial.retry<=now())).options(defer(NationalMaterial.data))
         # Alternate historical BB, other curated plans (SES) and open notices.
         # Shares the same existing budget; no extra calls or billing changes.
-        choices=(NationalExam.lead_id.isnot(None), NationalExam.key==bb_catalog.KEY,
-                 db.and_(NationalExam.lead_id.is_(None),NationalExam.key!=bb_catalog.KEY))
+        choices=(NationalExam.key==bb_catalog.KEY, NationalExam.key==federal_catalog.key("rfb"),
+                 NationalExam.key.in_([federal_catalog.key(x) for x in ("bcb-a","bcb-t","bcb-p")]),
+                 NationalExam.lead_id.isnot(None),db.and_(NationalExam.lead_id.is_(None),NationalExam.key.notin_([bb_catalog.KEY,*federal_catalog.BY_KEY])))
         prefer=choices[((state().turn or 0)//2)%len(choices)]
         m=q.filter(prefer).order_by(NationalMaterial.tries,NationalMaterial.id).first() or q.order_by(NationalMaterial.tries,NationalMaterial.id).first()
         if not m or not budget("apostila"):return False
@@ -387,6 +437,13 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             fmt=learning.format_for(e.board)
             ctx=dict(contest=e.title,board=e.board,subject=m.subject,topic=m.scope,scope=m.scope,source=e.official_pdf,format=fmt)
             prompt=content.LESSON_PROMPT
+            if e.key in federal_catalog.BY_KEY:
+                f=federal_catalog.BY_KEY[e.key]
+                ctx["notice"]=f["notice"]
+                if f["group"]=="bcb":
+                    prompt+=" Base histórica: não apresente programa, áreas, pesos ou datas do novo edital como confirmados. Atualize a teoria quando norma histórica tiver sido revogada; sinalize necessidade de consultar fontes oficiais. Segurança institucional: trate conceitos gerais, prevenção e conformidade, sem instruções táticas."
+                else:
+                    prompt+=" Base: edital da Receita Federal de 18/12/2026. Cubra todos os subitens deste escopo; confira normas oficiais vigentes e não invente fatos."
             if e.key==bb_catalog.KEY:
                 prompt+=" Use o programa histórico 2022/001. Não sugira que um futuro edital já foi publicado. Use questões de cinco alternativas (Cesgranrio)."
                 if m.subject=="Redação":
@@ -400,6 +457,7 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         return True
     def cycle():
         seed_ses()
+        seed_federal()
         seed_official_leads()
         discover_one()
         import time
@@ -459,7 +517,9 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         rows=db.session.query(NationalStep,NationalMaterial).join(NationalMaterial,NationalStep.material_id==NationalMaterial.id).filter(NationalStep.role_id==r.id).options(defer(NationalMaterial.data)).order_by(NationalStep.ordinal).all()
         cps={x.step_id:x.pdf_id for x in NationalCopy.query.filter_by(user_id=u.id).all()}
         trashed={n for n, in db.session.execute(db.select(PDFTrash.pdf_id).where(PDFTrash.pdf_id.in_(list(cps.values())))).all()} if cps else set()
-        return {s.ordinal:dict(step=s,material=m,pdf_id=cps.get(s.id),trashed=cps.get(s.id) in trashed) for s,m in rows}
+        e=db.session.get(NationalExam,r.exam_id)
+        return {s.ordinal:dict(step=s,material=m,pdf_id=cps.get(s.id),trashed=cps.get(s.id) in trashed,
+            initial=bool(starter_content.get(e.key,m.subject,m.scope))) for s,m in rows}
     def catalog_groups():
         # One card per official competition page, even when the organizer
         # publishes separate opening notices for multiple education levels.
@@ -513,22 +573,37 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         leads=NationalLead.query.filter(NationalLead.state!="aberto").order_by(NationalLead.checked.desc().nullslast(),NationalLead.id.desc()).limit(30).all()
         stats={"ready":NationalMaterial.query.filter_by(state="pronto").count(),"pending":NationalMaterial.query.filter_by(state="pendente").count(),"review":NationalMaterial.query.filter_by(state="conferir").count(),"leads":NationalLead.query.count(),"calls":count_calls(),"limit":calls_limit()}
         return render_template("national_motor.html",page="home",exams=exams,counts=counts,leads=leads,stats=stats,sources=NationalSource.query.order_by(NationalSource.key).all(),motor=db.session.get(NationalMotorState,1),enabled=enabled(),ai_enabled=ai_enabled())
+    @bp.get("/pdfs/federais/<group>")
+    def federal_page(group):
+        require()
+        exams=NationalExam.query.filter(NationalExam.key.in_([k for k,v in federal_catalog.BY_KEY.items() if v["group"]==group])).order_by(NationalExam.id).all()
+        if not exams:abort(404)
+        ids=[e.id for e in exams]
+        roles=NationalRole.query.filter(NationalRole.exam_id.in_(ids)).order_by(NationalRole.exam_id,NationalRole.name).all()
+        return render_template("national_motor.html",page="exam",exam=exams[0],documents=exams,group_title=federal_catalog.GROUPS[group],
+            roles=roles,counts=curated_counts(ids),chunks=0,done=0,bb_exam=True,federal_group=group)
     @bp.get("/pdfs/nacional/concurso/<int:eid>")
     def exam_page(eid):
         require();e=db.get_or_404(NationalExam,eid)
+        if e.key in federal_catalog.BY_KEY:return redirect(url_for("national_motor.federal_page",group=federal_catalog.BY_KEY[e.key]["group"]))
         roles=NationalRole.query.filter_by(exam_id=eid).order_by(NationalRole.name).all()
         counts={r[0]:dict(total=r[1],ready=r[2] or 0) for r in db.session.query(NationalStep.role_id,db.func.count(NationalStep.id),db.func.sum(db.case((NationalMaterial.state=="pronto",1),else_=0))).join(NationalRole,NationalRole.id==NationalStep.role_id).join(NationalMaterial,NationalMaterial.id==NationalStep.material_id).filter(NationalRole.exam_id==eid).group_by(NationalStep.role_id)}
         chunks=NationalChunk.query.filter_by(exam_id=eid).count();done=NationalChunk.query.filter_by(exam_id=eid,state="pronto").count()
+        if e.key==bb_catalog.KEY:counts=curated_counts([eid])
         return render_template("national_motor.html",page="exam",exam=e,roles=roles,counts=counts,chunks=chunks,done=done,bb_exam=e.key==bb_catalog.KEY)
     @bp.get("/pdfs/nacional/cargo/<int:rid>")
     def role_page(rid):
         u=require();r=db.get_or_404(NationalRole,rid)
         if r.ses_code:return redirect(url_for("pdf_workspace.ses_cargo",cargo=r.ses_code))
         e=db.session.get(NationalExam,r.exam_id);rows=rows_for_role(r,u)
-        return render_template("national_motor.html",page="role",exam=e,role=r,rows=rows,bb=bb_catalog.metadata(r.name) if e.key==bb_catalog.KEY and r.name in bb_catalog.ROLES else None)
+        return render_template("national_motor.html",page="role",exam=e,role=r,rows=rows,bb=bb_catalog.metadata(r.name) if e.key==bb_catalog.KEY and r.name in bb_catalog.ROLES else None,federal=federal_catalog.metadata(e.key,r.name))
     @bp.get("/pdfs/nacional/cargo/<int:rid>/edital-verticalizado.pdf")
     def bb_vertical_pdf(rid):
         require();r=db.get_or_404(NationalRole,rid);e=db.session.get(NationalExam,r.exam_id)
+        if e.key in federal_catalog.BY_KEY:
+            meta=federal_catalog.metadata(e.key,r.name)
+            if not meta:abort(404)
+            return send_file(BytesIO(federal_catalog.vertical_pdf(e.key,r.name)),mimetype="application/pdf",download_name=meta["rid"]+"_edital_verticalizado.pdf")
         if e.key!=bb_catalog.KEY or r.name not in bb_catalog.ROLES:abort(404)
         name="BB_2022_001_"+("Comercial" if r.name==bb_catalog.COMMERCIAL else "Tecnologia")+"_edital_verticalizado.pdf"
         return send_file(BytesIO(bb_catalog.vertical_pdf(r.name)),mimetype="application/pdf",download_name=name)
@@ -536,7 +611,10 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
     @bp.post("/pdfs/nacional/etapa/<int:sid>/abrir")
     def open_step(sid):
         u=require();s=db.get_or_404(NationalStep,sid);m=db.session.get(NationalMaterial,s.material_id)
-        if not m or m.state!="pronto":abort(404)
+        if not m:abort(404)
+        e=db.session.get(NationalExam,m.exam_id)
+        facts=starter_content.get(e.key,m.subject,m.scope)
+        if m.state!="pronto" and not facts:abort(404)
         # The existing Nutricionista collection retains its original personal copy.
         role=db.session.get(NationalRole,s.role_id)
         if role.ses_code==20 and m.bundle_stage==s.ordinal:
@@ -547,11 +625,21 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             if db.session.get(PDFTrash,copy.pdf_id):flash("Restaure sua cópia para recuperar suas marcações.");return redirect(back_for_step(s))
             return redirect(url_for("pdf_workspace.editor",pid=copy.pdf_id))
         raw=nutrition_library.pdf_for(m.bundle_stage) if m.bundle_stage else m.data
+        if not raw and facts:
+            raw=starter_content.pdf(dict(contest=e.title,board=e.board,subject=m.subject,topic=m.scope,scope=m.scope,
+                source=e.official_pdf,format=learning.format_for(e.board)),facts)
         if not raw:abort(404)
         pages=len(PdfReader(BytesIO(raw)).pages)
         doc=StudyPDF(user_id=u.id,title=(f"{role.name} • Etapa {s.ordinal}: {m.subject} — {m.scope}")[:200],data=raw,pages=pages)
         db.session.add(doc);db.session.flush();db.session.add(NationalCopy(user_id=u.id,step_id=sid,pdf_id=doc.id));db.session.commit()
         return redirect(url_for("pdf_workspace.editor",pid=doc.id))
 
+    @bp.get("/pdfs/nacional/etapa/<int:sid>/original")
+    def original_step(sid):
+        require();s=db.get_or_404(NationalStep,sid);m=db.session.get(NationalMaterial,s.material_id)
+        if m.state!="pronto":abort(404)
+        raw=nutrition_library.pdf_for(m.bundle_stage) if m.bundle_stage else m.data
+        if not raw:abort(404)
+        return send_file(BytesIO(raw),mimetype="application/pdf",download_name=f"apostila_etapa_{s.ordinal}.pdf")
     app.register_blueprint(bp)
-    return {"start":start,"seed_ses":seed_ses,"seed_bb":seed_bb,"bb_card":bb_card,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}
+    return {"start":start,"seed_ses":seed_ses,"seed_bb":seed_bb,"seed_federal":seed_federal,"federal_cards":federal_cards,"bb_card":bb_card,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}

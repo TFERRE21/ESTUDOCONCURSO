@@ -1,5 +1,6 @@
 import json
 import bb_catalog
+import federal_catalog
 from calendar import monthrange
 from zoneinfo import ZoneInfo
 
@@ -203,14 +204,15 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             # Only independent motor notices appear as additional competitions.
             records=db.session.execute(db.select(exams.c.id,exams.c.lead_id,exams.c.key,exams.c.title,exams.c.board,exams.c.state,roles.c.id.label("rid"),roles.c.name)
                 .select_from(exams.outerjoin(roles,db.and_(roles.c.exam_id==exams.c.id,roles.c.ses_code.is_(None))))
-                .where(db.or_(exams.c.lead_id.isnot(None),exams.c.key==bb_catalog.KEY)).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
+                .where(db.or_(exams.c.lead_id.isnot(None),exams.c.key==bb_catalog.KEY,exams.c.key.in_(federal_catalog.BY_KEY))).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
             grouped={}
             for row in records:
                 archived=row["state"] in ("encerrado","substituído")
                 bb=row["key"]==bb_catalog.KEY
-                grouping=("bb",row["id"]) if bb else ("archive",row["id"]) if archived else ("lead",row["lead_id"])
+                fed=federal_catalog.BY_KEY.get(row["key"])
+                grouping=("federal",fed["group"]) if fed else ("bb",row["id"]) if bb else ("archive",row["id"]) if archived else ("lead",row["lead_id"])
                 if grouping not in grouped:
-                    label="Banco do Brasil — preparação pré-edital" if bb else row["title"]+" · "+row["board"]+(" · "+row["state"] if archived else "")
+                    label=federal_catalog.GROUPS[fed["group"]] if fed else "Banco do Brasil — preparação pré-edital" if bb else row["title"]+" · "+row["board"]+(" · "+row["state"] if archived else "")
                     grouped[grouping]={"id":f"national:{row['id']}","label":label,"roles":[]}
                 if row["rid"] is not None:
                     grouped[grouping]["roles"].append({"id":str(row["rid"]),"label":row["name"],"path":url_for("catalog.national_sheet",rid=row["rid"])})
@@ -253,6 +255,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         info=dict(info)
         if info["exam_key"]==bb_catalog.KEY and info["name"] in bb_catalog.ROLES:
             info["bb"]=bb_catalog.metadata(info["name"])
+        info["federal"]=federal_catalog.metadata(info["exam_key"],info["name"])
         return info,rows,{n:n for n in rows},{n:r["title"] for n,r in rows.items()},members,spans,list(spans),read
 
     @bp.get("/study-sheet/national/<int:rid>")

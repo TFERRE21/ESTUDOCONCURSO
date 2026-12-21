@@ -1,0 +1,11 @@
+<div class="card" style="margin-top:12px">
+<h3>{{federal.notice}}</h3>
+<p>{{federal.facts}}</p>
+<p>{{federal.detail}}</p>
+<p>{{federal.rules}}</p>
+<div class="actions"><a class="btn secondary" href="{{url_for('national_motor.bb_vertical_pdf',rid=federal_rid)}}" target="_blank" rel="noopener noreferrer">Edital verticalizado PDF</a> <a class="btn secondary" href="{{federal.official_pdf}}" target="_blank" rel="noopener noreferrer">Consultar edital original</a> <a href="{{federal.official_page}}" target="_blank" rel="noopener noreferrer">Página oficial</a></div>
+<details style="margin-top:12px"><summary>Matriz de disciplinas{% if federal.historical %} (referência histórica){% endif %}</summary>
+<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Disciplina</th><th>Bloco</th><th>Questões / itens</th>{% if not federal.historical %}<th>Pontos</th>{% endif %}</tr></thead><tbody>
+{% for d in federal.matrix %}<tr><td>{{d.subject}}</td><td>{{d.section}}</td><td>{{d.questions if d.questions is not none else '—'}}</td>{% if not federal.historical %}<td>{{d.points if d.points is not none else '—'}}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div></details>
+</div>

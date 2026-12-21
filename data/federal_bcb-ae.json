@@ -1,0 +1,88 @@
+[
+  {
+    "subject": "Língua Portuguesa",
+    "questions": 25,
+    "section": "Conhecimentos básicos",
+    "topics": [
+      "1 Compreensão e interpretação de textos de gêneros variados. 2 Reconhecimento de tipos e gêneros textuais. 3 Domínio da ortografia oficial. 4 Domínio dos mecanismos de coesão textual. 4.1 Emprego de elementos de referenciação, substituição e repetição, de conectores e de outros elementos de sequenciação textual. 4.2 Emprego de tempos e modos verbais.",
+      "5 Domínio da estrutura morfossintática do período. 5.1 Emprego das classes de palavras. 5.2 Relações de coordenação entre orações e entre termos da oração. 5.3 Relações de subordinação entre orações e entre termos da oração. 5.4 Emprego dos sinais de pontuação. 5.5 Concordância verbal e nominal. 5.6 Regência verbal e nominal. 5.7 Emprego do sinal indicativo de crase. 5.8 Colocação dos pronomes átonos. 6 Reescrita de frases e parágrafos do texto. 6.1 Significação das palavras. 6.2 Substituição de palavras ou de trechos de texto. 6.3 Reorganização da estrutura de orações e de períodos do texto. 6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade."
+    ]
+  },
+  {
+    "subject": "Noções de Lógica e Estatística",
+    "questions": 10,
+    "section": "Conhecimentos básicos",
+    "topics": [
+      "1 Raciocínio lógico. 1.1 Estruturas lógicas. 1.2 Lógica de argumentação: analogias, inferências, deduções e conclusões. 1.3 Lógica sentencial (ou proposicional). 10.3.1 Proposições simples e compostas. 10.3.2 Tabelas-verdade. 10.3.3 Equivalências. 10.3.4 Leis de Morgan; problemas. 2 Noções de estatística. 2.1 População e amostra. 2.2 Histogramas e curvas de frequência. 2.3 Medidas de posição: média, moda, mediana e separatrizes. 2.4 Medidas de dispersão absoluta e relativa. 2.5 Probabilidade condicional, independência. 2.6 Variável aleatória e funções de distribuição."
+    ]
+  },
+  {
+    "subject": "Direito Administrativo",
+    "questions": 5,
+    "section": "Conhecimentos básicos",
+    "topics": [
+      "1 Administração pública: princípios básicos. 1.1 Administração direta e indireta. 2 Poderes administrativos. 2.1 Espécies de poder: hierárquico, disciplinar, regulamentar, de polícia e normativo. 2.2 Uso e abuso do poder. 3 Organização administrativa brasileira. 3.1 Serviços públicos: conceito e princípios. 3.2 Autarquias, agências reguladoras, agências executivas, fundações públicas, empresas públicas, sociedades de economia mista. 4 Ato administrativo. 4.1 Conceito, requisitos e atributos. 4.2 Comunicação dos atos administrativos. 4.3 Anulação, revogação e convalidação. 4.4 Discricionariedade e vinculação.",
+      "5 Servidores públicos: cargo, emprego e função públicos. 5.1 Lei nº 8.112/1990 (Regime Jurídico dos Servidores Públicos Civis da União) e alterações. 5.1.1 Disposições preliminares. 5.1.2 Provimento, vacância, remoção, redistribuição e substituição. 5.1.3 Direitos e vantagens. 5.1.4 Regime disciplinar. 5.1.5 Seguridade social do servidor: aposentadoria e pensão civil. 5.1.6 Processo administrativo disciplinar. 6 Improbidade administrativa. 7 Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal (Decreto nº 1.171/1994). 8 Código de Conduta da Alta Administração Federal. 9 Lei de conflito de interesses (Lei nº 12.813/2013).",
+      "10 Lei de Acesso à Informação (Lei nº 12.527/2011). 11 Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais)."
+    ]
+  },
+  {
+    "subject": "Fundamentos de Macroeconomia e Microeconomia",
+    "questions": 10,
+    "section": "Conhecimentos básicos",
+    "topics": [
+      "I MACROECONOMIA: 1 Contas nacionais. 2 Agregados monetários. 3 Multiplicador monetário, criação e destruição de moeda. 4 Contas do sistema monetário. 5 Balanço de pagamentos. II MICROECONOMIA: 1 Estrutura de mercado. 1.1 Formas de organização da atividade econômica, o papel dos preços, custo de oportunidade e fronteiras das possibilidades de produção. 2 Oferta e demanda. 2.1 Curvas de indiferença. 2.2 Restrição orçamentária. 2.3 Equilíbrio do consumidor. 2.4 Efeitos preço, renda e substituição. 2.5 Curva de demanda. 2.6 Elasticidade da demanda."
+    ]
+  },
+  {
+    "subject": "Atualidades (discursiva)",
+    "questions": 0,
+    "section": "Conhecimentos básicos",
+    "topics": [
+      "1 Tópicos relevantes e atuais de diversas áreas, tais como segurança, transportes, política, economia, sociedade, educação, saúde, cultura, tecnologia, energia, relações internacionais, desenvolvimento sustentável e ecologia."
+    ]
+  },
+  {
+    "subject": "Macroeconomia",
+    "questions": 18,
+    "section": "Conhecimentos específicos",
+    "topics": [
+      "1 Principais modelos macroeconômicos: modelo clássico, modelo novo-keynesiano, modelos de oferta e demanda agregadas; modelos de crescimento; modelos de escolha intertemporal (consumo, investimento, gastos do governo e conta corrente). 2 Política monetária: regras versus discricionariedade; modelos de credibilidade; convencionais e não convencionais; objetivos e instrumentos; regime de metas para a inflação. 3 Política macroprudencial e estabilidade financeira. 4 Política fiscal. Déficit e dívida pública.",
+      "5 Modelo de paridade coberta e descoberta de taxa de juros. Modelos de exportação e importação. Regimes cambiais e taxa de câmbio de equilíbrio; termos de troca. Paridade de poder de compra. 6 Curva de Phillips, expectativas racionais e inflação. 7 Teoria dos ciclos econômicos reais. 8 Mercado de trabalho – determinação dos salários no modelo novo-keynesiano e clássico e taxa natural de desemprego."
+    ]
+  },
+  {
+    "subject": "Microeconomia",
+    "questions": 10,
+    "section": "Conhecimentos específicos",
+    "topics": [
+      "1 Teoria do consumidor. Teoria da firma. 2 Análise de concentração e competição. Organização industrial. 3 Teoria dos jogos e leilões. 4 Falhas de mercado: informação assimétrica, seleção adversa e risco moral (moral hazard). Externalidades e bens públicos. 5 Equilíbrio geral, lei de Walras e equilíbrio de Pareto. 6 Bem-estar social. 7 Economia comportamental."
+    ]
+  },
+  {
+    "subject": "Finanças",
+    "questions": 18,
+    "section": "Conhecimentos específicos",
+    "topics": [
+      "1 Características de operações e instrumentos do mercado financeiro e de capitais. 1.1 Títulos emitidos pelo Tesouro Nacional. 1.2 Títulos de dívida privada. 1.3 Securitização. 1.4 Operações compromissadas. 1.5 Depósito a prazo e depósito interfinanceiro ou interbancário. 1.6 Ações. 1.7 Fundos de investimento. 1.8 Contratos futuros, a termo, swaps e de opções. 1.9 Derivativos de crédito. 2 Eficiência de Mercado. 2.1 Tipos de eficiência. 2.2 Propriedades dos mercados e dos agentes financeiros. 2.3 Estratégias de investimento.",
+      "3 Teoria de Carteiras. 3.1 Risco e retorno. 3.2 Seleção de investimentos por média-variância. 3.3 Diversificação do risco. 3.4 Fronteira eficiente. 3.5 Funções de utilidade e aversão ao risco. 3.6 Ativo livre de risco. 3.7 Custos de transações. 4 Apreamento de ativos. 4.1 Modelo CAPM e suas extensões. 4.2 Teoria de Apreamento por Arbitragem (APT). 5 Estrutura a termo de taxas de juros. 5.1 Principais teorias. 5.2 Taxas à vista e a termo. 5.3 Movimentos nas curvas de juros. 6 Renda fixa. 6.1 Apreamento de instrumentos de renda fixa. 6.2 Gestão de carteiras de renda fixa. 6.3 Duration e convexidade. 7 Riscos dos fatores sociais, ambientais e de governança (ESG).",
+      "8 Risco. 8.1 Medidas de volatilidade. 8.2 VaR. 8.3 Premissas do modelo VaR. 8.4 Testes de estresse e de cenários."
+    ]
+  },
+  {
+    "subject": "Estatística e Econometria",
+    "questions": 12,
+    "section": "Conhecimentos específicos",
+    "topics": [
+      "1 Distribuições de probabilidade, esperança matemática, momentos, esperança condicionais. 2 Lei dos grandes números. 3 Inferência: Estimação de parâmetros por ponto e por intervalo de confiança; Testes de hipóteses; Amostragem. 4 Regressão simples e múltipla. 5 Econometria de séries temporais: Vetor auto regressivo; estacionaridade. 6 Econometria de dados em painel: Efeito fixo; Efeito aleatório. Técnicas de identificação. 7 Processos estocásticos."
+    ]
+  },
+  {
+    "subject": "Contabilidade de Instituições Financeiras — COSIF",
+    "questions": 12,
+    "section": "Conhecimentos específicos",
+    "topics": [
+      "1 Princípios gerais. 2 Instrumentos Financeiros. 2.1 Operações Interfinanceiras de Liquidez, Operações com Títulos e Valores Mobiliários e Derivativos. 2.2 Operações de Crédito. 2.3 Investimentos Mantidos para Venda. 3 Arrendamento mercantil. 4 Ativos Não Financeiros Mantidos para Venda. 5 Ativo Imobilizado. 6 Ativo Intangível. 7 Provisões, Passivos Contingentes e Ativos Contingentes. 8 Patrimônio Líquido e Remuneração do Capital Próprio. 9 Demonstrações Financeiras de Divulgação. 10 Conglomerado Prudencial. 11 Combinado Cooperativo. 11.1 Balancete Cooperativo. 11.2 Auditoria Cooperativa. 12 Grupos de Consórcio. 13 Empresas em Liquidação Extrajudicial. 14 Auditoria Independente."
+    ]
+  }
+]

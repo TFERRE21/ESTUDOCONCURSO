@@ -87,9 +87,9 @@ def pdf_bytes(ctx,data):
     story=[]
     def p(t,style="body"):
         story.append(Paragraph(escape(str(t)).replace("\n","<br/>"),st[style]))
-    p("ESTUDOCONCURSO • Coleção automática","note");p(ctx["subject"],"title");p(ctx["topic"],"title");p("Concurso: "+ctx["contest"]+" | Banca: "+ctx["board"],"note")
+    p("ESTUDOCONCURSO • Apostila inicial autoral" if ctx.get("initial") else "ESTUDOCONCURSO • Coleção automática","note");p(ctx["subject"],"title");p(ctx["topic"],"title");p("Concurso: "+ctx["contest"]+" | Banca: "+ctx["board"],"note")
     p("Conteúdo previsto: "+ctx["scope"]);p("Fonte do programa: "+ctx["source"],"note")
-    p("Material autoral gerado por IA em "+date.today().strftime("%d/%m/%Y")+". Revisão automática apenas estrutural; não conferido por professor. Confira o edital, as retificações e a legislação vigente. Questões inéditas, não oficiais.","note")
+    p("Apostila inicial: explicação, exemplo e exercício comentado; não substitui a versão ampliada. Consulte o edital e as normas vigentes. Questões autorais, não oficiais." if ctx.get("initial") else "Material autoral gerado por IA em "+date.today().strftime("%d/%m/%Y")+". Revisão automática apenas estrutural; não conferido por professor. Confira o edital, as retificações e a legislação vigente. Questões inéditas, não oficiais.","note")
     for field,heading in (("simple","Entenda de forma simples"),("theory","Teoria detalhada"),("examples","Exemplos comentados"),("traps","Atenção às pegadinhas"),("review","Resumo para revisão")):
         p(heading,"h")
         for x in data[field]:p(x)
