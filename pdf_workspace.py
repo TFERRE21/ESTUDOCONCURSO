@@ -218,7 +218,7 @@ def install(app,db,require,now):
     @bp.get("/pdfs/seedf")
     def seedf_contest():
         require()
-        return render_template("pdf_portal.html",page="seedf",seedf_count=PublishedStudyPDF.query.filter_by(active=True,contest="seedf").count())
+        return render_template("pdf_portal.html",page="seedf",integrated=motor["seedf_integrated_card"](),seedf_count=PublishedStudyPDF.query.filter_by(active=True,contest="seedf").count())
 
     @bp.get("/pdfs/ses")
     def ses_contest():
