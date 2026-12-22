@@ -18,6 +18,7 @@ import national_content as content
 import bb_catalog
 import bb_initial
 import federal_catalog
+import seedf_integrated
 import starter_content
 
 def setting(name,default,low,high):
@@ -183,6 +184,29 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
                     m.data=raw;m.pages=len(pdf_catalog.validate_pdf(raw).pages);m.state="pronto"
                 db.session.add(NationalStep(role_id=r.id,material_id=m.id,ordinal=n,section=row["section"]))
         db.session.commit()
+
+    def seed_seedf_integrated():
+        # Entire plan is added atomically and independently of any AI calls.
+        # Stable step IDs and original SEEDF entries are never replaced.
+        if db.engine.dialect.name=="postgresql":
+            db.session.execute(text("SELECT pg_advisory_xact_lock(892612220501)"))
+        if NationalExam.query.filter_by(key=seedf_integrated.KEY).first():
+            db.session.commit();return
+        c=seedf_integrated
+        e=NationalExam(key=c.KEY,title=c.TITLE,board="Quadrix",url=c.URL,official_pdf=c.URL,
+            fingerprint=c.KEY,state="programa cadastrado",detail=c.DETAIL,started="26/01/2027",deadline="08/03/2027")
+        db.session.add(e);db.session.flush()
+        r=add_role(e,c.ROLE)
+        for n,row in enumerate(c.stages(),1):
+            m=material(e,row["subject"],row["scope"])
+            db.session.add(NationalStep(role_id=r.id,material_id=m.id,ordinal=n,section=row["section"]))
+        db.session.commit()
+
+    def seedf_integrated_card():
+        e=NationalExam.query.filter_by(key=seedf_integrated.KEY).first()
+        if not e:return None
+        r=NationalRole.query.filter_by(exam_id=e.id,name=seedf_integrated.ROLE).first()
+        return dict(id=r.id,total=len(seedf_integrated.ROWS)) if r else None
 
     def seed_federal():
         # Curated source programmes are available independently of the AI.
@@ -444,6 +468,8 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
                     prompt+=" Base histórica: não apresente programa, áreas, pesos ou datas do novo edital como confirmados. Atualize a teoria quando norma histórica tiver sido revogada; sinalize necessidade de consultar fontes oficiais. Segurança institucional: trate conceitos gerais, prevenção e conformidade, sem instruções táticas."
                 else:
                     prompt+=" Base: edital da Receita Federal de 18/12/2026. Cubra todos os subitens deste escopo; confira normas oficiais vigentes e não invente fatos."
+            if e.key==seedf_integrated.KEY:
+                prompt+=" Base: edital SEEDF 50/2026, cargos 73 e 74. Questões autorais C/E Quadrix; explique de forma simples, cubra todos os subitens do escopo, não invente disposições legais. Para primeiros socorros, use orientações gerais seguras e recomende fontes oficiais."
             if e.key==bb_catalog.KEY:
                 prompt+=" Use o programa histórico 2022/001. Não sugira que um futuro edital já foi publicado. Use questões de cinco alternativas (Cesgranrio)."
                 if m.subject=="Redação":
@@ -457,6 +483,7 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         return True
     def cycle():
         seed_ses()
+        seed_seedf_integrated()
         seed_federal()
         seed_official_leads()
         discover_one()
@@ -596,10 +623,12 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         u=require();r=db.get_or_404(NationalRole,rid)
         if r.ses_code:return redirect(url_for("pdf_workspace.ses_cargo",cargo=r.ses_code))
         e=db.session.get(NationalExam,r.exam_id);rows=rows_for_role(r,u)
-        return render_template("national_motor.html",page="role",exam=e,role=r,rows=rows,bb=bb_catalog.metadata(r.name) if e.key==bb_catalog.KEY and r.name in bb_catalog.ROLES else None,federal=federal_catalog.metadata(e.key,r.name))
+        return render_template("national_motor.html",page="role",exam=e,role=r,rows=rows,bb=bb_catalog.metadata(r.name) if e.key==bb_catalog.KEY and r.name in bb_catalog.ROLES else None,federal=federal_catalog.metadata(e.key,r.name),seedf_integrated=seedf_integrated.metadata() if e.key==seedf_integrated.KEY else None)
     @bp.get("/pdfs/nacional/cargo/<int:rid>/edital-verticalizado.pdf")
     def bb_vertical_pdf(rid):
         require();r=db.get_or_404(NationalRole,rid);e=db.session.get(NationalExam,r.exam_id)
+        if e.key==seedf_integrated.KEY:
+            return send_file(BytesIO(seedf_integrated.vertical_pdf()),mimetype="application/pdf",download_name="SEEDF_50_2026_Monitor_Apoio_edital_verticalizado.pdf")
         if e.key in federal_catalog.BY_KEY:
             meta=federal_catalog.metadata(e.key,r.name)
             if not meta:abort(404)
@@ -642,4 +671,4 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         if not raw:abort(404)
         return send_file(BytesIO(raw),mimetype="application/pdf",download_name=f"apostila_etapa_{s.ordinal}.pdf")
     app.register_blueprint(bp)
-    return {"start":start,"seed_ses":seed_ses,"seed_bb":seed_bb,"seed_federal":seed_federal,"federal_cards":federal_cards,"bb_card":bb_card,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}
+    return {"start":start,"seed_ses":seed_ses,"seed_bb":seed_bb,"seed_federal":seed_federal,"seed_seedf_integrated":seed_seedf_integrated,"seedf_integrated_card":seedf_integrated_card,"federal_cards":federal_cards,"bb_card":bb_card,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}
