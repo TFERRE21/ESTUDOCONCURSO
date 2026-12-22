@@ -308,6 +308,7 @@ with app.app_context():
         seed()
         app.extensions["national_motor"]["seed_bb"]()
         app.extensions["national_motor"]["seed_federal"]()
+        app.extensions["national_motor"]["seed_seedf_integrated"]()
         app.extensions["national_motor"]["start"]()
     except SQLAlchemyError as exc:
         original=getattr(exc,"orig",None)
