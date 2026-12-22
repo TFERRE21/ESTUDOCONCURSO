@@ -150,7 +150,12 @@ def stats(u,t):
 def health():
     db.session.execute(db.text("SELECT 1"))
     mode="postgresql" if db.engine.dialect.name=="postgresql" else "sqlite_external_url" if os.getenv("DATABASE_URL") else "sqlite_release_directory"
-    return {"ok":True,"storage_configured":mode=="postgresql" or bool(os.getenv("DATABASE_URL")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider()}
+    # Public deployment health: aggregate catalogue readiness only; no user data.
+    import seedf_integrated
+    t=db.metadata.tables
+    exam,role,step=t["national_exam"],t["national_role"],t["national_step"]
+    integrated_count=db.session.execute(db.select(db.func.count(step.c.id)).select_from(step.join(role,step.c.role_id==role.c.id).join(exam,role.c.exam_id==exam.c.id)).where(exam.c.key==seedf_integrated.KEY)).scalar_one()
+    return {"ok":True,"storage_configured":mode=="postgresql" or bool(os.getenv("DATABASE_URL")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider(),"seedf_edital_50_integrado":{"etapas":integrated_count,"pronto":integrated_count==len(seedf_integrated.ROWS)}}
 @app.errorhandler(404)
 def not_found(error):
     return render_template("page.html",page="missing",u=user()),404
