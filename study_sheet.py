@@ -1,6 +1,7 @@
 import json
 import bb_catalog
 import federal_catalog
+import seedf_integrated
 from calendar import monthrange
 from zoneinfo import ZoneInfo
 
@@ -204,9 +205,13 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             # Only independent motor notices appear as additional competitions.
             records=db.session.execute(db.select(exams.c.id,exams.c.lead_id,exams.c.key,exams.c.title,exams.c.board,exams.c.state,roles.c.id.label("rid"),roles.c.name)
                 .select_from(exams.outerjoin(roles,db.and_(roles.c.exam_id==exams.c.id,roles.c.ses_code.is_(None))))
-                .where(db.or_(exams.c.lead_id.isnot(None),exams.c.key==bb_catalog.KEY,exams.c.key.in_(federal_catalog.BY_KEY))).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
+                .where(db.or_(exams.c.lead_id.isnot(None),exams.c.key==bb_catalog.KEY,exams.c.key.in_(federal_catalog.BY_KEY),exams.c.key==seedf_integrated.KEY)).order_by(exams.c.title,exams.c.id,roles.c.name,roles.c.id)).mappings().all()
             grouped={}
             for row in records:
+                if row["key"]==seedf_integrated.KEY:
+                    if row["rid"] is not None:
+                        choices[0]["roles"].insert(0,{"id":str(row["rid"]),"label":row["name"],"path":url_for("catalog.national_sheet",rid=row["rid"])})
+                    continue
                 archived=row["state"] in ("encerrado","substituído")
                 bb=row["key"]==bb_catalog.KEY
                 fed=federal_catalog.BY_KEY.get(row["key"])
@@ -241,6 +246,12 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         dbrows=db.session.execute(db.select(steps.c.id.label("step_id"),steps.c.ordinal,steps.c.section,materials.c.subject,materials.c.scope,materials.c.state)
             .select_from(steps.join(materials,steps.c.material_id==materials.c.id)).where(steps.c.role_id==rid).order_by(steps.c.ordinal)).mappings().all()
         rows={r["ordinal"]:dict(id=r["ordinal"],title=r["scope"],subject=r["subject"],section=r["section"],material_state=r["state"],step_id=r["step_id"]) for r in dbrows}
+        integrated=info["exam_key"]==seedf_integrated.KEY
+        if integrated:
+            for n,r in rows.items():
+                source=seedf_integrated.ROWS[n-1]
+                r["ref"]=source["ref"]
+                r["legacy_links"]=[dict(stage=i,title=stage_names[i],activity=stage_members[i][0]) for i in source["legacy"] if i in stage_members]
         members={n:[n] for n in rows}
         spans={}
         for n,r in rows.items():
@@ -251,8 +262,14 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
             user_entries=NationalSheetEntry.query.filter(NationalSheetEntry.user_id==uid,NationalSheetEntry.step_id.in_(list(by_step))).all() if by_step else []
             overrides={by_step[e.step_id]:e for e in user_entries}
             reviewed={(n,e.review_on) for n,e in overrides.items() if e.reviewed}
-            return summarize_stages(members,{},overrides,reviewed),{}
+            result=summarize_stages(members,{},overrides,reviewed)
+            if integrated:
+                old,_=stage_data(uid)
+                for n in result:
+                    result[n]=seedf_integrated.inherit(result[n],seedf_integrated.ROWS[n-1],old)
+            return result,{}
         info=dict(info)
+        info["integrated"]=seedf_integrated.metadata() if integrated else None
         if info["exam_key"]==bb_catalog.KEY and info["name"] in bb_catalog.ROLES:
             info["bb"]=bb_catalog.metadata(info["name"])
         info["federal"]=federal_catalog.metadata(info["exam_key"],info["name"])
@@ -328,6 +345,7 @@ def install(bp,db,require,role,Syllabus,Topic,Progress,now):
         history={n:[dict(activity=by_id[i],entry=legacy[i]) for i in ids if i in legacy] for n,ids in stage_members.items()}
         choices=selector_catalog()
         selected_contest=next((c["id"] for c in choices if c["id"].startswith("national:") and any(r["id"]==str(national["rid"]) for r in c["roles"])),f"national:{national['exam_id']}") if national else ("ses" if cargo else "seedf")
+        if national and national.get("integrated"):selected_contest="seedf"
         selected_role=str(national["rid"]) if national else (str(cargo) if cargo else "monitor")
         stage_choices=[dict(number=n,subject=by_id[ids[0]]["subject"],title=stage_names[n]) for n,ids in stage_members.items()]
         return render_template("study_sheet.html",cargo=cargo,cargos=cargos,national=national,selector_catalog=choices,selected_contest=selected_contest,selected_role=selected_role,stage_choices=stage_choices,sheet_path=request.path,u=u,sequence=sequence,stage_names=stage_names,stage_count=stage_count,stage_completed=metrics["completed"],ranges=ranges,activity=activity,stage=stage,stage_end=stage_end,filtered_count=len(rows),rows=rows,scroll_target=scroll_target,entries=entries,subjects=subjects,statuses=statuses,subject=subject,status=status,term=term,first=first,total=metrics["total"],correct=metrics["correct"],scored=metrics["scored"],completed=metrics["completed"],due=metrics["due"],count=stage_count,today=today,links=links,active=active,official=official,linked=linked,history=history,stage_members=stage_members)
