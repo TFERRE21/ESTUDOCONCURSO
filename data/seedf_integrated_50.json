@@ -1,0 +1,2010 @@
+[
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Compreensão e interpretação de textos de gêneros variados.",
+    "ref": "22.2.2.1 / 1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Tipologias textuais",
+    "ref": "22.2.2.1 / 2",
+    "legacy": [
+      15
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Gêneros textuais",
+    "ref": "22.2.2.1 / 2",
+    "legacy": [
+      16
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Domínio da ortografia oficial.",
+    "ref": "22.2.2.1 / 3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Acentuação gráfica",
+    "ref": "22.2.2.1 / 3.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Ortografia — emprego do hífen",
+    "ref": "22.2.2.1 / 3.1",
+    "legacy": [
+      1
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Domínio dos mecanismos de coesão e coerência textual.",
+    "ref": "22.2.2.1 / 4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Emprego de elementos de referenciação, substituição e repetição, de conectores e de outros elementos de sequenciação textual.",
+    "ref": "22.2.2.1 / 4.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Emprego de tempos e modos verbais.",
+    "ref": "22.2.2.1 / 4.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Coerência e progressão textual.",
+    "ref": "22.2.2.1 / 4.3",
+    "legacy": [
+      18
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Introdução à sintaxe",
+    "ref": "22.2.2.1 / 5",
+    "legacy": [
+      3
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Sujeito: estrutura e identificação",
+    "ref": "22.2.2.1 / 5",
+    "legacy": [
+      4
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Predicação verbal",
+    "ref": "22.2.2.1 / 5",
+    "legacy": [
+      5
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Demais termos da oração",
+    "ref": "22.2.2.1 / 5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Morfologia — classes de palavras",
+    "ref": "22.2.2.1 / 5.1",
+    "legacy": [
+      2
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Relações de coordenação entre orações e entre termos da oração.",
+    "ref": "22.2.2.1 / 5.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Relações de subordinação entre orações e entre termos da oração.",
+    "ref": "22.2.2.1 / 5.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Emprego dos sinais de pontuação.",
+    "ref": "22.2.2.1 / 5.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Concordância verbal",
+    "ref": "22.2.2.1 / 5.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Concordância nominal",
+    "ref": "22.2.2.1 / 5.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Regência verbal",
+    "ref": "22.2.2.1 / 5.6",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Regência nominal",
+    "ref": "22.2.2.1 / 5.6",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Emprego do sinal indicativo de crase.",
+    "ref": "22.2.2.1 / 5.7",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Colocação dos pronomes átonos.",
+    "ref": "22.2.2.1 / 5.8",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Reescrita de frases e parágrafos do texto.",
+    "ref": "22.2.2.1 / 6",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Denotação e conotação",
+    "ref": "22.2.2.1 / 6.1",
+    "legacy": [
+      9
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Significação das palavras: sinonímia, antonímia, polissemia e contexto",
+    "ref": "22.2.2.1 / 6.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Substituição de palavras ou de trechos de texto.",
+    "ref": "22.2.2.1 / 6.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Reorganização da estrutura de orações e de períodos do texto.",
+    "ref": "22.2.2.1 / 6.3",
+    "legacy": [
+      17
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Reescrita de gêneros e níveis de formalidade; variedades linguísticas",
+    "ref": "22.2.2.1 / 6.4",
+    "legacy": [
+      7,
+      8
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Figuras de linguagem de som",
+    "ref": "22.2.2.1 / 7",
+    "legacy": [
+      10
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Figuras de linguagem de palavras",
+    "ref": "22.2.2.1 / 7",
+    "legacy": [
+      11
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Figuras de linguagem de sintaxe",
+    "ref": "22.2.2.1 / 7",
+    "legacy": [
+      12
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Figuras de linguagem de pensamento",
+    "ref": "22.2.2.1 / 7",
+    "legacy": [
+      13
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Língua Portuguesa",
+    "scope": "Revisão integrada de Português — exercícios gerais anteriores",
+    "ref": "Prática de revisão (não é novo item oficial)",
+    "legacy": [
+      6,
+      19
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "DF/RIDE — aspectos históricos, culturais, étnicos e sociais",
+    "ref": "22.2.2.2 / 1",
+    "legacy": [
+      221,
+      223
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "DF/RIDE — geografia",
+    "ref": "22.2.2.2 / 1",
+    "legacy": [
+      222
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "DF/RIDE — economia",
+    "ref": "22.2.2.2 / 1",
+    "legacy": [
+      224
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "DF/RIDE — política",
+    "ref": "22.2.2.2 / 1",
+    "legacy": [
+      225
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "RIDE — LC 94/1998 e Decreto 7.469/2011",
+    "ref": "22.2.2.2 / 1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "II PDPM — Decreto 42.590/2021: eixos, objetivos, metas e ações",
+    "ref": "22.2.2.2 / 2",
+    "legacy": [
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "LODF: Título I; Título II, Cap. V, Seção I e Cap. VI; Título VI, Cap. IV, Seção I",
+    "ref": "22.2.2.2 / 3",
+    "legacy": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "LC 840/2011 — Títulos I, V, VI e VII",
+    "ref": "22.2.2.2 / 4",
+    "legacy": [
+      168
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "Lei Federal nº 11.340/2006 e suas alterações (Lei Maria da Penha).",
+    "ref": "22.2.2.2 / 5",
+    "legacy": [
+      235
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "DF e legislação básica",
+    "scope": "Decreto Distrital nº 44.918/2023 (Valorização das mulheres e combate ao machismo na Rede Pública de Ensino do Distrito Federal).",
+    "ref": "22.2.2.2 / 6",
+    "legacy": [
+      67
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Segurança do local, proteção do socorrista e prevenção de acidentes.",
+    "ref": "22.2.2.2 / 7.1",
+    "legacy": [
+      236
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Reconhecimento de situações de urgência e emergência e acionamento do socorro especializado.",
+    "ref": "22.2.2.2 / 7.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Primeiros socorros — engasgos e sangramentos",
+    "ref": "22.2.2.2 / 7.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Primeiros socorros — fraturas",
+    "ref": "22.2.2.2 / 7.3",
+    "legacy": [
+      242
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Primeiros socorros — queimaduras",
+    "ref": "22.2.2.2 / 7.3",
+    "legacy": [
+      240
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Primeiros socorros — desmaio e convulsão",
+    "ref": "22.2.2.2 / 7.3",
+    "legacy": [
+      243
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Primeiros socorros — intoxicação",
+    "ref": "22.2.2.2 / 7.3",
+    "legacy": [
+      241
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Reconhecimento de parada cardiorrespiratória e noções de ressuscitação cardiopulmonar.",
+    "ref": "22.2.2.2 / 7.4",
+    "legacy": [
+      237
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Primeiros Socorros",
+    "scope": "Particularidades do atendimento a lactentes, crianças, adolescentes e adultos no ambiente escolar.",
+    "ref": "22.2.2.2 / 7.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "SEI",
+    "scope": "Noções de utilização do Sistema Eletrônico de Informações (SEI), versão 4.0 (Manual SEI- USAR 4.0, da Secretaria de Estado de Economia do Distrito Federal).; criação e tramitação de processos; produção/inclusão de documentos, assinatura eletrônica, pesquisa e níveis de acesso (cargo 73).",
+    "ref": "22.2.2.2 / 8 + 22.2.4.4.1 / 5.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Normas da carreira e administração escolar",
+    "scope": "Lei Distrital nº 5.106/2013 e suas alterações (Capítulos I a VII e IX).",
+    "ref": "22.2.2.4 / 1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Normas da carreira e administração escolar",
+    "scope": "Acesso à informação no Distrito Federal (Lei Distrital nº 4.990/2012 e suas alterações).; divulgação, procedimentos, restrições e responsabilidades (capítulos I a V, cargo 73).",
+    "ref": "22.2.2.4 / 2 + 22.2.4.4.1 / 5.6",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Normas da carreira e administração escolar",
+    "scope": "Lei Geral de Proteção de Dados Pessoais (Lei Federal nº 13.709/2018 e suas alterações).; conceitos, princípios, tratamento pelo poder público e segurança (capítulos I, II, IV e VII, cargo 73).",
+    "ref": "22.2.2.4 / 3 + 22.2.4.4.1 / 5.7",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · básicos (73 e 74)",
+    "subject": "Normas da carreira e administração escolar",
+    "scope": "Código de Ética dos Servidores e Empregados Públicos Civis do Poder Executivo do Distrito Federal (Anexo II do Decreto Distrital nº 37.297/2016 e suas alterações).",
+    "ref": "22.2.2.4 / 4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Estado, governo e administração pública: conceitos, distinções e finalidades.",
+    "ref": "22.2.3.2.1 / 1.1",
+    "legacy": [
+      107
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Administração direta e indireta; órgãos e entidades",
+    "ref": "22.2.3.2.1 / 1.2",
+    "legacy": [
+      117,
+      118,
+      119
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Autarquias",
+    "ref": "22.2.3.2.1 / 1.2",
+    "legacy": [
+      120
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Fundações públicas",
+    "ref": "22.2.3.2.1 / 1.2",
+    "legacy": [
+      121
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Empresas públicas e sociedades de economia mista",
+    "ref": "22.2.3.2.1 / 1.2",
+    "legacy": [
+      122,
+      123
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Centralização, descentralização e desconcentração administrativa.",
+    "ref": "22.2.3.2.1 / 1.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Princípios: legalidade e impessoalidade",
+    "ref": "22.2.3.2.1 / 2.1",
+    "legacy": [
+      109
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Princípio da moralidade",
+    "ref": "22.2.3.2.1 / 2.1",
+    "legacy": [
+      110
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Princípios: publicidade e eficiência",
+    "ref": "22.2.3.2.1 / 2.1",
+    "legacy": [
+      111
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Finalidade e interesse público",
+    "ref": "22.2.3.2.1 / 2.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Motivação",
+    "ref": "22.2.3.2.1 / 2.2",
+    "legacy": [
+      112
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Razoabilidade e proporcionalidade",
+    "ref": "22.2.3.2.1 / 2.2",
+    "legacy": [
+      113
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Segurança jurídica",
+    "ref": "22.2.3.2.1 / 2.2",
+    "legacy": [
+      115
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Conceito e espécies de agentes públicos; distinção entre cargo, emprego e função públicos.",
+    "ref": "22.2.3.2.1 / 3.1",
+    "legacy": [
+      128
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Cargos públicos e funções de confiança no Distrito Federal (Lei Complementar Distrital nº 840/2011 e suas alterações: Título II).",
+    "ref": "22.2.3.2.1 / 3.2",
+    "legacy": [
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      163
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Poder hierárquico e regulamentar",
+    "ref": "22.2.3.2.1 / 4.1",
+    "legacy": [
+      136
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Poder disciplinar",
+    "ref": "22.2.3.2.1 / 4.1",
+    "legacy": [
+      135
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Poder de polícia",
+    "ref": "22.2.3.2.1 / 4.1",
+    "legacy": [
+      137,
+      138,
+      139
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Atuação vinculada e discricionária.",
+    "ref": "22.2.3.2.1 / 4.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Uso e abuso do poder; excesso de poder e desvio de finalidade.",
+    "ref": "22.2.3.2.1 / 4.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Atos administrativos — conceito",
+    "ref": "22.2.3.2.1 / 5.1",
+    "legacy": [
+      141
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Atos administrativos — elementos",
+    "ref": "22.2.3.2.1 / 5.1",
+    "legacy": [
+      142
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Atos administrativos — atributos",
+    "ref": "22.2.3.2.1 / 5.1",
+    "legacy": [
+      143
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Atos administrativos — classificação e espécies",
+    "ref": "22.2.3.2.1 / 5.1",
+    "legacy": [
+      144,
+      147
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Extinção dos atos administrativos: anulação, revogação e cassação.",
+    "ref": "22.2.3.2.1 / 5.2",
+    "legacy": [
+      145
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Convalidação dos atos administrativos: requisitos e limites.",
+    "ref": "22.2.3.2.1 / 5.3",
+    "legacy": [
+      146
+    ],
+    "exact": true
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Princípios; direitos e deveres dos administrados; contraditório e ampla defesa.",
+    "ref": "22.2.3.2.1 / 6.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Competência, delegação e avocação; impedimento e suspeição.",
+    "ref": "22.2.3.2.1 / 6.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Instauração, instrução, comunicação dos atos, prazos e prioridades de tramitação.; provas, instrução e trâmites (também cargo 73).",
+    "ref": "22.2.3.2.1 / 6.3 + 22.2.4.4.1 / 2.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Dever de decidir e motivação das decisões; recursos administrativos e revisão.",
+    "ref": "22.2.3.2.1 / 6.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Lei Federal nº 9.784/1999, nos termos de sua aplicação ao Distrito Federal pela Lei Distrital nº 2.834/2001 e suas alterações.",
+    "ref": "22.2.3.2.1 / 6.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Controle administrativo, legislativo, judicial e social; controle interno e externo; atuação dos tribunais de contas.",
+    "ref": "22.2.3.2.1 / 7.1",
+    "legacy": [
+      149
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Autotutela; controle de legalidade e de mérito dos atos administrativos e seus limites.",
+    "ref": "22.2.3.2.1 / 7.2",
+    "legacy": [
+      114
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Responsabilidade civil do Estado: fundamentos, elementos, causas excludentes e atenuantes; responsabilidade do agente público e direito de regresso.",
+    "ref": "22.2.3.2.1 / 7.3",
+    "legacy": [
+      150,
+      151,
+      152,
+      153,
+      154
+    ],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Conceito, características e princípios dos serviços públicos; continuidade, regularidade e adequação da prestação.",
+    "ref": "22.2.3.2.1 / 8.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Direitos e deveres dos usuários; participação, proteção e defesa dos direitos dos usuários dos serviços públicos.",
+    "ref": "22.2.3.2.1 / 8.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Carta de Serviços ao Usuário; manifestações dos usuários; ouvidorias e conselhos de usuários.",
+    "ref": "22.2.3.2.1 / 8.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Avaliação dos serviços públicos e da satisfação dos usuários.",
+    "ref": "22.2.3.2.1 / 8.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Direito Administrativo",
+    "scope": "Lei Federal nº 13.460/2017 e suas alterações.",
+    "ref": "22.2.3.2.1 / 8.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Modelos patrimonialista, burocrático e gerencial: características e diferenças.",
+    "ref": "22.2.3.2.2 / 1.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Evolução da administração pública brasileira.",
+    "ref": "22.2.3.2.2 / 1.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Orientação da gestão pública para o atendimento ao cidadão e para o alcance de resultados.",
+    "ref": "22.2.3.2.2 / 1.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Conceito e distinção entre governança e gestão.",
+    "ref": "22.2.3.2.2 / 2.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Mecanismos de governança: liderança, estratégia e controle.",
+    "ref": "22.2.3.2.2 / 2.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Transparência, integridade, participação social, prestação de contas e responsabilização.",
+    "ref": "22.2.3.2.2 / 2.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Geração de valor público e atendimento às necessidades da sociedade.",
+    "ref": "22.2.3.2.2 / 2.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Comuns · complementares (73 e 74)",
+    "subject": "Administração Pública",
+    "scope": "Resolução nº 2/2023 CIG/SEEDF, de 29 de junho de 2023, que Institui a Política de Integridade Pública da Secretaria de Estado de Educação do Distrito Federal.",
+    "ref": "22.2.3.2.2 / 2.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Organização de rotinas administrativas: prioridades, distribuição de atividades e acompanhamento de prazos.",
+    "ref": "22.2.4.4.1 / 1.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Planejamento: objetivos, metas, planos de ação e acompanhamento de resultados.",
+    "ref": "22.2.4.4.1 / 1.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Mapeamento e melhoria de processos",
+    "ref": "22.2.4.4.1 / 1.3",
+    "legacy": [
+      88,
+      89
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Fluxogramas",
+    "ref": "22.2.4.4.1 / 1.3",
+    "legacy": [
+      84
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Padronização e simplificação de procedimentos",
+    "ref": "22.2.4.4.1 / 1.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Ciclo PDCA",
+    "ref": "22.2.4.4.1 / 1.3",
+    "legacy": [
+      85
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Ferramenta 5W2H",
+    "ref": "22.2.4.4.1 / 1.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Organização e análise de dados; elaboração e interpretação de tabelas, indicadores e relatórios gerenciais.",
+    "ref": "22.2.4.4.1 / 1.4",
+    "legacy": [
+      74
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Organização do trabalho e melhoria de processos",
+    "scope": "Controles internos: conferência, rastreabilidade dos registros e prevenção de falhas.",
+    "ref": "22.2.4.4.1 / 1.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Processo administrativo e probidade",
+    "scope": "Instrução de processos: conferência documental, identificação de pendências e elaboração de manifestações administrativas.",
+    "ref": "22.2.4.4.1 / 2.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Processo administrativo e probidade",
+    "scope": "Improbidade administrativa (Lei Federal nº 8.429/1992 e suas alterações).",
+    "ref": "22.2.4.4.1 / 2.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Redação oficial e atendimento ao público",
+    "scope": "Manual de Comunicação Oficial do Governo do Distrito Federal: documentos eletrônicos, 2023, aprovado pelo Decreto Distrital nº 44.610/2023.",
+    "ref": "22.2.4.4.1 / 3.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Redação oficial e atendimento ao público",
+    "scope": "Clareza, objetividade, concisão, impessoalidade e padronização.",
+    "ref": "22.2.4.4.1 / 3.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Redação oficial e atendimento ao público",
+    "scope": "Finalidade, estrutura e elaboração de ofícios, memorandos, despachos, atas, relatórios, informações técnicas e minutas de atos administrativos; correio eletrônico corporativo.",
+    "ref": "22.2.4.4.1 / 3.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Redação oficial e atendimento ao público",
+    "scope": "Atendimento aos usuários e à comunidade escolar: comunicação acessível, orientação e encaminhamento de demandas; respeito à diversidade e trabalho em equipe.",
+    "ref": "22.2.4.4.1 / 3.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Administração de materiais e patrimônio",
+    "scope": "Classificação de materiais",
+    "ref": "22.2.4.4.1 / 4.1",
+    "legacy": [
+      92
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Administração de materiais e patrimônio",
+    "scope": "Previsão de necessidades e controle de estoques",
+    "ref": "22.2.4.4.1 / 4.1",
+    "legacy": [
+      94
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Administração de materiais e patrimônio",
+    "scope": "Recebimento e conferência de materiais",
+    "ref": "22.2.4.4.1 / 4.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Administração de materiais e patrimônio",
+    "scope": "Armazenagem e distribuição de materiais",
+    "ref": "22.2.4.4.1 / 4.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Administração de materiais e patrimônio",
+    "scope": "Registro, tombamento, movimentação e inventário de bens",
+    "ref": "22.2.4.4.1 / 4.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Administração de materiais e patrimônio",
+    "scope": "Termos de responsabilidade, conservação e baixa patrimonial",
+    "ref": "22.2.4.4.1 / 4.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Gestão de documentos e informações",
+    "scope": "Noções de arquivologia: ciclo de vida dos documentos, classificação e arquivamento.",
+    "ref": "22.2.4.4.1 / 5.1",
+    "legacy": [
+      97,
+      98,
+      99,
+      103
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Gestão de documentos e informações",
+    "scope": "Protocolo: recebimento, registro, distribuição, tramitação e expedição.",
+    "ref": "22.2.4.4.1 / 5.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Gestão de documentos e informações",
+    "scope": "Avaliação, temporalidade e destinação de documentos públicos (Lei Distrital nº 2.545/2000 e suas alterações).",
+    "ref": "22.2.4.4.1 / 5.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Gestão de documentos e informações",
+    "scope": "Conservação e digitalização de documentos (Decreto Federal nº 10.278/2020).",
+    "ref": "22.2.4.4.1 / 5.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Plano plurianual (PPA)",
+    "ref": "22.2.4.4.1 / 6.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Lei de diretrizes orçamentárias (LDO)",
+    "ref": "22.2.4.4.1 / 6.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Lei orçamentária anual (LOA)",
+    "ref": "22.2.4.4.1 / 6.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Receitas públicas — classificação e estágios (Lei 4.320/1964, Títulos I e VI)",
+    "ref": "22.2.4.4.1 / 6.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Despesas públicas — classificação e estágios (Lei 4.320/1964, Títulos I e VI)",
+    "ref": "22.2.4.4.1 / 6.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Empenho, liquidação e pagamento",
+    "ref": "22.2.4.4.1 / 6.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Suprimento de fundos",
+    "ref": "22.2.4.4.1 / 6.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Noções de administração orçamentária e financeira",
+    "scope": "Acompanhamento da execução orçamentária e financeira; conferência de comprovantes e organização de documentos para prestação de contas.",
+    "ref": "22.2.4.4.1 / 6.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Apoio às contratações públicas",
+    "scope": "Noções de licitação e contratação direta; planejamento das contratações e especificação de materiais e serviços. — Lei 14.133/2021 e Decreto Distrital 44.330/2023.",
+    "ref": "22.2.4.4.1 / 7.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Apoio às contratações públicas",
+    "scope": "Pesquisa de preços e elaboração de planilhas comparativas. — Lei 14.133/2021 e Decreto Distrital 44.330/2023.",
+    "ref": "22.2.4.4.1 / 7.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Apoio às contratações públicas",
+    "scope": "Gestão e fiscalização contratual: atribuições e responsabilidades; acompanhamento de prazos, registro de ocorrências e recebimento de bens e serviços. — Lei 14.133/2021 e Decreto Distrital 44.330/2023.",
+    "ref": "22.2.4.4.1 / 7.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Windows 11: recursos básicos e organização de arquivos e pastas.",
+    "ref": "22.2.4.4.1 / 8.1",
+    "legacy": [
+      169
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Microsoft 365 — edição de textos (Word)",
+    "ref": "22.2.4.4.1 / 8.2",
+    "legacy": [
+      182
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Microsoft 365 — planilhas (Excel): fórmulas, funções, filtros, tabelas e gráficos",
+    "ref": "22.2.4.4.1 / 8.2",
+    "legacy": [
+      183
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Microsoft 365 — apresentações",
+    "ref": "22.2.4.4.1 / 8.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Google Workspace — textos, planilhas e apresentações, em português",
+    "ref": "22.2.4.4.1 / 8.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Internet, navegadores e ferramentas de busca",
+    "ref": "22.2.4.4.1 / 8.3",
+    "legacy": [
+      170,
+      175,
+      176,
+      177,
+      178
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Correio eletrônico",
+    "ref": "22.2.4.4.1 / 8.3",
+    "legacy": [
+      171,
+      179
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "OneDrive e Google Drive — armazenamento, compartilhamento e permissões",
+    "ref": "22.2.4.4.1 / 8.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Segurança da informação: golpes digitais, códigos maliciosos, senhas, autenticação em dois fatores e backup.",
+    "ref": "22.2.4.4.1 / 8.5",
+    "legacy": [
+      181
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Apoio Administrativo (73)",
+    "subject": "Apoio: Informática aplicada às atividades administrativas",
+    "scope": "Inteligência artificial generativa: conceitos, aplicações administrativas e elaboração de instruções (prompts); limitações, verificação de informações, revisão humana, proteção de dados e direitos autorais.",
+    "ref": "22.2.4.4.1 / 8.6",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Atuação do monitor na rotina escolar",
+    "scope": "Acolhimento, recepção e entrega dos estudantes aos responsáveis; acompanhamento nos intervalos, deslocamentos e atividades escolares e extraclasse.",
+    "ref": "22.2.4.4.2 / 1.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Atuação do monitor na rotina escolar",
+    "scope": "Organização dos materiais utilizados nas atividades e dos objetos pessoais dos estudantes.",
+    "ref": "22.2.4.4.2 / 1.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Atuação do monitor na rotina escolar",
+    "scope": "Observação e registro de ocorrências do cotidiano; colaboração com o professor na elaboração de relatórios de acompanhamento.",
+    "ref": "22.2.4.4.2 / 1.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Desenvolvimento e cuidado no contexto educacional",
+    "scope": "Noções de desenvolvimento humano: aspectos motores, cognitivos, afetivos e sociais; especificidades das etapas e modalidades de ensino.",
+    "ref": "22.2.4.4.2 / 2.1",
+    "legacy": [
+      204,
+      205,
+      206
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Desenvolvimento e cuidado no contexto educacional",
+    "scope": "Indissociabilidade entre educar e cuidar; interações e brincadeiras; respeito aos ritmos e às necessidades dos estudantes.",
+    "ref": "22.2.4.4.2 / 2.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Desenvolvimento e cuidado no contexto educacional",
+    "scope": "Cuidado na Educação Infantil (Resolução CNE/CEB nº 5/2009).",
+    "ref": "22.2.4.4.2 / 2.3",
+    "legacy": [
+      36
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Cuidados pessoais e bem-estar dos estudantes",
+    "scope": "Apoio à higiene, ao uso do sanitário, ao banho e à troca de fraldas e de vestuário.",
+    "ref": "22.2.4.4.2 / 3.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Cuidados pessoais e bem-estar dos estudantes",
+    "scope": "Acompanhamento da alimentação, hidratação, sono e descanso, conforme necessidades individuais e orientações dos profissionais responsáveis.",
+    "ref": "22.2.4.4.2 / 3.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Cuidados pessoais e bem-estar dos estudantes",
+    "scope": "Autocuidado e autonomia; respeito à dignidade, à privacidade e às escolhas dos estudantes; observância dos limites profissionais.",
+    "ref": "22.2.4.4.2 / 3.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Apoio à mobilidade, à comunicação e à participação",
+    "scope": "Auxílio à locomoção e ao uso da cadeira de rodas.",
+    "ref": "22.2.4.4.2 / 4.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Apoio à mobilidade, à comunicação e à participação",
+    "scope": "Noções de apoio ao posicionamento e à transferência de estudantes, conforme orientações individualizadas e condições de segurança.",
+    "ref": "22.2.4.4.2 / 4.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Apoio à mobilidade, à comunicação e à participação",
+    "scope": "Apoio à comunicação e ao uso de recursos de acessibilidade e tecnologia assistiva indicados pelos profissionais responsáveis.",
+    "ref": "22.2.4.4.2 / 4.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Apoio às atividades escolares e à convivência",
+    "scope": "Apoio às atividades pedagógicas, recreativas, culturais e institucionais, respeitadas as necessidades dos estudantes e as atribuições de cada profissional.",
+    "ref": "22.2.4.4.2 / 5.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Apoio às atividades escolares e à convivência",
+    "scope": "Jogos, brincadeiras, contação de histórias, música e atividades de expressão e movimento, sob orientação do professor.",
+    "ref": "22.2.4.4.2 / 5.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Apoio às atividades escolares e à convivência",
+    "scope": "Combinados de convivência; acolhimento de manifestações de desconforto e frustração; apoio em situações de conflito.",
+    "ref": "22.2.4.4.2 / 5.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Apoio às atividades escolares e à convivência",
+    "scope": "Prevenção de discriminação, violência e exclusão; comunicação de situações que demandem intervenção, conforme protocolos institucionais.",
+    "ref": "22.2.4.4.2 / 5.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Segurança e prevenção de riscos",
+    "scope": "Identificação de riscos e prevenção de acidentes nos ambientes e nas atividades escolares.",
+    "ref": "22.2.4.4.2 / 6.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Segurança e prevenção de riscos",
+    "scope": "Observação de alterações no bem-estar dos estudantes e comunicação imediata das situações que exijam providências.",
+    "ref": "22.2.4.4.2 / 6.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Segurança e prevenção de riscos",
+    "scope": "Noções de ergonomia e proteção do trabalhador nas atividades de cuidado e movimentação de estudantes.",
+    "ref": "22.2.4.4.2 / 6.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Estudantes com deficiência, com transtorno do espectro autista e com altas habilidades ou superdotação.",
+    "ref": "22.2.4.4.2 / 7.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Deficiência física",
+    "ref": "22.2.4.4.2 / 7.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Deficiência intelectual",
+    "ref": "22.2.4.4.2 / 7.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Deficiência visual",
+    "ref": "22.2.4.4.2 / 7.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Deficiência auditiva",
+    "ref": "22.2.4.4.2 / 7.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Surdocegueira e deficiência múltipla — características, barreiras e acessibilidade",
+    "ref": "22.2.4.4.2 / 7.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Transtorno do espectro autista: características e apoio à comunicação, à interação, à participação e à aprendizagem.",
+    "ref": "22.2.4.4.2 / 7.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Altas habilidades ou superdotação e noções de dupla excepcionalidade: potencialidades e necessidades de apoio.",
+    "ref": "22.2.4.4.2 / 7.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Noções sobre dificuldades de aprendizagem, transtornos específicos de aprendizagem e transtorno do déficit de atenção com hiperatividade.",
+    "ref": "22.2.4.4.2 / 7.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Educação especial e necessidades de apoio",
+    "scope": "Observação de necessidades educacionais, acolhimento e encaminhamento aos profissionais responsáveis, respeitados os limites de atuação.",
+    "ref": "22.2.4.4.2 / 7.6",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Barreiras arquitetônicas, urbanísticas, nos transportes, nas comunicações e na informação, atitudinais e tecnológicas.",
+    "ref": "22.2.4.4.2 / 8.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Acessibilidade dos espaços, serviços, materiais e atividades escolares.",
+    "ref": "22.2.4.4.2 / 8.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Desenho universal, adaptações razoáveis e noções de desenho universal para a aprendizagem.",
+    "ref": "22.2.4.4.2 / 8.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Tecnologia assistiva: conceitos, finalidades e recursos educacionais.",
+    "ref": "22.2.4.4.2 / 8.4",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Noções de comunicação aumentativa e alternativa, Língua Brasileira de Sinais, Sistema Braille, audiodescrição e formatos acessíveis.",
+    "ref": "22.2.4.4.2 / 8.5",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Comunicação acessível e atendimento respeitoso aos estudantes e às famílias.",
+    "ref": "22.2.4.4.2 / 8.6",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Atendimento prioritário e acessibilidade: Leis nº 10.048/2000 e nº 10.098/2000 e Decreto nº 5.296/2004, e suas alterações.",
+    "ref": "22.2.4.4.2 / 8.7",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Acessibilidade e eliminação de barreiras",
+    "scope": "Proteção dos direitos e Política Nacional para a Integração da Pessoa com Deficiência: Lei nº 7.853/1989 e Decreto nº 3.298/1999, e suas alterações, observados os dispositivos vigentes.",
+    "ref": "22.2.4.4.2 / 8.8",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Relações humanas no trabalho",
+    "scope": "Níveis de interação e comunicação; respeito à diversidade e cooperação.",
+    "ref": "22.2.4.4.2 / 9.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: Relações humanas no trabalho",
+    "scope": "Trabalho em equipe, interdisciplinar e multidisciplinar.",
+    "ref": "22.2.4.4.2 / 9.2",
+    "legacy": [
+      212
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "Constituição Federal — artigos 1º a 4º (princípios fundamentais)",
+    "ref": "22.2.4.4.2 / 10.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "Constituição Federal — artigos 5º a 13 (direitos fundamentais)",
+    "ref": "22.2.4.4.2 / 10.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "Constituição Federal — artigos 37 a 43 (Administração Pública)",
+    "ref": "22.2.4.4.2 / 10.1",
+    "legacy": [
+      129,
+      130,
+      131,
+      132
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "Constituição Federal — artigos 205 a 214 (educação)",
+    "ref": "22.2.4.4.2 / 10.1",
+    "legacy": [
+      20
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "Constituição Federal — artigos 215 a 217 (cultura e desporto)",
+    "ref": "22.2.4.4.2 / 10.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "Constituição Federal — artigos 226 a 230 (família, criança, adolescente, jovem e idoso)",
+    "ref": "22.2.4.4.2 / 10.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — artigos 1º a 6º",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      24
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — direito à vida e à saúde (arts. 7º a 14-A)",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      32
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — liberdade, respeito e dignidade (arts. 15 a 18-B)",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      33
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — convivência familiar e comunitária",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — educação, cultura, esporte e lazer",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      30
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — profissionalização e proteção no trabalho (arts. 60 a 69)",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      31
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — prevenção e política de atendimento",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — medidas protetivas, art. 101",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      25
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — demais medidas protetivas",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — abandono afetivo e medidas socioeducativas",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      26
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — ato infracional e garantias processuais; remissão",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — medidas pertinentes aos pais/responsáveis, art. 129",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      27
+    ],
+    "exact": true
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — Conselho Tutelar",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [
+      28,
+      29
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "ECA — acesso à justiça, procedimentos, crimes e infrações administrativas, demais dispositivos da lei",
+    "ref": "22.2.4.4.2 / 10.2",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "LDB — visão geral, princípios, fins e direito à educação",
+    "ref": "22.2.4.4.2 / 10.3",
+    "legacy": [
+      23
+    ],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "LDB — organização da educação nacional",
+    "ref": "22.2.4.4.2 / 10.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "LDB — educação básica: disposições gerais, infantil, fundamental e médio",
+    "ref": "22.2.4.4.2 / 10.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "LDB — EJA, educação profissional e tecnológica e educação superior",
+    "ref": "22.2.4.4.2 / 10.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "LDB — educação especial e educação bilíngue de surdos",
+    "ref": "22.2.4.4.2 / 10.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "LDB — profissionais da educação, recursos financeiros e disposições gerais e transitórias",
+    "ref": "22.2.4.4.2 / 10.3",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Exclusivos · Monitor (74)",
+    "subject": "Monitor: legislação educacional",
+    "scope": "Decreto Federal nº 12.686/2025, com as alterações do Decreto Federal nº 12.773/2025 (Política Nacional de Educação Especial Inclusiva-PNEEI).",
+    "ref": "22.2.4.4.2 / 10.4",
+    "legacy": [
+      198
+    ],
+    "exact": false
+  },
+  {
+    "section": "Preparação discursiva · ambos",
+    "subject": "Redação Quadrix",
+    "scope": "Estrutura, critérios e prática de redação (20–30 linhas, 40 pontos) — temas do programa de ambos os cargos",
+    "ref": "13.1",
+    "legacy": [
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255,
+      256
+    ],
+    "exact": false
+  },
+  {
+    "section": "Preparação discursiva · ambos",
+    "subject": "Redação Quadrix",
+    "scope": "Redação simulada — Apoio Administrativo",
+    "ref": "13.1",
+    "legacy": [],
+    "exact": false
+  },
+  {
+    "section": "Preparação discursiva · ambos",
+    "subject": "Redação Quadrix",
+    "scope": "Redação simulada — Monitor",
+    "ref": "13.1",
+    "legacy": [],
+    "exact": false
+  }
+]
