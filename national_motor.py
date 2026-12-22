@@ -19,6 +19,7 @@ import bb_catalog
 import bb_initial
 import federal_catalog
 import seedf_integrated
+import seedf_df_materials as seedf_df
 import starter_content
 
 def setting(name,default,low,high):
@@ -90,6 +91,10 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         retry=db.Column(db.DateTime)
         error=db.Column(db.String(500))
         created=db.Column(db.DateTime,default=now)
+    class NationalCuratedEdition(db.Model):
+        material_id=db.Column(db.Integer,db.ForeignKey("national_material.id"),primary_key=True)
+        version=db.Column(db.String(64),nullable=False)
+        questions=db.Column(db.Integer,nullable=False)
     class NationalStep(db.Model):
         id=db.Column(db.Integer,primary_key=True)
         role_id=db.Column(db.Integer,db.ForeignKey("national_role.id"),nullable=False,index=True)
@@ -201,6 +206,41 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             m=material(e,row["subject"],row["scope"])
             db.session.add(NationalStep(role_id=r.id,material_id=m.id,ordinal=n,section=row["section"]))
         db.session.commit()
+
+    def seed_seedf_df_materials():
+        # Publish curated originals in one transaction; never touch personal copies.
+        if db.engine.dialect.name=="postgresql":
+            db.session.execute(text("SELECT pg_advisory_xact_lock(892612220502)"))
+        e=NationalExam.query.filter_by(key=seedf_integrated.KEY).first()
+        r=NationalRole.query.filter_by(exam_id=e.id,name=seedf_integrated.ROLE).first() if e else None
+        if not r:
+            db.session.rollback();return
+        rows=db.session.query(NationalStep,NationalMaterial).join(
+            NationalMaterial,NationalStep.material_id==NationalMaterial.id).filter(
+            NationalStep.role_id==r.id,NationalStep.ordinal.in_(seedf_df.STAGES)).options(
+            defer(NationalMaterial.data)).order_by(NationalStep.ordinal).with_for_update().all()
+        if len(rows)!=len(seedf_df.STAGES) or len({m.id for _,m in rows})!=len(rows) or any(
+            not seedf_df.matches(e.key,st.ordinal,m.subject,m.scope) for st,m in rows):
+            db.session.rollback()
+            raise ValueError("Etapas de DF não correspondem ao edital integrado cadastrado.")
+        try:
+            for st,m in rows:
+                lesson=seedf_df.lesson(st.ordinal)
+                edition=db.session.get(NationalCuratedEdition,m.id)
+                if edition and edition.version==lesson["version"] and m.state=="pronto" and m.data:
+                    try:
+                        if PdfReader(BytesIO(m.data)).metadata.subject==f'{seedf_df.EDITION} {lesson["version"]}':continue
+                    except Exception:pass
+                raw=seedf_df.pdf_bytes(st.ordinal)
+                m.data=raw;m.pages=len(pdf_catalog.validate_pdf(raw).pages)
+                m.state="pronto";m.error=None;m.retry=None;m.bundle_stage=None
+                if not edition:
+                    edition=NationalCuratedEdition(material_id=m.id)
+                    db.session.add(edition)
+                edition.version=lesson["version"];edition.questions=len(lesson["questions"])
+            db.session.commit()
+        except Exception:
+            db.session.rollback();raise
 
     def seedf_integrated_card():
         e=NationalExam.query.filter_by(key=seedf_integrated.KEY).first()
@@ -477,13 +517,21 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
             raw=content.groq_json(prompt,ctx)
             data=content.validate_lesson(raw,fmt);pdf=content.pdf_bytes(ctx,data)
             reader=pdf_catalog.validate_pdf(pdf)
+            # A curated publication may have arrived while the model was running.
+            db.session.refresh(m,attribute_names=["state"],with_for_update=True)
+            if m.state!="pendente" or db.session.get(NationalCuratedEdition,mid):
+                db.session.rollback();return True
             m.data=pdf;m.pages=len(reader.pages);m.state="pronto";m.error=None;db.session.commit()
         except Exception as exc:
-            db.session.rollback();retry_item(db.session.get(NationalMaterial,mid),exc)
+            db.session.rollback()
+            current=db.session.get(NationalMaterial,mid,with_for_update=True)
+            if current and current.state=="pendente" and not db.session.get(NationalCuratedEdition,mid):retry_item(current,exc)
+            else:db.session.rollback()
         return True
     def cycle():
         seed_ses()
         seed_seedf_integrated()
+        seed_seedf_df_materials()
         seed_federal()
         seed_official_leads()
         discover_one()
@@ -545,8 +593,10 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         cps={x.step_id:x.pdf_id for x in NationalCopy.query.filter_by(user_id=u.id).all()}
         trashed={n for n, in db.session.execute(db.select(PDFTrash.pdf_id).where(PDFTrash.pdf_id.in_(list(cps.values())))).all()} if cps else set()
         e=db.session.get(NationalExam,r.exam_id)
+        editions=dict(db.session.query(NationalCuratedEdition.material_id,NationalCuratedEdition.questions).filter(
+            NationalCuratedEdition.material_id.in_([m.id for _,m in rows])).all())
         return {s.ordinal:dict(step=s,material=m,pdf_id=cps.get(s.id),trashed=cps.get(s.id) in trashed,
-            initial=bool(starter_content.get(e.key,m.subject,m.scope))) for s,m in rows}
+            curated_questions=editions.get(m.id),initial=bool(starter_content.get(e.key,m.subject,m.scope))) for s,m in rows}
     def catalog_groups():
         # One card per official competition page, even when the organizer
         # publishes separate opening notices for multiple education levels.
@@ -671,4 +721,4 @@ def install(app,db,require,now,StudyPDF,PDFTrash):
         if not raw:abort(404)
         return send_file(BytesIO(raw),mimetype="application/pdf",download_name=f"apostila_etapa_{s.ordinal}.pdf")
     app.register_blueprint(bp)
-    return {"start":start,"seed_ses":seed_ses,"seed_bb":seed_bb,"seed_federal":seed_federal,"seed_seedf_integrated":seed_seedf_integrated,"seedf_integrated_card":seedf_integrated_card,"federal_cards":federal_cards,"bb_card":bb_card,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}
+    return {"start":start,"seed_ses":seed_ses,"seed_bb":seed_bb,"seed_federal":seed_federal,"seed_seedf_integrated":seed_seedf_integrated,"seed_seedf_df_materials":seed_seedf_df_materials,"seedf_integrated_card":seedf_integrated_card,"federal_cards":federal_cards,"bb_card":bb_card,"ses_rows":ses_rows,"ses_counts":ses_counts,"link_for_pdf":link_for_pdf,"personal_pdf_ids":personal_pdf_ids,"catalog_groups":catalog_groups,"pending_for_catalog":pending_for_catalog,"seed_official_leads":seed_official_leads,"check_lead":check_lead}

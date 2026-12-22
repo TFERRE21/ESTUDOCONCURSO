@@ -155,7 +155,14 @@ def health():
     t=db.metadata.tables
     exam,role,step=t["national_exam"],t["national_role"],t["national_step"]
     integrated_count=db.session.execute(db.select(db.func.count(step.c.id)).select_from(step.join(role,step.c.role_id==role.c.id).join(exam,role.c.exam_id==exam.c.id)).where(exam.c.key==seedf_integrated.KEY)).scalar_one()
-    return {"ok":True,"storage_configured":mode=="postgresql" or bool(os.getenv("DATABASE_URL")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider(),"seedf_edital_50_integrado":{"etapas":integrated_count,"pronto":integrated_count==len(seedf_integrated.ROWS)}}
+    material,edition=t["national_material"],t["national_curated_edition"]
+    df_ready,df_pages,df_questions=db.session.execute(db.select(db.func.count(step.c.id),
+        db.func.coalesce(db.func.sum(material.c.pages),0),db.func.coalesce(db.func.sum(edition.c.questions),0))
+        .select_from(step.join(role,step.c.role_id==role.c.id).join(exam,role.c.exam_id==exam.c.id)
+        .join(material,step.c.material_id==material.c.id).join(edition,edition.c.material_id==material.c.id))
+        .where(exam.c.key==seedf_integrated.KEY,role.c.name==seedf_integrated.ROLE,
+            step.c.ordinal.between(36,45),material.c.state=="pronto",material.c.data.isnot(None))).one()
+    return {"ok":True,"storage_configured":mode=="postgresql" or bool(os.getenv("DATABASE_URL")),"storage_mode":mode,"storage_warning":mode=="sqlite_release_directory","session_days":30,"ai_configured":learning.enabled(),"ai_provider":learning.provider(),"seedf_edital_50_integrado":{"etapas":integrated_count,"pronto":integrated_count==len(seedf_integrated.ROWS),"df_apostilas_prontas":df_ready,"df_paginas":df_pages,"df_questoes":df_questions}}
 @app.errorhandler(404)
 def not_found(error):
     return render_template("page.html",page="missing",u=user()),404
@@ -314,6 +321,7 @@ with app.app_context():
         app.extensions["national_motor"]["seed_bb"]()
         app.extensions["national_motor"]["seed_federal"]()
         app.extensions["national_motor"]["seed_seedf_integrated"]()
+        app.extensions["national_motor"]["seed_seedf_df_materials"]()
         app.extensions["national_motor"]["start"]()
     except SQLAlchemyError as exc:
         original=getattr(exc,"orig",None)

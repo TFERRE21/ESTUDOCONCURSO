@@ -43,4 +43,33 @@ class TestNationalMotor(unittest.TestCase):
         self.assertEqual(self.a.post(pa+"/restore").status_code,302)
         self.assertEqual(self.a.get(pa+"/notes/1").json["text"],"Marca privada")
 
+    def test_curated_df_publication_and_private_annotations(self):
+        import seedf_integrated
+        with app.app_context():
+            motor=app.extensions["national_motor"]
+            motor["seed_seedf_integrated"]()
+            motor["seed_seedf_df_materials"]()
+            motor["seed_seedf_df_materials"]()
+            t=db.metadata.tables
+            e,r,st=t["national_exam"],t["national_role"],t["national_step"]
+            rid,sid=db.session.execute(db.select(r.c.id,st.c.id).select_from(st.join(r,st.c.role_id==r.c.id).join(e,r.c.exam_id==e.c.id)).where(e.c.key==seedf_integrated.KEY,st.c.ordinal==36)).one()
+        health=self.a.get("/health").json["seedf_edital_50_integrado"]
+        self.assertEqual(health["df_apostilas_prontas"],10)
+        self.assertEqual(health["df_questoes"],204)
+        self.assertGreaterEqual(health["df_paginas"],90)
+        page=self.a.get(f"/pdfs/nacional/cargo/{rid}")
+        self.assertEqual(page.status_code,200)
+        self.assertIn("12 questões autorais C/E",page.get_data(as_text=True))
+        url=f"/pdfs/nacional/etapa/{sid}/abrir"
+        pa=self.a.post(url).location
+        pb=self.b.post(url).location
+        self.assertNotEqual(pa,pb)
+        self.assertEqual(self.a.post(pa+"/notes/1",json={"text":"Minha anotação DF","version":0}).status_code,200)
+        with app.app_context():
+            app.extensions["national_motor"]["seed_seedf_df_materials"]()
+        self.assertEqual(self.a.get(pa+"/notes/1").json["text"],"Minha anotação DF")
+        self.assertEqual(self.b.get(pb+"/notes/1").json["text"],"")
+        self.assertEqual(self.a.get(pa+"/original").data,self.b.get(pb+"/original").data)
+        self.assertEqual(self.a.get(f"/pdfs/nacional/etapa/{sid}/original").status_code,200)
+
 if __name__=="__main__":unittest.main()
